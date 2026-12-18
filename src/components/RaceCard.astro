@@ -1,0 +1,26 @@
+---
+import type { Race } from '../data/site';
+
+interface Props {
+  race: Race;
+}
+const { race } = Astro.props;
+---
+
+<article class="race-card">
+  <div class="photo" style={`background-image:url(/img/hero-park.svg);background-position:${race.pos}`} role="img" aria-label={`Trka ${race.big}`}>
+  </div>
+  <div class="body">
+    <div class="big display">{race.big}</div>
+    <div class="label">{race.label}</div>
+    <div class="row cols">
+      <div><div class="k">Distanca</div><div class="v display">{race.distance}</div></div>
+      <div><div class="k">Vreme završetka</div><div class="v display">{race.cutoff}</div></div>
+    </div>
+    <div class="row last">
+      <div class="k">Kotizacija</div>
+      <div class="fee display">{race.fee ?? 'Uskoro'}</div>
+    </div>
+    <a href={`/trke#${race.slug}`} class="btn btn-gold btn-block">Detalji trke</a>
+  </div>
+</article>

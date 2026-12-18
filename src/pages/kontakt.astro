@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { site } from '../data/site';
+---
+
+<Base title="Kontakt">
+  <PageHero crumb="Kontakt" title="Kontaktirajte nas" text="Imaš pitanje o trci? Javi nam se." />
+  <section class="section">
+    <div class="container">
+      <div class="grid grid-240" style="gap:14px">
+        <div class="pill"><div class="icon-box"><i class="ti ti-mail" aria-hidden="true"></i></div><div><div class="t">E-pošta</div><div class="s"><a href={`mailto:${site.email}`}>{site.email}</a></div></div></div>
+        <div class="pill"><div class="icon-box"><i class="ti ti-phone" aria-hidden="true"></i></div><div><div class="t">Telefon</div><div class="s">{site.phone}</div></div></div>
+        <div class="pill"><div class="icon-box"><i class="ti ti-brand-instagram" aria-hidden="true"></i></div><div><div class="t">Instagram</div><div class="s"><a href={site.social.instagram}>@{site.instagram}</a></div></div></div>
+      </div>
+      <p class="note" style="margin-top:20px" id="povratne-informacije">Kontakt forma stiže u sledećem koraku.</p>
+    </div>
+  </section>
+</Base>

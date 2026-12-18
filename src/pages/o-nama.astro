@@ -1,0 +1,116 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import RegisterButton from '../components/RegisterButton.astro';
+import { stats, timeline, values, team } from '../data/site';
+---
+
+<Base title="O nama" description="Priča o Omoljačkom letnjem galopu: ko smo, kako smo počeli i ko stoji iza trke.">
+  <PageHero
+    crumb="O nama"
+    title="Priča o<br />Omoljačkom letnjem galopu"
+    text="Trka koja je počela kao poziv komšijama da zajedno istrče kroz selo, a izrasla u praznik trčanja u Omoljici."
+    bg="/img/hero-park.svg"
+  />
+
+  <section class="section">
+    <div class="container grid grid-280">
+      <div>
+        <div class="eyebrow">Ko smo mi</div>
+        <h2 class="display h2">Trka koju su napravili ljudi iz Omoljice.</h2>
+        <p style="font-size:16px;line-height:1.75;font-weight:500;margin:20px 0 14px">
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+        </p>
+        <p style="font-size:16px;line-height:1.75;color:#444;margin-bottom:14px">
+          Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+        </p>
+        <p style="font-size:16px;line-height:1.75;color:#444">
+          Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+        </p>
+      </div>
+      <div class="about-photo" style="height:480px;background-image:url(/img/road.svg)" role="img" aria-label="Trkači na stazi"></div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <div class="stats-band grid grid-150">
+        {stats.map((s) => (
+          <div><div class="n display">{s.big}</div><div class="l">{s.label}</div></div>
+        ))}
+      </div>
+      <p class="note">Brojke su primera radi.</p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container grid grid-280" style="align-items:start">
+      <div>
+        <div class="eyebrow">Istorija</div>
+        <h2 class="display h2">Od prvog starta do četvrtog izdanja.</h2>
+      </div>
+      <div>
+        {timeline.map((t) => (
+          <div class="timeline-item">
+            <div class="rail">
+              <div class={`pt${t.current ? ' now' : ''}`}></div>
+              {!t.current && <div class="ln"></div>}
+            </div>
+            <div class="txt">
+              <h3 class="display" style={t.current ? 'color:var(--ora)' : ''}>{t.year}</h3>
+              <p>{t.text}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <div class="center" style="margin-bottom:32px">
+        <div class="eyebrow">Zašto trčimo</div>
+        <h2 class="display h2">Tri stvari koje nas vode.</h2>
+      </div>
+      <div class="grid grid-240">
+        {values.map((v) => (
+          <div class="card">
+            <div class="icon-box"><i class={`ti ti-${v.icon}`} aria-hidden="true"></i></div>
+            <h3 class="display">{v.title}</h3>
+            <p>{v.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <div style="margin-bottom:30px">
+        <div class="eyebrow">Organizacija</div>
+        <h2 class="display h2">Ljudi iza trke.</h2>
+      </div>
+      <div class="grid grid-190" style="gap:20px">
+        {team.map((m) => (
+          <div class="card team-card">
+            <div class="av" style={`background:${m.color};color:${m.fg}`}>{m.initials}</div>
+            <div class="nm display">{m.name}</div>
+            <div class="rl">{m.role}</div>
+          </div>
+        ))}
+      </div>
+      <p class="note">Imena su izmišljena i služe samo kao primer.</p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <div class="strip" style="background-image:url(/img/strip.svg)">
+        <div class="in">
+          <h2 class="display">Budi deo četvrtog galopa.</h2>
+          <RegisterButton />
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

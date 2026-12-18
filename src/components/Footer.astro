@@ -1,0 +1,65 @@
+---
+import { site } from '../data/site';
+
+const year = new Date().getFullYear();
+const thumbs = [
+  { img: '/img/hero-park.svg', pos: '10% 70%' },
+  { img: '/img/rain.svg', pos: 'center' },
+  { img: '/img/hero-park.svg', pos: '90% 55%' },
+  { img: '/img/strip.svg', pos: 'center' },
+  { img: '/img/hero-park.svg', pos: '50% 60%' },
+  { img: '/img/road.svg', pos: 'center' },
+];
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="/logo-white.png" alt="" width="52" height="52" />
+          <span class="display">Omoljački<br />letnji galop</span>
+        </div>
+        <div class="footer-addr display" style="font-size:15px;">{site.location}</div>
+        <div class="footer-contact">
+          <a href={`mailto:${site.email}`}>{site.email}</a><br />
+          <a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a>
+        </div>
+        <div class="socials">
+          <a href={site.social.instagram} aria-label="Instagram"><i class="ti ti-brand-instagram"></i></a>
+          <a href={site.social.facebook} aria-label="Facebook"><i class="ti ti-brand-facebook"></i></a>
+          <a href={site.social.tiktok} aria-label="TikTok"><i class="ti ti-brand-tiktok"></i></a>
+          <a href={site.social.youtube} aria-label="YouTube"><i class="ti ti-brand-youtube"></i></a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Istraži</h4>
+        <a href="/o-nama">O nama</a>
+        <a href="/trke">Sve trke</a>
+        <a href="/trke">5 km</a>
+        <a href="/trke">10 km</a>
+        <a href="/trke">21 km</a>
+        <a href="/trke">Dečija trka</a>
+        <a href="/#startni-paket">Startni paket</a>
+        <a href="/rezultati">Rezultati</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Brzi linkovi</h4>
+        <a href="/nagrade">Nagrade</a>
+        <a href="/kontakt">Kontakt</a>
+        <a href="/kontakt#povratne-informacije">Povratne informacije</a>
+      </div>
+
+      <div class="footer-col">
+        <h4>Prati nas na Instagramu<br />@{site.instagram}</h4>
+        <div class="insta-grid">
+          {thumbs.map((t) => <div style={`background-image:url(${t.img});background-position:${t.pos}`} />)}
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">© {year} {site.name}. Svaka trka je priča.</div>
+  </div>
+</footer>

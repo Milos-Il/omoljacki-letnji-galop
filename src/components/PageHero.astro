@@ -1,0 +1,17 @@
+---
+interface Props {
+  crumb: string;
+  title: string; // dozvoljen je <br>
+  text?: string;
+  bg?: string;
+}
+const { crumb, title, text, bg = '/img/rain.svg' } = Astro.props;
+---
+
+<section class="hero hero-page" style={`background-image:url(${bg})`}>
+  <div class="container">
+    <div class="crumbs"><a href="/">Početna</a> · {crumb}</div>
+    <h1 class="display hero-title-lg" set:html={title} />
+    {text && <p class="lead">{text}</p>}
+  </div>
+</section>

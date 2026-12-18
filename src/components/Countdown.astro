@@ -1,0 +1,40 @@
+---
+import { site } from '../data/site';
+---
+
+<div class="countdown-box">
+  <div class="countdown-title">
+    <h2 class="display">Pripremi se za trku godine</h2>
+  </div>
+  <div class="countdown-tiles" id="countdown" data-date={site.raceDate ?? ''}>
+    <div class="tile"><div class="n display" data-unit="d">00</div><div class="l">Dana</div></div>
+    <div class="tile"><div class="n display" data-unit="h">00</div><div class="l">Sati</div></div>
+    <div class="tile"><div class="n display" data-unit="m">00</div><div class="l">Minuta</div></div>
+    <div class="tile"><div class="n display" data-unit="s">00</div><div class="l">Sekundi</div></div>
+  </div>
+  <p class="countdown-note" id="countdown-note">
+    {site.raceDate ? 'Do starta je ostalo još malo.' : 'Odbrojavanje počinje kada objavimo datum.'}
+  </p>
+</div>
+
+<script>
+  const el = document.getElementById('countdown');
+  const iso = el?.getAttribute('data-date');
+  if (el && iso) {
+    const target = new Date(iso).getTime();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const set = (unit: string, v: number) => {
+      const node = el.querySelector(`[data-unit="${unit}"]`);
+      if (node) node.textContent = pad(v);
+    };
+    const tick = () => {
+      const diff = Math.max(0, target - Date.now());
+      set('d', Math.floor(diff / 86400000));
+      set('h', Math.floor((diff % 86400000) / 3600000));
+      set('m', Math.floor((diff % 3600000) / 60000));
+      set('s', Math.floor((diff % 60000) / 1000));
+    };
+    tick();
+    setInterval(tick, 1000);
+  }
+</script>

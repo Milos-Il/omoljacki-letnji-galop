@@ -1,0 +1,124 @@
+---
+import Base from '../layouts/Base.astro';
+import RegisterButton from '../components/RegisterButton.astro';
+import Countdown from '../components/Countdown.astro';
+import RaceCard from '../components/RaceCard.astro';
+import { site, races, sponsors, pack } from '../data/site';
+
+const dateLabel = site.raceDate
+  ? new Date(site.raceDate).toLocaleDateString('sr-Latn-RS', { day: 'numeric', month: 'long', year: 'numeric' })
+  : 'Uskoro';
+---
+
+<Base>
+  <section class="hero hero-home" style="background-image:url(/img/hero-park.svg)">
+    <div class="container">
+      <div class="hero-meta">
+        Datum: {dateLabel} <span class="dot"></span> {site.location}
+      </div>
+      <h1 class="display hero-title-xl">Omoljački<br />letnji galop</h1>
+      <p class="lead">
+        Jedno leto, jedno selo, jedna staza. Dođi da trčiš, da se družiš i da osetiš kako se u Omoljici galopira.
+      </p>
+      <div class="hero-cta">
+        <RegisterButton />
+        {!site.registrationOpen && <small>Prijave uskoro</small>}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container grid grid-280">
+      <div class="about-photo" style="background-image:url(/img/road.svg)" role="img" aria-label="Trkači na stazi"></div>
+      <div class="about-text">
+        <div class="eyebrow">O Omoljačkom letnjem galopu</div>
+        <h2 class="display h2">Omoljački letnji galop je više od trke, to je slavlje.</h2>
+        <p class="strong">
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.
+        </p>
+        <p class="body">
+          Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+          Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.
+        </p>
+        <a href="/o-nama" class="btn btn-gold" style="margin-top:12px">Saznaj više</a>
+        <div class="runners-count">
+          <div class="avatars">
+            <i style="background:#2f4f2b"></i><i style="background:#b8322a"></i><i style="background:#243c7a"></i><i style="background:#f2a413"></i>
+          </div>
+          <div>
+            <div class="num display">Uskoro</div>
+            <div class="lbl">Prijavljeni trkači</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container"><Countdown /></div>
+  </section>
+
+  <section class="section-tight" id="trke">
+    <div class="container">
+      <div class="eyebrow">Kategorije trka</div>
+      <h2 class="display h2" style="margin-bottom:30px">Izaberi trku. Trči svojim tempom.</h2>
+      <div class="grid grid-230">
+        {races.map((race) => <RaceCard race={race} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight sponsors">
+    <div class="container">
+      <div class="eyebrow">Sponzori i partneri</div>
+      <h2 class="display h2">Zajedno gradimo.</h2>
+      <div class="sponsor-grid">
+        {sponsors.map((s) => <div>{s}</div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" id="startni-paket">
+    <div class="container">
+      <div class="center" style="margin-bottom:34px">
+        <div class="eyebrow">Startni paket</div>
+        <h2 class="display h2">Trči za zdravlje, trči za život!</h2>
+      </div>
+      <div class="grid grid-230">
+        {pack.map((p) => (
+          <div class="pack-card">
+            <i class={`ti ti-${p.icon} ghost`} aria-hidden="true"></i>
+            <div class="icon-box"><i class={`ti ti-${p.icon}`} aria-hidden="true"></i></div>
+            <h3 class="display">{p.title}</h3>
+            <p>{p.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <div class="strip" style="background-image:url(/img/strip.svg)">
+        <div class="in">
+          <h2 class="display">Medalje, pehari i još više. Jesi li spreman?</h2>
+          <RegisterButton />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="awards" id="nagrade" style="background-image:url(/img/rain.svg)">
+    <div class="container">
+      <div class="kick">ZASLUŽI NAGRADU!</div>
+      <h2 class="display">Vrhunski izazov, vrhunska nagrada!</h2>
+      <p>Osvoji stazu i nagrade koje slave tvoj trud i brzinu.</p>
+      <div class="chips">
+        <span class="chip"><i class="ti ti-trophy"></i> Prva tri mesta</span>
+        <span class="chip"><i class="ti ti-medal"></i> Medalja za sve koji završe</span>
+        <span class="chip"><i class="ti ti-users-group"></i> Nagrade po kategorijama</span>
+      </div>
+      <RegisterButton label="Prijavi se!" />
+    </div>
+  </section>
+</Base>

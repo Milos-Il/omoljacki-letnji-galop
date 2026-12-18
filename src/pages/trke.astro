@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import RaceCard from '../components/RaceCard.astro';
+import { races, included } from '../data/site';
+---
+
+<Base title="Trke" description="Četiri distance, jedna startna linija: 5 km, 10 km, polumaraton i dečija trka u Omoljici.">
+  <PageHero
+    crumb="Kategorije trka"
+    title="Izaberi trku.<br />Trči svojim tempom."
+    text="Četiri distance, jedna startna linija. Od polumaratona do dečije trke, svaka kategorija je merena čipom, potpuno podržana tačkama osveženja i medicinskom pomoći."
+  />
+
+  <section class="section" style="padding-bottom:40px">
+    <div class="container">
+      <div class="grid grid-230">
+        {races.map((race) => <div id={race.slug}><RaceCard race={race} /></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:40px;padding-bottom:70px">
+    <div class="container">
+      <div class="eyebrow">Uz svaku trku</div>
+      <h2 class="display h2" style="margin-bottom:26px">Šta je uključeno</h2>
+      <div class="grid grid-230" style="gap:14px">
+        {included.map((i) => (
+          <div class="pill">
+            <div class="icon-box"><i class={`ti ti-${i.icon}`} aria-hidden="true"></i></div>
+            <div><div class="t">{i.title}</div><div class="s">{i.text}</div></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" style="padding-bottom:70px">
+    <div class="container">
+      <div class="cta-band">
+        <div>
+          <h2 class="display">Nisi siguran koju distancu da izabereš?</h2>
+          <p>Javi nam se i pomoći ćemo ti da izabereš trku po meri.</p>
+        </div>
+        <a href="/kontakt" class="btn btn-dark">Kontaktirajte nas</a>
+      </div>
+    </div>
+  </section>
+</Base>

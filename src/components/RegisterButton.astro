@@ -1,0 +1,25 @@
+---
+import { site } from '../data/site';
+
+interface Props {
+  label?: string;
+  small?: boolean;
+  class?: string;
+}
+const { label = 'Prijavi se', small = false, class: extra = '' } = Astro.props;
+const cls = `btn btn-gold${small ? ' btn-sm' : ''} ${extra}`.trim();
+---
+
+{
+  site.registrationOpen ? (
+    <a href="/prijava" class={cls}>
+      {label}
+      <i class="ti ti-arrow-right" aria-hidden="true" />
+    </a>
+  ) : (
+    <span class={`${cls} is-disabled`} aria-disabled="true" title="Prijave uskoro">
+      <i class="ti ti-lock" aria-hidden="true" />
+      {label}
+    </span>
+  )
+}
