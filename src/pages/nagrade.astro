@@ -1,11 +1,42 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import RegisterButton from '../components/RegisterButton.astro';
+import { awardsList } from '../data/content';
 ---
 
-<Base title="Nagrade">
-  <PageHero crumb="Nagrade" title="Nagrade" text="Stranica je u izradi. Uskoro ovde objavljujemo sve nagrade." />
+<Base title="Nagrade" description="Nagrade na Omoljačkom letnjem galopu: pehari, nagrade po kategorijama i medalja za sve.">
+  <PageHero
+    crumb="Nagrade"
+    title="Vrhunski izazov,<br />vrhunska nagrada!"
+    text="Osvoji stazu i nagrade koje slave tvoj trud i brzinu."
+  />
+
   <section class="section">
-    <div class="container"><p>Uskoro.</p></div>
+    <div class="container">
+      <div class="eyebrow">Šta se osvaja</div>
+      <h2 class="display h2" style="margin-bottom:30px">Nagrade za sve</h2>
+      <div class="grid grid-240">
+        {awardsList.map((a) => (
+          <div class="card">
+            <div class="icon-box"><i class={`ti ti-${a.icon}`} aria-hidden="true"></i></div>
+            <h3 class="display">{a.title}</h3>
+            <p>{a.text}</p>
+          </div>
+        ))}
+      </div>
+      <p class="note">Nagrade su primera radi. Konačna lista biće objavljena pre trke.</p>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <div class="strip" style="background-image:url(/img/strip.svg)">
+        <div class="in">
+          <h2 class="display">Medalje, pehari i još više. Jesi li spreman?</h2>
+          <RegisterButton />
+        </div>
+      </div>
+    </div>
   </section>
 </Base>

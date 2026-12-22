@@ -21,6 +21,6 @@ const { race } = Astro.props;
       <div class="k">Kotizacija</div>
       <div class="fee display">{race.fee ?? 'Uskoro'}</div>
     </div>
-    <a href={`/trke#${race.slug}`} class="btn btn-gold btn-block">Detalji trke</a>
+    <a href={`/trke/${race.slug}`} class="btn btn-gold btn-block">Detalji trke</a>
   </div>
 </article>

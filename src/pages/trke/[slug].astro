@@ -1,0 +1,79 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import RegisterButton from '../../components/RegisterButton.astro';
+import RaceCard from '../../components/RaceCard.astro';
+import { races, included } from '../../data/site';
+import { raceDetails } from '../../data/content';
+
+export function getStaticPaths() {
+  return races.map((race) => ({ params: { slug: race.slug }, props: { race } }));
+}
+
+const { race } = Astro.props;
+const d = raceDetails[race.slug];
+const others = races.filter((r) => r.slug !== race.slug);
+
+const facts = [
+  { icon: 'ruler-measure', k: 'Distanca', v: race.distance },
+  { icon: 'clock-stop', k: 'Vreme završetka', v: race.cutoff },
+  { icon: 'clock', k: 'Start', v: d.start },
+  { icon: 'road', k: 'Podloga', v: d.terrain },
+  { icon: 'users', k: 'Uzrast', v: d.age },
+  { icon: 'coin', k: 'Kotizacija', v: race.fee ?? 'Uskoro' },
+];
+---
+
+<Base title={race.label} description={d.intro}>
+  <PageHero
+    crumb={`Trke · ${race.big}`}
+    title={`${race.label}<br />${race.big}`}
+    text={d.intro}
+    bg="/img/hero-park.svg"
+  />
+
+  <section class="section">
+    <div class="container grid grid-280" style="align-items:start">
+      <div>
+        <div class="eyebrow">Detalji trke</div>
+        <h2 class="display h2">Sve što treba da znaš.</h2>
+        <p style="font-size:16px;line-height:1.75;color:#444;margin:20px 0 26px">{d.who}</p>
+        <RegisterButton />
+        <p class="note" style="margin-top:14px">Datum, start i kotizacija biće objavljeni uskoro.</p>
+      </div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
+        {facts.map((f) => (
+          <div class="pill">
+            <div class="icon-box"><i class={`ti ti-${f.icon}`} aria-hidden="true"></i></div>
+            <div><div class="s">{f.k}</div><div class="t">{f.v}</div></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <div class="eyebrow">Uključeno u trku</div>
+      <h2 class="display h2" style="margin-bottom:26px">Šta dobijaš</h2>
+      <div class="grid grid-230" style="gap:14px">
+        {included.map((i) => (
+          <div class="pill">
+            <div class="icon-box"><i class={`ti ti-${i.icon}`} aria-hidden="true"></i></div>
+            <div><div class="t">{i.title}</div><div class="s">{i.text}</div></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container">
+      <div class="eyebrow">Ostale trke</div>
+      <h2 class="display h2" style="margin-bottom:26px">Možda te zanima i</h2>
+      <div class="grid grid-230">
+        {others.map((r) => <RaceCard race={r} />)}
+      </div>
+    </div>
+  </section>
+</Base>

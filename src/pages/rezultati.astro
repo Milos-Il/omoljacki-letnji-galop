@@ -1,11 +1,34 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+
+// Kasnije se rezultati čitaju iz baze. Za sada samo prošla izdanja kao okvir.
+const editions = [
+  { year: 2026, label: '3. izdanje' },
+  { year: 2025, label: '2. izdanje' },
+  { year: 2024, label: '1. izdanje' },
+];
 ---
 
-<Base title="Rezultati">
+<Base title="Rezultati" description="Rezultati Omoljačkog letnjeg galopa po izdanjima, distancama i kategorijama.">
   <PageHero crumb="Rezultati" title="Rezultati" text="Rezultati se objavljuju posle trke, po distanci i kategoriji." />
+
   <section class="section">
-    <div class="container"><p>Uskoro.</p></div>
+    <div class="container">
+      <div class="eyebrow">Arhiva</div>
+      <h2 class="display h2" style="margin-bottom:26px">Prošla izdanja</h2>
+      <div class="grid grid-240" style="gap:14px">
+        {editions.map((e) => (
+          <div class="pill" style="justify-content:space-between">
+            <div>
+              <div class="t display" style="font-size:22px">{e.year}</div>
+              <div class="s">{e.label}</div>
+            </div>
+            <span class="s">Uskoro</span>
+          </div>
+        ))}
+      </div>
+      <p class="note" style="margin-top:18px">Rezultati prošlih izdanja biće dodati kada ih unesemo u sistem.</p>
+    </div>
   </section>
 </Base>
