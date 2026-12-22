@@ -3,15 +3,16 @@ import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import RegisterButton from '../../components/RegisterButton.astro';
 import RaceCard from '../../components/RaceCard.astro';
-import { races, included } from '../../data/site';
-import { raceDetails } from '../../data/content';
+import { included } from '../../data/site';
+import { raceDetails, defaultDetail } from '../../data/content';
 
-export function getStaticPaths() {
-  return races.map((race) => ({ params: { slug: race.slug }, props: { race } }));
-}
+const { slug } = Astro.params;
+const { races } = Astro.locals.state;
+const race = races.find((r) => r.slug === slug);
+if (!race) return Astro.rewrite('/404');
 
-const { race } = Astro.props;
-const d = raceDetails[race.slug];
+const d = raceDetails[race.slug] ?? defaultDetail;
+const esc = (t: string) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const others = races.filter((r) => r.slug !== race.slug);
 
 const facts = [
@@ -24,10 +25,10 @@ const facts = [
 ];
 ---
 
-<Base title={race.label} description={d.intro}>
+<Base title={race.label || race.big} description={d.intro}>
   <PageHero
     crumb={`Trke · ${race.big}`}
-    title={`${race.label}<br />${race.big}`}
+    title={`${esc(race.label || race.big)}<br />${esc(race.big)}`}
     text={d.intro}
     bg="/img/hero-park.svg"
   />
@@ -67,13 +68,15 @@ const facts = [
     </div>
   </section>
 
-  <section class="section-tight">
-    <div class="container">
-      <div class="eyebrow">Ostale trke</div>
-      <h2 class="display h2" style="margin-bottom:26px">Možda te zanima i</h2>
-      <div class="grid grid-230">
-        {others.map((r) => <RaceCard race={r} />)}
+  {others.length > 0 && (
+    <section class="section-tight">
+      <div class="container">
+        <div class="eyebrow">Ostale trke</div>
+        <h2 class="display h2" style="margin-bottom:26px">Možda te zanima i</h2>
+        <div class="grid grid-230">
+          {others.map((r) => <RaceCard race={r} />)}
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  )}
 </Base>

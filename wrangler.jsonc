@@ -1,9 +1,13 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "omoljacki-letnji-galop",
+  "main": "./dist/_worker.js/index.js",
   "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
   "assets": {
-    "directory": "./dist",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "directory": "./dist"
   }
+  // Baza (D1) se dodaje u sledećem koraku:
+  // "d1_databases": [{ "binding": "DB", "database_name": "galop-db", "database_id": "..." }]
 }

@@ -1,0 +1,5 @@
+# Kopiraj u .dev.vars za lokalni razvoj. Na Cloudflare-u se isto postavlja u
+# Settings > Variables and Secrets (ADMIN_PASSWORD i SESSION_SECRET kao Secret).
+ADMIN_USER=admin
+ADMIN_PASSWORD=admin
+SESSION_SECRET=

@@ -1,0 +1,102 @@
+---
+import Admin from '../../layouts/Admin.astro';
+
+const db = (Astro.locals as any).runtime?.env?.DB;
+let ev: any = null;
+let distances: any[] = [];
+let categories: any[] = [];
+
+if (db) {
+  ev = await db.prepare('SELECT name, race_date, registration_open FROM event WHERE id = 1').first();
+  distances = (await db.prepare('SELECT * FROM distances ORDER BY sort, id').all()).results;
+  categories = (await db.prepare('SELECT * FROM categories ORDER BY age_from').all()).results;
+}
+---
+
+<Admin title="Trka" active="trka">
+  <h1>Trka</h1>
+  {!db && <div class="msg err">Baza nije povezana.</div>}
+
+  <div class="card">
+    <h2 style="margin-top:0">Osnovni podaci</h2>
+    <form method="post" action="/api/admin/event" class="f">
+      <div class="grid">
+        <div>
+          <label for="ev-name">Naziv trke</label>
+          <input id="ev-name" name="name" type="text" value={ev?.name ?? ''} required style="width:100%" />
+        </div>
+        <div>
+          <label for="ev-date">Datum i vreme starta</label>
+          <input id="ev-date" name="race_date" type="datetime-local" value={ev?.race_date ?? ''} style="width:100%" />
+        </div>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-top:6px">Ako datum ostane prazan, sajt prikazuje „Uskoro“.</p>
+      <label class="check-row">
+        <input type="checkbox" name="registration_open" checked={!!ev?.registration_open} />
+        Prijave su otvorene (uključuje dugme „Prijavi se“ na sajtu)
+      </label>
+      <button type="submit" class="btn gold">Sačuvaj</button>
+    </form>
+  </div>
+
+  <div class="card" id="distance">
+    <h2 style="margin-top:0">Trke (distance)</h2>
+    {
+      distances.map((d) => (
+        <form method="post" action="/api/admin/distance" class="row-form">
+          <input type="hidden" name="id" value={d.id} />
+          <div><label>Naziv</label><input name="name" value={d.name} required /></div>
+          <div><label>Opis</label><input name="label" value={d.label} /></div>
+          <div><label>Distanca</label><input name="distance" value={d.distance} /></div>
+          <div><label>Vreme završetka</label><input name="cutoff" value={d.cutoff} /></div>
+          <div><label>Kotizacija (RSD)</label><input name="fee" inputmode="numeric" value={d.fee ?? ''} /></div>
+          <div><label>Redosled</label><input name="sort" inputmode="numeric" value={d.sort} style="max-width:70px" /></div>
+          <div class="actions">
+            <button type="submit" name="action" value="save" class="btn dark sm">Sačuvaj</button>
+            <button type="submit" name="action" value="delete" class="btn red sm" onclick="return confirm('Obrisati ovu trku?')">Obriši</button>
+          </div>
+        </form>
+      ))
+    }
+    <h2>Dodaj trku</h2>
+    <form method="post" action="/api/admin/distance" class="row-form">
+      <input type="hidden" name="action" value="add" />
+      <div><label>Naziv</label><input name="name" placeholder="npr. 10 km" required /></div>
+      <div><label>Opis</label><input name="label" placeholder="npr. Trka na 10 km" /></div>
+      <div><label>Distanca</label><input name="distance" placeholder="npr. 10 km" /></div>
+      <div><label>Vreme završetka</label><input name="cutoff" placeholder="npr. 2 sata" /></div>
+      <div><label>Kotizacija (RSD)</label><input name="fee" inputmode="numeric" /></div>
+      <div><label>Redosled</label><input name="sort" inputmode="numeric" value="10" style="max-width:70px" /></div>
+      <div><button type="submit" class="btn gold sm">Dodaj</button></div>
+    </form>
+  </div>
+
+  <div class="card" id="kategorije">
+    <h2 style="margin-top:0">Starosne kategorije</h2>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:6px">
+      Kategorija se određuje automatski prema godinama prijavljenog trkača. Pol se vodi posebno.
+    </p>
+    {
+      categories.map((c) => (
+        <form method="post" action="/api/admin/category" class="row-form">
+          <input type="hidden" name="id" value={c.id} />
+          <div><label>Naziv</label><input name="name" value={c.name} required /></div>
+          <div><label>Godine od</label><input name="age_from" inputmode="numeric" value={c.age_from} required /></div>
+          <div><label>Godine do</label><input name="age_to" inputmode="numeric" value={c.age_to} required /></div>
+          <div class="actions">
+            <button type="submit" name="action" value="save" class="btn dark sm">Sačuvaj</button>
+            <button type="submit" name="action" value="delete" class="btn red sm" onclick="return confirm('Obrisati ovu kategoriju?')">Obriši</button>
+          </div>
+        </form>
+      ))
+    }
+    <h2>Dodaj kategoriju</h2>
+    <form method="post" action="/api/admin/category" class="row-form">
+      <input type="hidden" name="action" value="add" />
+      <div><label>Naziv</label><input name="name" placeholder="npr. Veterani" required /></div>
+      <div><label>Godine od</label><input name="age_from" inputmode="numeric" required /></div>
+      <div><label>Godine do</label><input name="age_to" inputmode="numeric" required /></div>
+      <div><button type="submit" class="btn gold sm">Dodaj</button></div>
+    </form>
+  </div>
+</Admin>

@@ -3,11 +3,11 @@ import Base from '../layouts/Base.astro';
 import RegisterButton from '../components/RegisterButton.astro';
 import Countdown from '../components/Countdown.astro';
 import RaceCard from '../components/RaceCard.astro';
-import { site, races, sponsors, pack } from '../data/site';
+import { site, sponsors, pack } from '../data/site';
+import { formatRaceDate } from '../lib/util';
 
-const dateLabel = site.raceDate
-  ? new Date(site.raceDate).toLocaleDateString('sr-Latn-RS', { day: 'numeric', month: 'long', year: 'numeric' })
-  : 'Uskoro';
+const state = Astro.locals.state;
+const dateLabel = formatRaceDate(state.raceDate);
 ---
 
 <Base>
@@ -22,7 +22,7 @@ const dateLabel = site.raceDate
       </p>
       <div class="hero-cta">
         <RegisterButton />
-        {!site.registrationOpen && <small>Prijave uskoro</small>}
+        {!state.registrationOpen && <small>Prijave uskoro</small>}
       </div>
     </div>
   </section>
@@ -46,7 +46,7 @@ const dateLabel = site.raceDate
             <i style="background:#2f4f2b"></i><i style="background:#b8322a"></i><i style="background:#243c7a"></i><i style="background:#f2a413"></i>
           </div>
           <div>
-            <div class="num display">Uskoro</div>
+            <div class="num display">{state.count > 0 ? state.count : 'Uskoro'}</div>
             <div class="lbl">Prijavljeni trkači</div>
           </div>
         </div>
@@ -63,7 +63,7 @@ const dateLabel = site.raceDate
       <div class="eyebrow">Kategorije trka</div>
       <h2 class="display h2" style="margin-bottom:30px">Izaberi trku. Trči svojim tempom.</h2>
       <div class="grid grid-230">
-        {races.map((race) => <RaceCard race={race} />)}
+        {state.races.map((race) => <RaceCard race={race} />)}
       </div>
     </div>
   </section>

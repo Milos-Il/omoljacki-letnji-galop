@@ -1,0 +1,67 @@
+---
+import '../styles/admin.css';
+
+interface Props {
+  title: string;
+  active?: 'prijave' | 'trka' | 'poruke' | '';
+  bare?: boolean;
+}
+const { title, active = '', bare = false } = Astro.props;
+
+const msgs: Record<string, string> = { saved: 'Sačuvano.', deleted: 'Obrisano.' };
+const errs: Record<string, string> = {
+  db: 'Baza nije povezana.',
+  invalid: 'Proveri unete podatke.',
+  used: 'Ne može da se obriše: postoje prijave na ovu trku.',
+  name: 'Naziv mora biti jedinstven.',
+};
+const msg = Astro.url.searchParams.get('msg');
+const err = Astro.url.searchParams.get('err');
+---
+
+<!doctype html>
+<html lang="sr-Latn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title} | Dashboard</title>
+  </head>
+  <body>
+    {
+      !bare && (
+        <header class="top">
+          <div class="in">
+            <a href="/dashboard" class="brand">
+              <img src="/logo-white.png" alt="" />
+              Dashboard
+            </a>
+            <nav>
+              <a href="/dashboard" class={active === 'prijave' ? 'on' : ''}>Prijave</a>
+              <a href="/dashboard/trka" class={active === 'trka' ? 'on' : ''}>Trka</a>
+              <a href="/dashboard/poruke" class={active === 'poruke' ? 'on' : ''}>Poruke</a>
+              <a href="/" target="_blank" rel="noopener">Sajt ↗</a>
+              <form method="post" action="/api/admin/logout" style="display:inline">
+                <button type="submit">Odjava</button>
+              </form>
+            </nav>
+          </div>
+        </header>
+      )
+    }
+    <div class={bare ? '' : 'wrap'}>
+      {
+        !bare && Astro.locals.isDefaultCreds && (
+          <div class="warn">
+            <strong>Upozorenje:</strong> koristi se podrazumevana lozinka (admin / admin). Pre otvaranja prijava postavi
+            ADMIN_USER i ADMIN_PASSWORD u Cloudflare podešavanjima (Settings → Variables and Secrets).
+          </div>
+        )
+      }
+      {!bare && msg && msgs[msg] && <div class="msg ok">{msgs[msg]}</div>}
+      {!bare && err && <div class="msg err">{errs[err] ?? errs.invalid}</div>}
+      <slot />
+    </div>
+  </body>
+</html>

@@ -3,14 +3,17 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import { site } from '../data/site';
 import { faq } from '../data/content';
+
+const sent = Astro.url.searchParams.get('sent');
+const err = Astro.url.searchParams.get('err');
 ---
 
 <Base title="Kontakt" description="Kontaktirajte organizatore Omoljačkog letnjeg galopa.">
   <PageHero crumb="Kontakt" title="Kontaktirajte nas" text="Imaš pitanje o trci? Javi nam se, rado ćemo odgovoriti." />
 
   <section class="section">
-    <div class="container">
-      <div class="grid grid-240" style="gap:14px">
+    <div class="container grid grid-280" style="align-items:start">
+      <div class="grid" style="gap:14px">
         <div class="pill">
           <div class="icon-box"><i class="ti ti-mail" aria-hidden="true"></i></div>
           <div><div class="t">E-pošta</div><div class="s"><a href={`mailto:${site.email}`}>{site.email}</a></div></div>
@@ -28,6 +31,32 @@ import { faq } from '../data/content';
           <div><div class="t">Lokacija</div><div class="s">{site.location}</div></div>
         </div>
       </div>
+
+      <div id="povratne-informacije">
+        <div class="eyebrow">Pošalji poruku</div>
+        <h2 class="display h2" style="margin-bottom:20px">Napiši nam.</h2>
+        {sent && <div class="alert alert-ok"><strong>Poruka je poslata.</strong> Javićemo ti se uskoro.</div>}
+        {err && <div class="alert alert-err">Proveri da li su sva polja popunjena i da je e-pošta ispravna.</div>}
+        <form method="post" action="/api/kontakt" class="form">
+          <div class="field">
+            <label for="name">Ime</label>
+            <input id="name" name="name" type="text" required maxlength="80" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="email">E-pošta</label>
+            <input id="email" name="email" type="email" required maxlength="120" autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="body">Poruka</label>
+            <textarea id="body" name="body" rows="5" required maxlength="2000"></textarea>
+          </div>
+          <div class="field hp" aria-hidden="true">
+            <label for="website">Ne popunjavaj ovo polje</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          <button type="submit" class="btn btn-gold">Pošalji poruku <i class="ti ti-send" aria-hidden="true"></i></button>
+        </form>
+      </div>
     </div>
   </section>
 
@@ -42,18 +71,6 @@ import { faq } from '../data/content';
             <p>{f.a}</p>
           </details>
         ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="section-tight" id="povratne-informacije">
-    <div class="container">
-      <div class="cta-band">
-        <div>
-          <h2 class="display">Povratne informacije</h2>
-          <p>Forma za poruke stiže zajedno sa prijavama. Do tada nam piši na {site.email}.</p>
-        </div>
-        <a href={`mailto:${site.email}`} class="btn btn-dark">Pošalji poruku</a>
       </div>
     </div>
   </section>

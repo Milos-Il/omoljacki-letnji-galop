@@ -1,0 +1,33 @@
+/** Čita tekstualno polje iz forme, skraćeno na max znakova. */
+export function str(fd: FormData, key: string, max = 200): string {
+  const v = fd.get(key);
+  return typeof v === 'string' ? v.trim().slice(0, max) : '';
+}
+
+export function int(fd: FormData, key: string): number | null {
+  const v = str(fd, key, 12);
+  if (!/^-?\d+$/.test(v)) return null;
+  return Number(v);
+}
+
+/** 'YYYY-MM-DDTHH:MM' (vreme trke) -> '17. jul 2027.' */
+export function formatRaceDate(iso: string | null): string {
+  if (!iso) return 'Uskoro';
+  const d = new Date(iso + ':00Z');
+  if (isNaN(d.getTime())) return 'Uskoro';
+  return d.toLocaleDateString('sr-Latn-RS', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+/** SQLite datetime (UTC) -> '22.12.2026.' */
+export function formatDbDate(s: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s ?? '');
+  return m ? `${m[3]}.${m[2]}.${m[1]}.` : '';
+}
+
+export const genderLabel = (g: string) => (g === 'M' ? 'M' : 'Ž');
+export const statusLabel = (s: string) => (s === 'spreman' ? 'Spreman' : 'Prijavljen');
+
+/** Dozvoljava samo povratak na stranice dashboarda. */
+export function safeBack(v: string, fallback = '/dashboard'): string {
+  return v.startsWith('/dashboard') && !v.startsWith('//') ? v : fallback;
+}

@@ -2,14 +2,16 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import RaceCard from '../components/RaceCard.astro';
-import { races, included } from '../data/site';
+import { included } from '../data/site';
+
+const { races } = Astro.locals.state;
 ---
 
-<Base title="Trke" description="Četiri distance, jedna startna linija: 5 km, 10 km, polumaraton i dečija trka u Omoljici.">
+<Base title="Trke" description="Distance u Omoljici: 5 km, 10 km, polumaraton i dečija trka.">
   <PageHero
     crumb="Kategorije trka"
     title="Izaberi trku.<br />Trči svojim tempom."
-    text="Četiri distance, jedna startna linija. Od polumaratona do dečije trke, svaka kategorija je merena čipom, potpuno podržana tačkama osveženja i medicinskom pomoći."
+    text="Svaka distanca je merena čipom, podržana tačkama osveženja i medicinskom pomoći."
   />
 
   <section class="section" style="padding-bottom:40px">

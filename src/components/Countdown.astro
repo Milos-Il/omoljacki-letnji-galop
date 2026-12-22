@@ -1,19 +1,19 @@
 ---
-import { site } from '../data/site';
+const raceDate = Astro.locals.state?.raceDate ?? '';
 ---
 
 <div class="countdown-box">
   <div class="countdown-title">
     <h2 class="display">Pripremi se za trku godine</h2>
   </div>
-  <div class="countdown-tiles" id="countdown" data-date={site.raceDate ?? ''}>
+  <div class="countdown-tiles" id="countdown" data-date={raceDate}>
     <div class="tile"><div class="n display" data-unit="d">00</div><div class="l">Dana</div></div>
     <div class="tile"><div class="n display" data-unit="h">00</div><div class="l">Sati</div></div>
     <div class="tile"><div class="n display" data-unit="m">00</div><div class="l">Minuta</div></div>
     <div class="tile"><div class="n display" data-unit="s">00</div><div class="l">Sekundi</div></div>
   </div>
-  <p class="countdown-note" id="countdown-note">
-    {site.raceDate ? 'Do starta je ostalo još malo.' : 'Odbrojavanje počinje kada objavimo datum.'}
+  <p class="countdown-note">
+    {raceDate ? 'Do starta je ostalo još malo.' : 'Odbrojavanje počinje kada objavimo datum.'}
   </p>
 </div>
 

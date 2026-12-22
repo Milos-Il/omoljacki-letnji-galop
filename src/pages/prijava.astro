@@ -1,0 +1,104 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+
+const state = Astro.locals.state;
+const open = state.registrationOpen && state.live;
+const ok = Astro.url.searchParams.get('ok');
+const err = Astro.url.searchParams.get('err');
+const preselect = Astro.url.searchParams.get('trka');
+
+const errors: Record<string, string> = {
+  closed: 'Prijave trenutno nisu otvorene.',
+  invalid: 'Proveri unete podatke. Sva polja su obavezna.',
+  phone: 'Broj telefona nije ispravan.',
+  age: 'Unesi godine između 3 i 99.',
+  distance: 'Izabrana trka ne postoji.',
+  consent: 'Za prijavu je potrebna saglasnost.',
+  duplicate: 'Ovaj trkač je već prijavljen na ovu trku.',
+  db: 'Došlo je do greške. Pokušaj ponovo ili nam se javi.',
+};
+---
+
+<Base title="Prijava" description="Prijavi se za Omoljački letnji galop.">
+  <PageHero crumb="Prijava" title="Prijavi se<br />za trku" text="Popuni podatke za prijavu. Traje manje od minuta." />
+
+  <section class="section">
+    <div class="container" style="max-width:720px">
+      {ok && (
+        <div class="alert alert-ok">
+          <strong>Prijava je primljena.</strong> Tvoj status je „Prijavljen“. Kada potvrdimo uplatu kotizacije, status postaje „Spreman“. Javićemo se na broj telefona koji si ostavio.
+        </div>
+      )}
+      {err && <div class="alert alert-err">{errors[err] ?? errors.invalid}</div>}
+      {!open && !ok && (
+        <div class="alert">
+          <strong>Prijave još nisu otvorene.</strong> Datum otvaranja prijava objavićemo uskoro.
+        </div>
+      )}
+
+      <form method="post" action="/api/prijava" class="form" novalidate={false}>
+        <fieldset disabled={!open} style="border:0;padding:0;margin:0">
+          <div class="form-row">
+            <div class="field">
+              <label for="first_name">Ime</label>
+              <input id="first_name" name="first_name" type="text" required maxlength="60" autocomplete="given-name" />
+            </div>
+            <div class="field">
+              <label for="last_name">Prezime</label>
+              <input id="last_name" name="last_name" type="text" required maxlength="60" autocomplete="family-name" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="distance_id">Trka</label>
+            <select id="distance_id" name="distance_id" required>
+              <option value="">Izaberi trku</option>
+              {state.races.map((r) => (
+                <option value={r.id} selected={preselect === r.slug}>
+                  {r.big}{r.label ? ` · ${r.label}` : ''}{r.fee ? ` · ${r.fee}` : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="age">Godine</label>
+              <input id="age" name="age" type="number" inputmode="numeric" min="3" max="99" required />
+            </div>
+            <div class="field">
+              <span class="lbl">Pol</span>
+              <div class="radios">
+                <label><input type="radio" name="gender" value="M" required /> Muški</label>
+                <label><input type="radio" name="gender" value="Z" required /> Ženski</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="phone">Broj telefona</label>
+            <input id="phone" name="phone" type="tel" required maxlength="25" autocomplete="tel" placeholder="+381 6x xxx xxxx" />
+          </div>
+
+          <div class="field hp" aria-hidden="true">
+            <label for="website">Ne popunjavaj ovo polje</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <label class="check">
+            <input type="checkbox" name="consent" required />
+            <span>
+              Saglasan/saglasna sam sa pravilima trke i obradom mojih ličnih podataka radi organizacije trke.
+              Za maloletne učesnike potvrđujem da sam roditelj ili staratelj i da dajem saglasnost za učešće.
+            </span>
+          </label>
+
+          <button type="submit" class="btn btn-gold" style="margin-top:20px">
+            Pošalji prijavu <i class="ti ti-arrow-right" aria-hidden="true"></i>
+          </button>
+        </fieldset>
+      </form>
+    </div>
+  </section>
+</Base>

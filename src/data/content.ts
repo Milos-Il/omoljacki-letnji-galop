@@ -45,3 +45,12 @@ export const faq = [
   { q: 'Gde se preuzima startni broj?', a: 'Na dan trke, na startu. Informacije o vremenu preuzimanja objavljujemo uz datum trke.' },
   { q: 'Mogu li deca da učestvuju?', a: 'Da, postoji dečija trka. Za maloletne učesnike potrebna je saglasnost roditelja.' },
 ];
+
+// Za trke koje admin doda a nemaju svoj opis iznad.
+export const defaultDetail = {
+  intro: 'Prijavi se i trči sa nama kroz Omoljicu. Svi detalji biće objavljeni uskoro.',
+  who: 'Za sve koji žele da trče, druže se i uživaju u letnjem jutru.',
+  start: 'Uskoro',
+  terrain: 'Asfalt i makadam',
+  age: 'Prema kategorijama',
+};

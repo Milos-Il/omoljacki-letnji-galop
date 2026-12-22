@@ -248,3 +248,23 @@ img { max-width: 100%; display: block; }
 .faq summary::after { content: '+'; font-size: 22px; line-height: 1; color: var(--ora); }
 .faq details[open] summary::after { content: '–'; }
 .faq p { font-size: 15px; line-height: 1.65; color: #555; padding-bottom: 18px; }
+
+/* ---------- Forme ---------- */
+.form { display: block; }
+.form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.field { margin-bottom: 18px; display: block; }
+.field label, .field .lbl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+.field input[type='text'], .field input[type='email'], .field input[type='tel'], .field input[type='number'], .field select, .field textarea {
+  width: 100%; font: inherit; font-size: 16px; color: var(--ink); background: #fff;
+  border: 1px solid #d8c999; border-radius: 3px; padding: 13px 14px;
+}
+.field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--gold); outline-offset: 1px; border-color: var(--gold); }
+.radios { display: flex; gap: 12px; flex-wrap: wrap; }
+.radios label { display: flex; align-items: center; gap: 8px; font-weight: 500; font-size: 15px; background: #fff; border: 1px solid #d8c999; border-radius: 3px; padding: 12px 16px; margin: 0; cursor: pointer; }
+.check { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.6; color: #444; cursor: pointer; }
+.check input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--gold-deep); flex-shrink: 0; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+fieldset:disabled { opacity: .55; }
+.alert { background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 3px; padding: 16px 18px; margin-bottom: 24px; font-size: 15px; line-height: 1.6; }
+.alert-ok { border-left-color: #2e7d4f; background: #f1f9f4; }
+.alert-err { border-left-color: #b8322a; background: #fdf3f2; }

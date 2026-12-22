@@ -1,0 +1,132 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { listRegistrations } from '../../lib/admin';
+import { formatDbDate, genderLabel, statusLabel } from '../../lib/util';
+
+const db = (Astro.locals as any).runtime?.env?.DB;
+const params = Astro.url.searchParams;
+const back = Astro.url.pathname + Astro.url.search;
+
+let rows: any[] = [];
+let all: any[] = [];
+let distances: any[] = [];
+let categories: any[] = [];
+let perDistance: any[] = [];
+
+if (db) {
+  rows = await listRegistrations(db, params);
+  all = (await db.prepare('SELECT status, gender FROM registrations').all()).results;
+  distances = (await db.prepare('SELECT id, name FROM distances ORDER BY sort, id').all()).results;
+  categories = (await db.prepare('SELECT name FROM categories ORDER BY age_from').all()).results;
+  perDistance = (
+    await db
+      .prepare(
+        "SELECT distance_name AS name, COUNT(*) AS n, SUM(status = 'spreman') AS ready FROM registrations GROUP BY distance_name ORDER BY n DESC",
+      )
+      .all()
+  ).results;
+}
+
+const total = all.length;
+const ready = all.filter((r) => r.status === 'spreman').length;
+const male = all.filter((r) => r.gender === 'M').length;
+const exportUrl = '/api/admin/export' + Astro.url.search;
+const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
+---
+
+<Admin title="Prijave" active="prijave">
+  <h1>Prijave</h1>
+
+  {!db && <div class="msg err">Baza nije povezana. Prijave će se videti kada se poveže D1 baza.</div>}
+
+  <div class="stats">
+    <div class="stat"><div class="n">{total}</div><div class="l">Ukupno</div></div>
+    <div class="stat"><div class="n">{total - ready}</div><div class="l">Prijavljeni</div></div>
+    <div class="stat"><div class="n">{ready}</div><div class="l">Spremni</div></div>
+    <div class="stat"><div class="n">{male} / {total - male}</div><div class="l">Muški / ženski</div></div>
+  </div>
+
+  {
+    perDistance.length > 0 && (
+      <div class="stats" style="margin-top:12px">
+        {perDistance.map((d) => (
+          <div class="stat"><div class="n">{d.n}</div><div class="l">{d.name} ({d.ready ?? 0} spremnih)</div></div>
+        ))}
+      </div>
+    )
+  }
+
+  <h2>Svi trkači</h2>
+  <form method="get" class="filters">
+    <input type="search" name="q" placeholder="Ime, prezime ili telefon" value={params.get('q') ?? ''} />
+    <select name="distance">
+      <option value="">Sve trke</option>
+      {distances.map((d) => <option value={d.id} selected={params.get('distance') === String(d.id)}>{d.name}</option>)}
+    </select>
+    <select name="gender">
+      <option value="">Svi polovi</option>
+      <option value="M" selected={params.get('gender') === 'M'}>Muški</option>
+      <option value="Z" selected={params.get('gender') === 'Z'}>Ženski</option>
+    </select>
+    <select name="category">
+      <option value="">Sve kategorije</option>
+      {categories.map((c) => <option value={c.name} selected={params.get('category') === c.name}>{c.name}</option>)}
+    </select>
+    <select name="status">
+      <option value="">Svi statusi</option>
+      <option value="prijavljen" selected={params.get('status') === 'prijavljen'}>Prijavljen</option>
+      <option value="spreman" selected={params.get('status') === 'spreman'}>Spreman</option>
+    </select>
+    <button type="submit" class="btn dark">Filtriraj</button>
+    <a href="/dashboard" class="btn">Poništi</a>
+    <a href={exportUrl} class="btn gold">Izvezi u Excel (CSV)</a>
+  </form>
+
+  <div class="tbl-wrap">
+    {
+      rows.length === 0 ? (
+        <div class="empty">Nema prijava za izabrane filtere.</div>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Ime i prezime</th><th>Trka</th><th>Godine</th><th>Pol</th><th>Kategorija</th>
+              <th>Telefon</th><th>Prijavljen</th><th>Status</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr>
+                <td>{r.id}</td>
+                <td>{r.first_name} {r.last_name}</td>
+                <td>{r.distance_name}</td>
+                <td>{r.age}</td>
+                <td>{genderLabel(r.gender)}</td>
+                <td>{r.category ?? '—'}</td>
+                <td><a href={`tel:${r.phone.replace(/\s/g, '')}`}>{r.phone}</a></td>
+                <td>{formatDbDate(r.created_at)}</td>
+                <td>
+                  <form method="post" action="/api/admin/registration">
+                    <input type="hidden" name="id" value={r.id} />
+                    <input type="hidden" name="action" value="toggle" />
+                    <input type="hidden" name="back" value={back} />
+                    <button type="submit" class={`badge ${r.status}`} title="Klikni da promeniš status">{statusLabel(r.status)}</button>
+                  </form>
+                </td>
+                <td>
+                  <form method="post" action="/api/admin/registration" onsubmit="return confirm('Obrisati ovu prijavu?')">
+                    <input type="hidden" name="id" value={r.id} />
+                    <input type="hidden" name="action" value="delete" />
+                    <input type="hidden" name="back" value={back} />
+                    <button type="submit" class="btn red sm">Obriši</button>
+                  </form>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )
+    }
+  </div>
+  <p style="margin-top:10px;font-size:13px;color:var(--muted)">Prikazano {rows.length} od {total}. Klikom na status prebacuješ između „Prijavljen“ i „Spreman“.</p>
+</Admin>

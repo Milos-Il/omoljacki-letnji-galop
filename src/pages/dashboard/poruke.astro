@@ -1,0 +1,28 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { formatDbDate } from '../../lib/util';
+
+const db = (Astro.locals as any).runtime?.env?.DB;
+const messages: any[] = db ? (await db.prepare('SELECT * FROM messages ORDER BY id DESC LIMIT 200').all()).results : [];
+---
+
+<Admin title="Poruke" active="poruke">
+  <h1>Poruke</h1>
+  {!db && <div class="msg err">Baza nije povezana.</div>}
+  {db && messages.length === 0 && <div class="msg">Još nema poruka sa kontakt forme.</div>}
+  {
+    messages.map((m) => (
+      <div class={`msgbox${m.is_read ? '' : ' unread'}`}>
+        <div class="meta">
+          <strong>{m.name}</strong> · <a href={`mailto:${m.email}`}>{m.email}</a> · {formatDbDate(m.created_at)}
+        </div>
+        <div class="body">{m.body}</div>
+        <form method="post" action="/api/admin/message" style="display:flex;gap:6px">
+          <input type="hidden" name="id" value={m.id} />
+          {!m.is_read && <button type="submit" name="action" value="read" class="btn dark sm">Označi kao pročitano</button>}
+          <button type="submit" name="action" value="delete" class="btn red sm" onclick="return confirm('Obrisati poruku?')">Obriši</button>
+        </form>
+      </div>
+    ))
+  }
+</Admin>

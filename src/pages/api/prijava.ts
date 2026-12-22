@@ -1,0 +1,54 @@
+import type { APIRoute } from 'astro';
+import { int, str } from '../../lib/util';
+
+export const POST: APIRoute = async ({ request, locals, redirect }) => {
+  const db = (locals as any).runtime?.env?.DB;
+  const fail = (code: string) => redirect(`/prijava?err=${code}`, 303);
+  if (!db) return fail('db');
+
+  const fd = await request.formData();
+
+  // Zamka za botove: skriveno polje mora ostati prazno.
+  if (str(fd, 'website')) return redirect('/prijava?ok=1', 303);
+
+  const ev = await db.prepare('SELECT registration_open FROM event WHERE id = 1').first();
+  if (!ev?.registration_open) return fail('closed');
+
+  const firstName = str(fd, 'first_name', 60);
+  const lastName = str(fd, 'last_name', 60);
+  const phone = str(fd, 'phone', 25);
+  const gender = str(fd, 'gender', 1);
+  const age = int(fd, 'age');
+  const distanceId = int(fd, 'distance_id');
+
+  if (!firstName || !lastName || (gender !== 'M' && gender !== 'Z') || distanceId == null) return fail('invalid');
+  if (age == null || age < 3 || age > 99) return fail('age');
+  if (!/^\+?[0-9][0-9 /().-]{5,23}$/.test(phone)) return fail('phone');
+  if (str(fd, 'consent') !== 'on') return fail('consent');
+
+  const dist = await db.prepare('SELECT id, name FROM distances WHERE id = ?').bind(distanceId).first();
+  if (!dist) return fail('distance');
+
+  const dup = await db
+    .prepare(
+      'SELECT id FROM registrations WHERE first_name = ? COLLATE NOCASE AND last_name = ? COLLATE NOCASE AND phone = ? AND distance_id = ?',
+    )
+    .bind(firstName, lastName, phone, distanceId)
+    .first();
+  if (dup) return fail('duplicate');
+
+  const cat = await db
+    .prepare('SELECT name FROM categories WHERE age_from <= ? AND age_to >= ? ORDER BY age_from LIMIT 1')
+    .bind(age, age)
+    .first();
+
+  await db
+    .prepare(
+      `INSERT INTO registrations (first_name, last_name, distance_id, distance_name, age, gender, phone, category, consent, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 'prijavljen')`,
+    )
+    .bind(firstName, lastName, dist.id, dist.name, age, gender, phone, cat?.name ?? null)
+    .run();
+
+  return redirect('/prijava?ok=1', 303);
+};

@@ -1,0 +1,116 @@
+import { races as defaultRaces, site } from '../data/site';
+import type { Race } from '../data/site';
+
+export type State = {
+  eventName: string;
+  raceDate: string | null; // 'YYYY-MM-DDTHH:MM' (lokalno vreme trke) ili null = "Uskoro"
+  registrationOpen: boolean;
+  races: Race[];
+  count: number;
+  live: boolean; // true kada se podaci čitaju iz baze
+};
+
+const POS = ['10% 70%', '50% 60%', '90% 55%', '30% 100%'];
+
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS event (id INTEGER PRIMARY KEY CHECK (id = 1), name TEXT NOT NULL, race_date TEXT, registration_open INTEGER NOT NULL DEFAULT 0)`,
+  `CREATE TABLE IF NOT EXISTS distances (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL UNIQUE, name TEXT NOT NULL, label TEXT NOT NULL DEFAULT '', distance TEXT NOT NULL DEFAULT '', cutoff TEXT NOT NULL DEFAULT '', fee INTEGER, sort INTEGER NOT NULL DEFAULT 0)`,
+  `CREATE TABLE IF NOT EXISTS categories (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, age_from INTEGER NOT NULL, age_to INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS registrations (id INTEGER PRIMARY KEY AUTOINCREMENT, first_name TEXT NOT NULL, last_name TEXT NOT NULL, distance_id INTEGER NOT NULL, distance_name TEXT NOT NULL, age INTEGER NOT NULL, gender TEXT NOT NULL, phone TEXT NOT NULL, category TEXT, consent INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT 'prijavljen', created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
+  `CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL, body TEXT NOT NULL, is_read INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
+];
+
+const DEFAULT_CATEGORIES: [string, number, number][] = [
+  ['Do 12', 3, 12],
+  ['13–17', 13, 17],
+  ['18–29', 18, 29],
+  ['30–39', 30, 39],
+  ['40–49', 40, 49],
+  ['50+', 50, 99],
+];
+
+let ready: Promise<void> | null = null;
+
+/** Pravi tabele (ako ne postoje) i puni početne podatke samo pri prvom pokretanju. */
+export function ensure(db: any): Promise<void> {
+  if (!ready) {
+    ready = init(db).catch((e) => {
+      ready = null;
+      throw e;
+    });
+  }
+  return ready;
+}
+
+async function init(db: any) {
+  await db.batch(SCHEMA.map((s) => db.prepare(s)));
+  const first = await db
+    .prepare('INSERT OR IGNORE INTO event (id, name, race_date, registration_open) VALUES (1, ?, NULL, 0)')
+    .bind(`${site.name} ${site.year}`)
+    .run();
+  if (first?.meta?.changes === 1) {
+    await db.batch([
+      ...defaultRaces.map((r, i) =>
+        db
+          .prepare('INSERT OR IGNORE INTO distances (slug, name, label, distance, cutoff, fee, sort) VALUES (?, ?, ?, ?, ?, NULL, ?)')
+          .bind(r.slug, r.big, r.label, r.distance, r.cutoff, i),
+      ),
+      ...DEFAULT_CATEGORIES.map(([n, a, b]) =>
+        db.prepare('INSERT OR IGNORE INTO categories (name, age_from, age_to) VALUES (?, ?, ?)').bind(n, a, b),
+      ),
+    ]);
+  }
+}
+
+function fallbackState(): State {
+  return {
+    eventName: `${site.name} ${site.year}`,
+    raceDate: site.raceDate,
+    registrationOpen: site.registrationOpen,
+    races: defaultRaces,
+    count: 0,
+    live: false,
+  };
+}
+
+export async function getState(db: any): Promise<State> {
+  if (!db) return fallbackState();
+  try {
+    const ev = await db.prepare('SELECT name, race_date, registration_open FROM event WHERE id = 1').first();
+    const ds = await db.prepare('SELECT * FROM distances ORDER BY sort, id').all();
+    const cnt = await db.prepare('SELECT COUNT(*) AS n FROM registrations').first();
+    const races: Race[] = (ds.results as any[]).map((d, i) => ({
+      id: d.id,
+      slug: d.slug,
+      big: d.name,
+      label: d.label,
+      distance: d.distance,
+      cutoff: d.cutoff,
+      fee: d.fee != null ? `${d.fee} RSD` : null,
+      pos: POS[i % POS.length],
+    }));
+    return {
+      eventName: ev?.name ?? `${site.name} ${site.year}`,
+      raceDate: ev?.race_date ?? null,
+      registrationOpen: !!ev?.registration_open,
+      races,
+      count: cnt?.n ?? 0,
+      live: true,
+    };
+  } catch (e) {
+    console.error('getState failed', e);
+    return fallbackState();
+  }
+}
+
+export function slugify(s: string): string {
+  return (
+    s
+      .toLowerCase()
+      .replace(/đ/g, 'dj')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'trka'
+  );
+}

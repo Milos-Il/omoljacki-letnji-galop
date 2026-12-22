@@ -31,6 +31,7 @@ export const nav = [
 ];
 
 export type Race = {
+  id?: number; // id iz baze (kada je dostupna)
   slug: string;
   big: string;
   label: string;

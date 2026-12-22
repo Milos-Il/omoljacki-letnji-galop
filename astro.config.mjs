@@ -1,8 +1,10 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import cloudflare from '@astrojs/cloudflare';
 
-// Za sada je sajt potpuno statičan (brz i jednostavan za Cloudflare).
-// Kada dodamo prijave i dashboard, uključujemo @astrojs/cloudflare adapter i D1 bazu.
+// Sajt se renderuje na serveru (Cloudflare Worker), jer prijave, datum trke i
+// dashboard dolaze iz D1 baze. Statični fajlovi (slike, logo) se i dalje serviraju direktno.
 export default defineConfig({
-  output: 'static',
+  output: 'server',
+  adapter: cloudflare(),
 });
