@@ -1,6 +1,6 @@
 import { defineMiddleware } from 'astro:middleware';
-import { getCreds, verifyToken } from './lib/auth';
-import { ensure, getState } from './lib/db';
+import { verifyToken } from './lib/auth';
+import { ensure, getSecret, getState } from './lib/db';
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const env: any = (context.locals as any).runtime?.env ?? {};
@@ -8,12 +8,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const path = context.url.pathname;
 
   const isApi = path.startsWith('/api/');
+  const isMedia = path.startsWith('/foto/');
   const isAdminArea = path.startsWith('/dashboard') || path.startsWith('/api/admin');
   const isLogin = path === '/dashboard/login' || path === '/api/admin/login';
 
-  const creds = getCreds(env);
-  context.locals.isDefaultCreds = creds.isDefault;
-  context.locals.isAdmin = await verifyToken(creds.secret, context.cookies.get('adm')?.value);
+  context.locals.admin = null;
+  context.locals.isAdmin = false;
+  context.locals.isDefaultCreds = false;
 
   if (db) {
     try {
@@ -23,11 +24,28 @@ export const onRequest = defineMiddleware(async (context, next) => {
     }
   }
 
+  if (db && isAdminArea) {
+    try {
+      const token = await verifyToken(await getSecret(db), context.cookies.get('adm')?.value);
+      if (token) {
+        const u = await db.prepare('SELECT id, username, ver FROM admin_users WHERE id = ?').bind(token.uid).first();
+        if (u && u.ver === token.ver) {
+          context.locals.admin = { id: u.id, username: u.username };
+          context.locals.isAdmin = true;
+          const c = await db.prepare('SELECT COUNT(*) AS n FROM admin_users WHERE must_change = 1').first();
+          context.locals.isDefaultCreds = (c?.n ?? 0) > 0;
+        }
+      }
+    } catch (e) {
+      console.error('Auth check failed', e);
+    }
+  }
+
   if (isAdminArea && !isLogin && !context.locals.isAdmin) {
     return isApi ? new Response('Unauthorized', { status: 401 }) : context.redirect('/dashboard/login');
   }
 
-  if (!isAdminArea && !isApi) {
+  if (!isAdminArea && !isApi && !isMedia) {
     context.locals.state = await getState(db);
   }
 

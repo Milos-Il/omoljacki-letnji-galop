@@ -43,5 +43,33 @@ const fullTitle = title ? `${title} | ${site.name}` : `${site.name} ${site.year}
       <slot />
     </main>
     <Footer />
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        if (!('IntersectionObserver' in window)) { root.classList.remove('js'); return; }
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+        var stagger = ['grid', 'sponsor-grid', 'faq', 'photo-grid'];
+        document.querySelectorAll('main section:not(.hero) .container').forEach(function (c) {
+          Array.prototype.forEach.call(c.children, function (el) {
+            var many = stagger.some(function (k) { return el.classList.contains(k); });
+            if (many && el.children.length) {
+              Array.prototype.forEach.call(el.children, function (k, i) {
+                k.classList.add('reveal');
+                k.style.setProperty('--d', Math.min(i, 5) * 90 + 'ms');
+                io.observe(k);
+              });
+            } else {
+              el.classList.add('reveal');
+              io.observe(el);
+            }
+          });
+        });
+      })();
+    </script>
   </body>
 </html>

@@ -1,5 +1,6 @@
 import { races as defaultRaces, site } from '../data/site';
 import type { Race } from '../data/site';
+import { hashPassword } from './auth';
 
 export type State = {
   eventName: string;
@@ -17,6 +18,12 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS distances (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL UNIQUE, name TEXT NOT NULL, label TEXT NOT NULL DEFAULT '', distance TEXT NOT NULL DEFAULT '', cutoff TEXT NOT NULL DEFAULT '', fee INTEGER, sort INTEGER NOT NULL DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS categories (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, age_from INTEGER NOT NULL, age_to INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS registrations (id INTEGER PRIMARY KEY AUTOINCREMENT, first_name TEXT NOT NULL, last_name TEXT NOT NULL, distance_id INTEGER NOT NULL, distance_name TEXT NOT NULL, age INTEGER NOT NULL, gender TEXT NOT NULL, phone TEXT NOT NULL, category TEXT, consent INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT 'prijavljen', created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
+  `CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS admin_users (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL UNIQUE COLLATE NOCASE, password_hash TEXT NOT NULL, ver INTEGER NOT NULL DEFAULT 1, must_change INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
+  `CREATE TABLE IF NOT EXISTS albums (id INTEGER PRIMARY KEY AUTOINCREMENT, year INTEGER NOT NULL, title TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
+  `CREATE TABLE IF NOT EXISTS photos (id INTEGER PRIMARY KEY AUTOINCREMENT, album_id INTEGER NOT NULL, thumb TEXT NOT NULL, full TEXT NOT NULL, w INTEGER NOT NULL DEFAULT 0, h INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
+  `CREATE TABLE IF NOT EXISTS photo_races (photo_id INTEGER NOT NULL, distance_id INTEGER NOT NULL, PRIMARY KEY (photo_id, distance_id))`,
+  `CREATE INDEX IF NOT EXISTS idx_photos_album ON photos (album_id)`,
   `CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL, body TEXT NOT NULL, is_read INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
 ];
 
@@ -44,6 +51,20 @@ export function ensure(db: any): Promise<void> {
 
 async function init(db: any) {
   await db.batch(SCHEMA.map((s) => db.prepare(s)));
+
+  // Tajni ključ za potpisivanje sesija (generiše se jednom).
+  const rnd = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  await db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('session_secret', ?)").bind(rnd).run();
+
+  // Prvi korisnik: admin / admin (mora se promeniti). Pravi se samo dok nema nijednog korisnika.
+  const users = await db.prepare('SELECT COUNT(*) AS n FROM admin_users').first();
+  if (!users || users.n === 0) {
+    await db
+      .prepare("INSERT OR IGNORE INTO admin_users (username, password_hash, must_change) VALUES ('admin', ?, 1)")
+      .bind(await hashPassword('admin'))
+      .run();
+  }
+
   const first = await db
     .prepare('INSERT OR IGNORE INTO event (id, name, race_date, registration_open) VALUES (1, ?, NULL, 0)')
     .bind(`${site.name} ${site.year}`)
@@ -113,4 +134,12 @@ export function slugify(s: string): string {
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '') || 'trka'
   );
+}
+
+let secretCache: string | null = null;
+export async function getSecret(db: any): Promise<string> {
+  if (secretCache) return secretCache;
+  const row = await db.prepare("SELECT value FROM settings WHERE key = 'session_secret'").first();
+  secretCache = row?.value ?? '';
+  return secretCache!;
 }

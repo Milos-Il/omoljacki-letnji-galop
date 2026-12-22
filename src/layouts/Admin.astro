@@ -3,7 +3,7 @@ import '../styles/admin.css';
 
 interface Props {
   title: string;
-  active?: 'prijave' | 'trka' | 'poruke' | '';
+  active?: 'prijave' | 'trka' | 'galerija' | 'poruke' | 'korisnici' | '';
   bare?: boolean;
 }
 const { title, active = '', bare = false } = Astro.props;
@@ -14,6 +14,13 @@ const errs: Record<string, string> = {
   invalid: 'Proveri unete podatke.',
   used: 'Ne može da se obriše: postoje prijave na ovu trku.',
   name: 'Naziv mora biti jedinstven.',
+  username: 'Korisničko ime: 3 do 30 znakova (mala slova, brojevi, . _ -).',
+  short: 'Lozinka mora imati najmanje 6 znakova.',
+  taken: 'To korisničko ime već postoji.',
+  current: 'Trenutna lozinka nije tačna.',
+  self: 'Ne možeš obrisati sopstveni nalog.',
+  last: 'Mora ostati bar jedan korisnik.',
+  file: 'Fotografija nije prihvaćena (samo JPEG, ograničena veličina).',
 };
 const msg = Astro.url.searchParams.get('msg');
 const err = Astro.url.searchParams.get('err');
@@ -40,7 +47,9 @@ const err = Astro.url.searchParams.get('err');
             <nav>
               <a href="/dashboard" class={active === 'prijave' ? 'on' : ''}>Prijave</a>
               <a href="/dashboard/trka" class={active === 'trka' ? 'on' : ''}>Trka</a>
+              <a href="/dashboard/galerija" class={active === 'galerija' ? 'on' : ''}>Galerija</a>
               <a href="/dashboard/poruke" class={active === 'poruke' ? 'on' : ''}>Poruke</a>
+              <a href="/dashboard/korisnici" class={active === 'korisnici' ? 'on' : ''}>Korisnici</a>
               <a href="/" target="_blank" rel="noopener">Sajt ↗</a>
               <form method="post" action="/api/admin/logout" style="display:inline">
                 <button type="submit">Odjava</button>
@@ -54,8 +63,8 @@ const err = Astro.url.searchParams.get('err');
       {
         !bare && Astro.locals.isDefaultCreds && (
           <div class="warn">
-            <strong>Upozorenje:</strong> koristi se podrazumevana lozinka (admin / admin). Pre otvaranja prijava postavi
-            ADMIN_USER i ADMIN_PASSWORD u Cloudflare podešavanjima (Settings → Variables and Secrets).
+            <strong>Upozorenje:</strong> neki korisnik još ima početnu lozinku (admin / admin). Pre otvaranja prijava promeni je u{' '}
+            <a href="/dashboard/korisnici">Korisnici</a>.
           </div>
         )
       }

@@ -1,0 +1,54 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { formatDbDate } from '../../lib/util';
+
+const db = (Astro.locals as any).runtime?.env?.DB;
+const me = Astro.locals.admin;
+const users: any[] = db ? (await db.prepare('SELECT id, username, must_change, created_at FROM admin_users ORDER BY id').all()).results : [];
+---
+
+<Admin title="Korisnici" active="korisnici">
+  <h1>Korisnici dashboarda</h1>
+  <p style="margin-bottom:18px;color:var(--muted)">Svako ko ovde ima nalog može da uđe na <code>/dashboard</code>. Prijavljen si kao <strong>{me?.username}</strong>.</p>
+
+  <div class="card">
+    <h2 style="margin-top:0">Postojeći korisnici</h2>
+    {
+      users.map((u) => (
+        <div class="row-form" style="align-items:start">
+          <div style="grid-column:span 1">
+            <strong>{u.username}</strong>{u.id === me?.id && ' (ti)'}
+            <div style="font-size:12px;color:var(--muted)">od {formatDbDate(u.created_at)}</div>
+            {u.must_change ? <div style="font-size:12px;color:var(--err)">Početna lozinka, promeni je</div> : null}
+          </div>
+          <form method="post" action="/api/admin/korisnik" class="f" style="display:contents">
+            <input type="hidden" name="id" value={u.id} />
+            <input type="hidden" name="action" value="password" />
+            {u.id === me?.id && (
+              <div><label>Trenutna lozinka</label><input name="current" type="password" autocomplete="current-password" required /></div>
+            )}
+            <div><label>Nova lozinka (najmanje 6 znakova)</label><input name="password" type="password" autocomplete="new-password" minlength="6" required /></div>
+            <div><button type="submit" class="btn dark sm">Promeni lozinku</button></div>
+          </form>
+          {u.id !== me?.id && (
+            <form method="post" action="/api/admin/korisnik" onsubmit="return confirm('Obrisati ovog korisnika?')">
+              <input type="hidden" name="id" value={u.id} />
+              <input type="hidden" name="action" value="delete" />
+              <button type="submit" class="btn red sm">Obriši</button>
+            </form>
+          )}
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Dodaj korisnika</h2>
+    <form method="post" action="/api/admin/korisnik" class="row-form">
+      <input type="hidden" name="action" value="add" />
+      <div><label>Korisničko ime (mala slova, brojevi, . _ -)</label><input name="username" required minlength="3" maxlength="30" autocomplete="off" /></div>
+      <div><label>Lozinka (najmanje 6 znakova)</label><input name="password" type="password" required minlength="6" autocomplete="new-password" /></div>
+      <div><button type="submit" class="btn gold sm">Dodaj</button></div>
+    </form>
+  </div>
+</Admin>

@@ -27,6 +27,7 @@ export const nav = [
   { href: '/trke', label: 'Trke' },
   { href: '/nagrade', label: 'Nagrade' },
   { href: '/rezultati', label: 'Rezultati' },
+  { href: '/galerija', label: 'Galerija' },
   { href: '/kontakt', label: 'Kontaktirajte nas' },
 ];
 

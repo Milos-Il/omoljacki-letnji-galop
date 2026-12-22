@@ -1,0 +1,122 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+
+const db = (Astro.locals as any).runtime?.env?.DB;
+const id = Number(Astro.params.id);
+if (!db || !Number.isInteger(id)) return Astro.rewrite('/404');
+
+const album: any = await db.prepare('SELECT id, year, title FROM albums WHERE id = ?').bind(id).first();
+if (!album) return Astro.rewrite('/404');
+
+const photos: any[] = (
+  await db
+    .prepare(
+      `SELECT p.id, p.w, p.h, COALESCE(GROUP_CONCAT(pr.distance_id), '') AS races
+       FROM photos p LEFT JOIN photo_races pr ON pr.photo_id = p.id
+       WHERE p.album_id = ? GROUP BY p.id ORDER BY p.id`,
+    )
+    .bind(id)
+    .all()
+).results;
+
+const used = new Set(photos.flatMap((p) => p.races.split(',').filter(Boolean)));
+const races = Astro.locals.state.races.filter((r) => r.id != null && used.has(String(r.id)));
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+---
+
+<Base title={`${album.title} ${album.year}`} description={`Fotografije: ${album.title} ${album.year}.`}>
+  <PageHero crumb="Galerija" title={esc(`${album.title} ${album.year}`)} />
+
+  <section class="section">
+    <div class="container">
+      <p style="margin-bottom:20px"><a href="/galerija" class="back-link">← Svi albumi</a></p>
+
+      {
+        races.length > 0 && (
+          <div class="gchips" id="chips">
+            <button type="button" class="gchip on" data-f="">Sve</button>
+            {races.map((r) => (
+              <button type="button" class="gchip" data-f={String(r.id)}>{r.big}</button>
+            ))}
+          </div>
+        )
+      }
+
+      {photos.length === 0 && <p class="lead-dark">U ovom albumu još nema fotografija.</p>}
+
+      <div class="photo-grid" id="photos">
+        {
+          photos.map((p) => (
+            <a href={`/foto/${p.id}/f`} class="ph" data-races={p.races}>
+              <img src={`/foto/${p.id}/t`} alt="" loading="lazy" width={p.w || undefined} height={p.h || undefined} />
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <div class="lb" id="lb" hidden>
+    <button type="button" class="lb-x" aria-label="Zatvori">×</button>
+    <button type="button" class="lb-p" aria-label="Prethodna">‹</button>
+    <img id="lb-img" alt="" />
+    <button type="button" class="lb-n" aria-label="Sledeća">›</button>
+  </div>
+</Base>
+
+<script is:inline>
+  (function () {
+    var items = Array.prototype.slice.call(document.querySelectorAll('#photos .ph'));
+    var chips = document.querySelectorAll('#chips .gchip');
+    var lb = document.getElementById('lb');
+    var img = document.getElementById('lb-img');
+    var cur = -1;
+
+    function visible() {
+      return items.filter(function (a) { return !a.hidden; });
+    }
+
+    chips.forEach(function (c) {
+      c.addEventListener('click', function () {
+        var f = c.getAttribute('data-f');
+        chips.forEach(function (x) { x.classList.toggle('on', x === c); });
+        items.forEach(function (a) {
+          var r = (a.getAttribute('data-races') || '').split(',');
+          a.hidden = f !== '' && r.indexOf(f) === -1;
+        });
+      });
+    });
+
+    function show(i) {
+      var v = visible();
+      if (!v.length) return;
+      cur = (i + v.length) % v.length;
+      img.src = v[cur].getAttribute('href');
+      lb.hidden = false;
+      document.body.style.overflow = 'hidden';
+    }
+    function close() {
+      lb.hidden = true;
+      img.removeAttribute('src');
+      document.body.style.overflow = '';
+    }
+
+    items.forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        show(visible().indexOf(a));
+      });
+    });
+    lb.querySelector('.lb-x').addEventListener('click', close);
+    lb.querySelector('.lb-p').addEventListener('click', function () { show(cur - 1); });
+    lb.querySelector('.lb-n').addEventListener('click', function () { show(cur + 1); });
+    lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
+    document.addEventListener('keydown', function (e) {
+      if (lb.hidden) return;
+      if (e.key === 'Escape') close();
+      if (e.key === 'ArrowLeft') show(cur - 1);
+      if (e.key === 'ArrowRight') show(cur + 1);
+    });
+  })();
+</script>

@@ -32,10 +32,15 @@ Bez baze (lokalno) sajt koristi podatke iz `src/data/site.ts`, a dashboard prika
 2. U `wrangler.jsonc` dodati `d1_databases` sa `binding: "DB"` i ID-jem baze.
 3. Tabele se prave same pri prvom otvaranju sajta (`src/lib/db.ts`).
 
-### Lozinka za dashboard
+### Korisnici dashboarda
 
-U Cloudflare: Settings → Variables and Secrets: `ADMIN_USER`, `ADMIN_PASSWORD` (Secret), opciono `SESSION_SECRET` (Secret).
-Dok nisu postavljeni, radi `admin` / `admin` i dashboard prikazuje upozorenje. Obavezno promeniti pre otvaranja prijava.
+Korisnici su u bazi (tabela `admin_users`, lozinke su PBKDF2 hash). Pri prvom pokretanju pravi se `admin` / `admin`
+i dashboard prikazuje upozorenje dok se lozinka ne promeni (Dashboard → Korisnici). Tamo se dodaju i brišu ostali korisnici.
+Ne postoje promenljive okruženja za lozinke.
+
+### Galerija
+
+Fotografije se čuvaju u D1 (sažete u pregledaču pre slanja). Za veliki broj fotografija bolje je preći na R2.
 
 ## Gde se šta menja
 

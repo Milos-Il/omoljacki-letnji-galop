@@ -268,3 +268,42 @@ fieldset:disabled { opacity: .55; }
 .alert { background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 3px; padding: 16px 18px; margin-bottom: 24px; font-size: 15px; line-height: 1.6; }
 .alert-ok { border-left-color: #2e7d4f; background: #f1f9f4; }
 .alert-err { border-left-color: #b8322a; background: #fdf3f2; }
+
+/* ---------- Animacija pojavljivanja (scroll reveal) ---------- */
+.js .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
+.js .reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* ---------- Galerija ---------- */
+.lead-dark { color: #555; font-size: 17px; }
+.back-link { font-weight: 600; text-decoration: none; border-bottom: 2px solid var(--gold); }
+.grid-280-cards { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.album-card { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 3px; background: #222; color: #fff; text-decoration: none; }
+.album-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s ease; }
+.album-card:hover img { transform: scale(1.05); }
+.album-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.75), rgba(0,0,0,0) 60%); }
+.album-info { position: absolute; left: 18px; right: 18px; bottom: 16px; z-index: 1; }
+.album-year { font-size: 40px; line-height: 1; color: var(--gold); }
+.album-title { font-weight: 600; font-size: 17px; margin-top: 4px; }
+.album-n { font-size: 13px; opacity: .85; margin-top: 2px; }
+
+.gchips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+.gchip { font: inherit; font-weight: 600; font-size: 14px; padding: 8px 16px; border: 1.5px solid #111; border-radius: 3px; background: transparent; color: #111; cursor: pointer; }
+.gchip.on { background: #111; color: var(--gold); }
+
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.photo-grid .ph { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 3px; background: #ddd; }
+.photo-grid .ph[hidden] { display: none; }
+.photo-grid .ph img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s ease; }
+.photo-grid .ph:hover img { transform: scale(1.06); }
+
+.lb { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.92); display: flex; align-items: center; justify-content: center; }
+.lb[hidden] { display: none; }
+.lb img { max-width: 92vw; max-height: 90vh; object-fit: contain; }
+.lb button { position: absolute; background: none; border: 0; color: #fff; font-size: 44px; line-height: 1; cursor: pointer; padding: 12px 18px; }
+.lb button:hover { color: var(--gold); }
+.lb-x { top: 8px; right: 12px; }
+.lb-p { left: 6px; top: 50%; transform: translateY(-50%); }
+.lb-n { right: 6px; top: 50%; transform: translateY(-50%); }

@@ -1,0 +1,49 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+
+const db = (Astro.locals as any).runtime?.env?.DB;
+let albums: any[] = [];
+if (db) {
+  try {
+    albums = (
+      await db
+        .prepare(
+          `SELECT a.id, a.year, a.title, COUNT(p.id) AS n, MIN(p.id) AS cover
+           FROM albums a JOIN photos p ON p.album_id = a.id
+           GROUP BY a.id ORDER BY a.year DESC, a.id DESC`,
+        )
+        .all()
+    ).results;
+  } catch (e) {
+    console.error(e);
+  }
+}
+---
+
+<Base title="Galerija" description="Fotografije sa prethodnih izdanja Omoljačkog letnjeg galopa.">
+  <PageHero crumb="Galerija" title="Galerija" text="Fotografije sa prethodnih izdanja trke, po godinama." />
+
+  <section class="section">
+    <div class="container">
+      {
+        albums.length === 0 ? (
+          <p class="lead-dark">Fotografije stižu uskoro.</p>
+        ) : (
+          <div class="grid grid-280-cards">
+            {albums.map((a) => (
+              <a href={`/galerija/${a.id}`} class="album-card">
+                <img src={`/foto/${a.cover}/t`} alt={a.title} loading="lazy" />
+                <div class="album-info">
+                  <div class="album-year display">{a.year}</div>
+                  <div class="album-title">{a.title}</div>
+                  <div class="album-n">{a.n} {a.n === 1 ? 'fotografija' : 'fotografija'}</div>
+                </div>
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+</Base>
