@@ -307,3 +307,7 @@ fieldset:disabled { opacity: .55; }
 .lb-x { top: 8px; right: 12px; }
 .lb-p { left: 6px; top: 50%; transform: translateY(-50%); }
 .lb-n { right: 6px; top: 50%; transform: translateY(-50%); }
+
+/* Footer uvek uz donju ivicu, i na kratkim stranicama */
+body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+body > main { flex: 1 0 auto; }
