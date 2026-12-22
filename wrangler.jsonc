@@ -7,7 +7,12 @@
   "assets": {
     "binding": "ASSETS",
     "directory": "./dist"
-  }
-  // Baza (D1) se dodaje u sledećem koraku:
-  // "d1_databases": [{ "binding": "DB", "database_name": "galop-db", "database_id": "..." }]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "galop-db",
+      "database_id": "5156382d-c801-48a1-b873-89bfeb6da3cd"
+    }
+  ]
 }
