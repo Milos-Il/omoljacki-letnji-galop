@@ -1,6 +1,7 @@
 import { defineMiddleware } from 'astro:middleware';
 import { verifyToken } from './lib/auth';
 import { ensure, getSecret, getState } from './lib/db';
+import { loadContent } from './lib/content';
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const env: any = (context.locals as any).runtime?.env ?? {};
@@ -8,7 +9,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const path = context.url.pathname;
 
   const isApi = path.startsWith('/api/');
-  const isMedia = path.startsWith('/foto/');
+  const isMedia = path.startsWith('/foto/') || path.startsWith('/slika/');
   const isAdminArea = path.startsWith('/dashboard') || path.startsWith('/api/admin');
   const isLogin = path === '/dashboard/login' || path === '/api/admin/login';
 
@@ -47,6 +48,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   if (!isAdminArea && !isApi && !isMedia) {
     context.locals.state = await getState(db);
+    const content = await loadContent(db);
+    context.locals.c = content.c;
+    context.locals.img = content.img;
   }
 
   const res = await next();

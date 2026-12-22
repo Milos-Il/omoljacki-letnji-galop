@@ -1,9 +1,10 @@
 ---
 import '../styles/admin.css';
+import { PAGES } from '../data/fields';
 
 interface Props {
   title: string;
-  active?: 'prijave' | 'trka' | 'galerija' | 'poruke' | 'korisnici' | '';
+  active?: 'prijave' | 'trka' | 'sadrzaj' | 'galerija' | 'poruke' | 'korisnici' | '';
   bare?: boolean;
 }
 const { title, active = '', bare = false } = Astro.props;
@@ -47,6 +48,14 @@ const err = Astro.url.searchParams.get('err');
             <nav>
               <a href="/dashboard" class={active === 'prijave' ? 'on' : ''}>Prijave</a>
               <a href="/dashboard/trka" class={active === 'trka' ? 'on' : ''}>Trka</a>
+              <details class={`dd ${active === 'sadrzaj' ? 'on' : ''}`} id="dd-sadrzaj">
+                <summary>Sadržaj ▾</summary>
+                <div class="dd-menu">
+                  {Object.entries(PAGES).map(([slug, label]) => (
+                    <a href={`/dashboard/sadrzaj/${slug}`} class={Astro.url.pathname === `/dashboard/sadrzaj/${slug}` ? 'on' : ''}>{label}</a>
+                  ))}
+                </div>
+              </details>
               <a href="/dashboard/galerija" class={active === 'galerija' ? 'on' : ''}>Galerija</a>
               <a href="/dashboard/poruke" class={active === 'poruke' ? 'on' : ''}>Poruke</a>
               <a href="/dashboard/korisnici" class={active === 'korisnici' ? 'on' : ''}>Korisnici</a>
@@ -72,5 +81,10 @@ const err = Astro.url.searchParams.get('err');
       {!bare && err && <div class="msg err">{errs[err] ?? errs.invalid}</div>}
       <slot />
     </div>
+    <script is:inline>
+      document.addEventListener('click', function (e) {
+        document.querySelectorAll('details.dd[open]').forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute('open'); });
+      });
+    </script>
   </body>
 </html>

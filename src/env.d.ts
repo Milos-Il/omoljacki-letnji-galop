@@ -7,6 +7,8 @@ type Runtime = import('@astrojs/cloudflare').Runtime<{
 declare namespace App {
   interface Locals extends Runtime {
     state: import('./lib/db').State;
+    c: (key: string) => string;
+    img: (key: string) => string;
     isAdmin: boolean;
     isDefaultCreds: boolean; // true dok neki korisnik još ima početnu lozinku
     admin: { id: number; username: string } | null;

@@ -8,18 +8,17 @@ import { formatRaceDate } from '../lib/util';
 
 const state = Astro.locals.state;
 const dateLabel = formatRaceDate(state.raceDate);
+const { c, img } = Astro.locals;
 ---
 
 <Base>
-  <section class="hero hero-home" style="background-image:url(/img/hero-park.svg)">
+  <section class="hero hero-home" style={`background-image:url(${img('home_hero_img')})`}>
     <div class="container">
       <div class="hero-meta">
         Datum: {dateLabel} <span class="dot"></span> {site.location}
       </div>
       <h1 class="display hero-title-xl">Omoljački<br />letnji galop</h1>
-      <p class="lead">
-        Jedno leto, jedno selo, jedna staza. Dođi da trčiš, da se družiš i da osetiš kako se u Omoljici galopira.
-      </p>
+      <p class="lead">{c('home_hero_lead')}</p>
       <div class="hero-cta">
         <RegisterButton />
         {!state.registrationOpen && <small>Prijave uskoro</small>}
@@ -29,17 +28,12 @@ const dateLabel = formatRaceDate(state.raceDate);
 
   <section class="section">
     <div class="container grid grid-280">
-      <div class="about-photo" style="background-image:url(/img/road.svg)" role="img" aria-label="Trkači na stazi"></div>
+      <div class="about-photo" style={`background-image:url(${img('home_about_img')})`} role="img" aria-label="Trkači na stazi"></div>
       <div class="about-text">
-        <div class="eyebrow">O Omoljačkom letnjem galopu</div>
-        <h2 class="display h2">Omoljački letnji galop je više od trke, to je slavlje.</h2>
-        <p class="strong">
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.
-        </p>
-        <p class="body">
-          Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
-          Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.
-        </p>
+        <div class="eyebrow">{c('home_about_eyebrow')}</div>
+        <h2 class="display h2">{c('home_about_title')}</h2>
+        <p class="strong">{c('home_about_strong')}</p>
+        <p class="body">{c('home_about_body')}</p>
         <a href="/o-nama" class="btn btn-gold" style="margin-top:12px">Saznaj više</a>
         <div class="runners-count">
           <div class="avatars">
@@ -99,20 +93,20 @@ const dateLabel = formatRaceDate(state.raceDate);
 
   <section class="section-tight">
     <div class="container">
-      <div class="strip" style="background-image:url(/img/strip.svg)">
+      <div class="strip" style={`background-image:url(${img('home_strip_img')})`}>
         <div class="in">
-          <h2 class="display">Medalje, pehari i još više. Jesi li spreman?</h2>
+          <h2 class="display">{c('home_strip_title')}</h2>
           <RegisterButton />
         </div>
       </div>
     </div>
   </section>
 
-  <section class="awards" id="nagrade" style="background-image:url(/img/rain.svg)">
+  <section class="awards" id="nagrade" style={`background-image:url(${img('home_awards_img')})`}>
     <div class="container">
       <div class="kick">ZASLUŽI NAGRADU!</div>
-      <h2 class="display">Vrhunski izazov, vrhunska nagrada!</h2>
-      <p>Osvoji stazu i nagrade koje slave tvoj trud i brzinu.</p>
+      <h2 class="display">{c('home_awards_title')}</h2>
+      <p>{c('home_awards_text')}</p>
       <div class="chips">
         <span class="chip"><i class="ti ti-trophy"></i> Prva tri mesta</span>
         <span class="chip"><i class="ti ti-medal"></i> Medalja za sve koji završe</span>

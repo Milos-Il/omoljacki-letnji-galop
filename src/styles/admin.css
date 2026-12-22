@@ -67,3 +67,13 @@ tr:last-child td { border-bottom: 0; }
 .msgbox.unread { border-left: 4px solid var(--gold); }
 .msgbox .meta { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
 .msgbox .body { white-space: pre-wrap; margin-bottom: 12px; }
+
+/* Padajući meni "Sadržaj" */
+.dd { position: relative; }
+.dd summary { list-style: none; cursor: pointer; color: #ddd; padding: 8px 14px; border-radius: 3px; font-size: 14px; user-select: none; }
+.dd summary::-webkit-details-marker { display: none; }
+.dd summary:hover, .dd[open] summary { background: #2a2a2a; color: #fff; }
+.dd.on summary { background: var(--gold); color: var(--ink); font-weight: 600; }
+.dd-menu { position: absolute; top: calc(100% + 4px); left: 0; z-index: 20; min-width: 170px; background: #1c1c1c; border: 1px solid #333; border-radius: 3px; padding: 6px; display: flex; flex-direction: column; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.dd-menu a { display: block; }
+@media (max-width: 640px) { .dd-menu { position: static; box-shadow: none; } }

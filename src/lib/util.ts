@@ -31,3 +31,8 @@ export const statusLabel = (s: string) => (s === 'spreman' ? 'Spreman' : 'Prijav
 export function safeBack(v: string, fallback = '/dashboard'): string {
   return v.startsWith('/dashboard') && !v.startsWith('//') ? v : fallback;
 }
+
+/** Escapuje tekst za set:html, a novi red pretvara u <br>. */
+export function htmlText(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\r?\n/g, '<br />');
+}

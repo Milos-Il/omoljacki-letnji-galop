@@ -3,32 +3,29 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import RegisterButton from '../components/RegisterButton.astro';
 import { stats, timeline, values, team } from '../data/site';
+import { htmlText } from '../lib/util';
+
+const { c, img } = Astro.locals;
 ---
 
 <Base title="O nama" description="Priča o Omoljačkom letnjem galopu: ko smo, kako smo počeli i ko stoji iza trke.">
   <PageHero
     crumb="O nama"
-    title="Priča o<br />Omoljačkom letnjem galopu"
-    text="Trka koja je počela kao poziv komšijama da zajedno istrče kroz selo, a izrasla u praznik trčanja u Omoljici."
-    bg="/img/hero-park.svg"
+    title={htmlText(c('about_hero_title'))}
+    text={c('about_hero_text')}
+    bg={img('about_hero_img')}
   />
 
   <section class="section">
     <div class="container grid grid-280">
       <div>
-        <div class="eyebrow">Ko smo mi</div>
-        <h2 class="display h2">Trka koju su napravili ljudi iz Omoljice.</h2>
-        <p style="font-size:16px;line-height:1.75;font-weight:500;margin:20px 0 14px">
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-        </p>
-        <p style="font-size:16px;line-height:1.75;color:#444;margin-bottom:14px">
-          Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
-        </p>
-        <p style="font-size:16px;line-height:1.75;color:#444">
-          Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
-        </p>
+        <div class="eyebrow">{c('about_who_eyebrow')}</div>
+        <h2 class="display h2">{c('about_who_title')}</h2>
+        <p style="font-size:16px;line-height:1.75;font-weight:500;margin:20px 0 14px">{c('about_who_p1')}</p>
+        <p style="font-size:16px;line-height:1.75;color:#444;margin-bottom:14px">{c('about_who_p2')}</p>
+        <p style="font-size:16px;line-height:1.75;color:#444">{c('about_who_p3')}</p>
       </div>
-      <div class="about-photo" style="height:480px;background-image:url(/img/road.svg)" role="img" aria-label="Trkači na stazi"></div>
+      <div class="about-photo" style={`height:480px;background-image:url(${img('about_photo_img')})`} role="img" aria-label="Trkači na stazi"></div>
     </div>
   </section>
 
@@ -47,7 +44,7 @@ import { stats, timeline, values, team } from '../data/site';
     <div class="container grid grid-280" style="align-items:start">
       <div>
         <div class="eyebrow">Istorija</div>
-        <h2 class="display h2">Od prvog starta do četvrtog izdanja.</h2>
+        <h2 class="display h2">{c('about_history_title')}</h2>
       </div>
       <div>
         {timeline.map((t) => (
@@ -107,7 +104,7 @@ import { stats, timeline, values, team } from '../data/site';
     <div class="container">
       <div class="strip" style="background-image:url(/img/strip.svg)">
         <div class="in">
-          <h2 class="display">Budi deo četvrtog galopa.</h2>
+          <h2 class="display">{c('about_strip_title')}</h2>
           <RegisterButton />
         </div>
       </div>

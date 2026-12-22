@@ -1,0 +1,129 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import { FIELDS, PAGES } from '../../../data/fields';
+
+const page = Astro.params.page ?? '';
+if (!(page in PAGES)) return Astro.rewrite('/404');
+
+const db = (Astro.locals as any).runtime?.env?.DB;
+const text: Record<string, string> = {};
+const imgVer: Record<string, string> = {};
+if (db) {
+  for (const r of (await db.prepare('SELECT key, value FROM content').all()).results as any[]) text[r.key] = r.value;
+  for (const r of (await db.prepare('SELECT key, updated_at FROM site_images').all()).results as any[]) imgVer[r.key] = r.updated_at;
+}
+const textFields = FIELDS.filter((f) => f.page === page && f.type !== 'image');
+const imgFields = FIELDS.filter((f) => f.page === page && f.type === 'image');
+const pageUrl = page === 'pocetna' ? '/' : `/${page}`;
+---
+
+<Admin title={`Sadržaj: ${PAGES[page]}`} active="sadrzaj">
+  <h1>Sadržaj: {PAGES[page]}</h1>
+  <p style="margin-bottom:18px;color:var(--muted)">
+    Izmene se odmah vide na sajtu (<a href={pageUrl} target="_blank" rel="noopener">otvori stranicu ↗</a>). Prazno polje znači da se koristi početni tekst.
+  </p>
+
+  <div class="card">
+    <h2 style="margin-top:0">Tekstovi</h2>
+    <form method="post" action="/api/admin/sadrzaj" class="f">
+      <input type="hidden" name="page" value={page} />
+      {
+        textFields.map((f) => {
+          const val = text[f.key] ?? f.def;
+          return (
+            <div style="margin-bottom:16px">
+              <label for={f.key}>{f.label}{text[f.key] != null && ' (izmenjeno)'}</label>
+              {f.type === 'textarea' ? (
+                <textarea id={f.key} name={f.key} rows={Math.min(8, Math.max(2, Math.ceil(val.length / 90)))} style="width:100%">{val}</textarea>
+              ) : (
+                <input id={f.key} name={f.key} type="text" value={val} maxlength="300" style="width:100%" />
+              )}
+              {text[f.key] != null && (
+                <button type="submit" name="reset" value={f.key} class="btn sm" style="margin-top:4px" formnovalidate>Vrati početni tekst</button>
+              )}
+            </div>
+          );
+        })
+      }
+      <button type="submit" class="btn gold">Sačuvaj tekstove</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Slike</h2>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:12px">
+      Izaberi fotografiju (JPEG ili PNG), automatski se smanjuje pre slanja. Stranicu osveži posle otpremanja.
+    </p>
+    {
+      imgFields.map((f) => (
+        <div class="img-row" data-key={f.key}>
+          <div class="img-prev" style={`background-image:url(${imgVer[f.key] ? `/slika/${f.key}?v=${encodeURIComponent(imgVer[f.key])}` : f.def})`}></div>
+          <div>
+            <strong>{f.label}</strong>{imgVer[f.key] && ' (izmenjeno)'}
+            {f.hint && <div style="font-size:12px;color:var(--muted)">{f.hint}</div>}
+            <div class="filters" style="margin:8px 0 0">
+              <input type="file" accept="image/jpeg,image/png,image/webp" class="img-file" />
+              <button type="button" class="btn dark sm img-go">Otpremi</button>
+              <span class="img-st" style="font-size:13px"></span>
+            </div>
+          </div>
+          {imgVer[f.key] && (
+            <form method="post" action="/api/admin/slika">
+              <input type="hidden" name="action" value="reset" />
+              <input type="hidden" name="key" value={f.key} />
+              <button class="btn sm" type="submit">Vrati početnu sliku</button>
+            </form>
+          )}
+        </div>
+      ))
+    }
+  </div>
+</Admin>
+
+<style is:global>
+  .img-row { display: grid; grid-template-columns: 140px 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0e6c8; }
+  .img-row:last-child { border-bottom: 0; }
+  .img-prev { width: 140px; height: 90px; background-size: cover; background-position: center; background-color: #ddd; border-radius: 3px; border: 1px solid var(--line); }
+  @media (max-width: 640px) { .img-row { grid-template-columns: 1fr; } }
+  textarea { font: inherit; font-size: 14px; padding: 9px 10px; border: 1px solid #d8c999; border-radius: 3px; }
+</style>
+
+<script is:inline>
+  (function () {
+    function toBlob(c, q) { return new Promise(function (r) { c.toBlob(r, 'image/jpeg', q); }); }
+    async function prepare(file) {
+      var bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      var steps = [[1920, 0.82], [1700, 0.75], [1500, 0.68], [1300, 0.62], [1100, 0.58]];
+      var blob = null;
+      for (var i = 0; i < steps.length; i++) {
+        var k = Math.min(1, steps[i][0] / Math.max(bmp.width, bmp.height));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(bmp.width * k));
+        c.height = Math.max(1, Math.round(bmp.height * k));
+        var x = c.getContext('2d');
+        x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+        x.drawImage(bmp, 0, 0, c.width, c.height);
+        blob = await toBlob(c, steps[i][1]);
+        if (blob && blob.size <= 1200000) return blob;
+      }
+      throw new Error('prevelika');
+    }
+    document.querySelectorAll('.img-row').forEach(function (row) {
+      var go = row.querySelector('.img-go'), file = row.querySelector('.img-file'), st = row.querySelector('.img-st');
+      if (!go) return;
+      go.addEventListener('click', async function () {
+        if (!file.files || !file.files[0]) { st.textContent = 'Izaberi fotografiju.'; return; }
+        go.disabled = true; st.textContent = 'Otpremam…';
+        try {
+          var blob = await prepare(file.files[0]);
+          var fd = new FormData();
+          fd.append('action', 'upload'); fd.append('key', row.getAttribute('data-key')); fd.append('file', blob, 'i.jpg');
+          var r = await fetch('/api/admin/slika', { method: 'POST', body: fd });
+          var j = await r.json();
+          if (j.ok) { st.textContent = 'Gotovo.'; setTimeout(function () { location.reload(); }, 600); }
+          else { st.textContent = 'Nije uspelo.'; go.disabled = false; }
+        } catch (e) { st.textContent = 'Nije uspelo.'; go.disabled = false; }
+      });
+    });
+  })();
+</script>
