@@ -104,3 +104,12 @@ tr:last-child td { border-bottom: 0; }
 .btn.busy::after, .badge.busy::after { content: ''; position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 2px solid rgba(0,0,0,.25); border-top-color: #111; border-radius: 50%; animation: spin .7s linear infinite; }
 .btn.dark.busy::after { border-color: rgba(255,255,255,.35); border-top-color: #fff; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* Filteri prijava */
+.seg { display: inline-flex; border: 1px solid #d8c999; border-radius: 3px; overflow: hidden; background: #fff; }
+.seg button { font: inherit; font-size: 14px; padding: 9px 14px; border: 0; background: none; cursor: pointer; border-right: 1px solid #eadfbd; }
+.seg button:last-child { border-right: 0; }
+.seg button.on { background: var(--ink); color: var(--gold); font-weight: 600; }
+.filters .btn[hidden] { display: none; }
+#results { transition: opacity .15s; }
+#results.loading { opacity: .5; pointer-events: none; }

@@ -57,8 +57,8 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
   }
 
   <h2>Svi trkači</h2>
-  <form method="get" class="filters">
-    <input type="search" name="q" placeholder="Ime, prezime ili telefon" value={params.get('q') ?? ''} />
+  <form method="get" class="filters" id="filters" autocomplete="off">
+    <input type="search" name="q" placeholder="Pretraži ime, prezime ili telefon" value={params.get('q') ?? ''} style="min-width:240px" />
     <select name="distance">
       <option value="">Sve trke</option>
       {distances.map((d) => <option value={d.id} selected={params.get('distance') === String(d.id)}>{d.name}</option>)}
@@ -72,16 +72,18 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
       <option value="">Sve kategorije</option>
       {categories.map((c) => <option value={c.name} selected={params.get('category') === c.name}>{c.name}</option>)}
     </select>
-    <select name="status">
-      <option value="">Svi statusi</option>
-      <option value="prijavljen" selected={params.get('status') === 'prijavljen'}>Prijavljen</option>
-      <option value="spreman" selected={params.get('status') === 'spreman'}>Spreman</option>
-    </select>
-    <button type="submit" class="btn dark">Filtriraj</button>
-    <a href="/dashboard" class="btn">Poništi</a>
-    <a href={exportUrl} class="btn gold">Izvezi u Excel (CSV)</a>
+    <div class="seg" role="group" aria-label="Status">
+      <input type="hidden" name="status" value={params.get('status') ?? ''} />
+      <button type="button" data-v="" class={!params.get('status') ? 'on' : ''}>Svi</button>
+      <button type="button" data-v="prijavljen" class={params.get('status') === 'prijavljen' ? 'on' : ''}>Prijavljeni</button>
+      <button type="button" data-v="spreman" class={params.get('status') === 'spreman' ? 'on' : ''}>Spremni</button>
+    </div>
+    <a href="/dashboard" class="btn" id="filters-reset" hidden={![...params.keys()].some((k) => ['q','distance','gender','category','status'].includes(k) && params.get(k))}>Poništi</a>
+    <a href={exportUrl} class="btn gold" id="export-link">Izvezi u Excel (CSV)</a>
+    <noscript><button type="submit" class="btn dark">Filtriraj</button></noscript>
   </form>
 
+  <div id="results">
   <form method="post" action="/api/admin/registration" id="bulk" class="filters" style="margin-top:14px">
     <input type="hidden" name="action" value="bulk" />
     <input type="hidden" name="back" value={back} />
@@ -141,17 +143,74 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
     }
   </div>
   <p style="margin-top:10px;font-size:13px;color:var(--muted)">Prikazano {rows.length} od {total}. Klikom na status prebacuješ između „Prijavljen“ i „Spreman“.</p>
+  </div>
 </Admin>
 
 <script is:inline>
   (function () {
-    var all = document.getElementById('sel-all'), n = document.getElementById('sel-n');
-    var boxes = function () { return Array.prototype.slice.call(document.querySelectorAll('input.sel')); };
-    function count() { n.textContent = boxes().filter(function (b) { return b.checked; }).length; }
-    if (all) all.addEventListener('change', function () { boxes().forEach(function (b) { b.checked = all.checked; }); count(); });
-    document.addEventListener('change', function (e) { if (e.target.classList && e.target.classList.contains('sel')) count(); });
-    document.getElementById('bulk').addEventListener('submit', function (e) {
-      if (!boxes().some(function (b) { return b.checked; })) { e.preventDefault(); alert('Prvo označi bar jednu prijavu.'); }
+    var timer, seq = 0;
+    function bindResults() {
+      var all = document.getElementById('sel-all'), n = document.getElementById('sel-n'), bulk = document.getElementById('bulk');
+      if (!bulk) return;
+      var boxes = function () { return Array.prototype.slice.call(document.querySelectorAll('input.sel')); };
+      function count() { n.textContent = boxes().filter(function (b) { return b.checked; }).length; }
+      if (all) all.addEventListener('change', function () { boxes().forEach(function (b) { b.checked = all.checked; }); count(); });
+      boxes().forEach(function (b) { b.addEventListener('change', count); });
+      bulk.addEventListener('submit', function (e) {
+        if (!boxes().some(function (b) { return b.checked; })) { e.preventDefault(); alert('Prvo označi bar jednu prijavu.'); }
+      });
+    }
+    bindResults();
+
+    var form = document.getElementById('filters');
+    if (!form || !window.fetch) return;
+    var results = document.getElementById('results');
+
+    function query() {
+      var p = new URLSearchParams();
+      new FormData(form).forEach(function (v, k) { if (v !== '') p.append(k, v); });
+      return p.toString();
+    }
+    async function refresh() {
+      var q = query(), my = ++seq;
+      results.classList.add('loading');
+      try {
+        var res = await fetch('/dashboard' + (q ? '?' + q : ''), { credentials: 'same-origin' });
+        if (my !== seq) return; // stigao je noviji upit
+        if (res.redirected && res.url.indexOf('/login') !== -1) { location.reload(); return; }
+        var doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+        var nr = doc.getElementById('results');
+        if (!nr) throw new Error('x');
+        results.innerHTML = nr.innerHTML;
+        history.replaceState(null, '', '/dashboard' + (q ? '?' + q : ''));
+        document.getElementById('export-link').href = '/api/admin/export' + (q ? '?' + q : '');
+        document.getElementById('filters-reset').hidden = !q;
+        bindResults();
+      } catch (e) {
+        /* ostaje prethodni prikaz */
+      } finally {
+        if (my === seq) results.classList.remove('loading');
+      }
+    }
+    function later() { clearTimeout(timer); timer = setTimeout(refresh, 250); }
+
+    form.addEventListener('submit', function (e) { e.preventDefault(); refresh(); });
+    form.querySelector('input[name="q"]').addEventListener('input', later);
+    form.querySelectorAll('select').forEach(function (s) { s.addEventListener('change', refresh); });
+    form.querySelectorAll('.seg button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        form.querySelector('input[name="status"]').value = b.getAttribute('data-v');
+        form.querySelectorAll('.seg button').forEach(function (x) { x.classList.toggle('on', x === b); });
+        refresh();
+      });
+    });
+    document.getElementById('filters-reset').addEventListener('click', function (e) {
+      e.preventDefault();
+      form.reset();
+      form.querySelectorAll('input[type="search"], input[name="status"]').forEach(function (i) { i.value = ''; });
+      form.querySelectorAll('select').forEach(function (s) { s.selectedIndex = 0; });
+      form.querySelectorAll('.seg button').forEach(function (x, i) { x.classList.toggle('on', i === 0); });
+      refresh();
     });
   })();
 </script>
