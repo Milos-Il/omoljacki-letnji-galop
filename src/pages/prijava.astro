@@ -6,6 +6,11 @@ import { htmlText } from '../lib/util';
 const state = Astro.locals.state;
 const { c, img } = Astro.locals;
 
+const open = state.registrationOpen && state.live;
+const ok = Astro.url.searchParams.get('ok');
+const err = Astro.url.searchParams.get('err');
+const preselect = Astro.url.searchParams.get('trka');
+
 let reg: { n: string; d: string; f: number | null } | null = null;
 if (ok) {
   try {
@@ -15,10 +20,6 @@ if (ok) {
 }
 const fill = (t: string) => t.replaceAll('{ime}', reg?.n ?? '').replaceAll('{trka}', reg?.d ?? '');
 const hasPay = !!(c('signup_pay_account') || c('signup_pay_recipient'));
-const open = state.registrationOpen && state.live;
-const ok = Astro.url.searchParams.get('ok');
-const err = Astro.url.searchParams.get('err');
-const preselect = Astro.url.searchParams.get('trka');
 
 const errors: Record<string, string> = {
   closed: 'Prijave trenutno nisu otvorene.',
