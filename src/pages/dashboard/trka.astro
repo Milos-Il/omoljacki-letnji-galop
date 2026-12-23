@@ -1,15 +1,18 @@
 ---
 import Admin from '../../layouts/Admin.astro';
+import { raceDetails, defaultDetail } from '../../data/content';
 
 const db = (Astro.locals as any).runtime?.env?.DB;
 let ev: any = null;
 let distances: any[] = [];
 let categories: any[] = [];
+const texts: Record<string, string> = {};
 
 if (db) {
   ev = await db.prepare('SELECT name, race_date, registration_open FROM event WHERE id = 1').first();
   distances = (await db.prepare('SELECT * FROM distances ORDER BY sort, id').all()).results;
   categories = (await db.prepare('SELECT * FROM categories ORDER BY age_from').all()).results;
+  for (const r of (await db.prepare("SELECT key, value FROM content WHERE key LIKE 'race\\_%' ESCAPE '\\'").all()).results as any[]) texts[r.key] = r.value;
 }
 ---
 
@@ -69,6 +72,36 @@ if (db) {
       <div><label>Redosled</label><input name="sort" inputmode="numeric" value="10" style="max-width:70px" /></div>
       <div><button type="submit" class="btn gold sm">Dodaj</button></div>
     </form>
+  </div>
+
+  <div class="card" id="opisi">
+    <h2 style="margin-top:0">Opisi na stranici svake trke</h2>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:10px">
+      Tekstovi sa stranice pojedinačne trke. Prazno polje znači da se koristi početni tekst (prikazan kao nagoveštaj).
+    </p>
+    {
+      distances.map((d) => {
+        const base: any = (raceDetails as any)[d.slug] ?? defaultDetail;
+        const v = (k: string) => texts[`race_${d.slug}_${k}`] ?? '';
+        return (
+          <details style="border-top:1px solid #f0e6c8;padding:10px 0">
+            <summary style="cursor:pointer;font-weight:600">{d.name}{d.label ? ` · ${d.label}` : ''}</summary>
+            <form method="post" action="/api/admin/opis-trke" class="f" style="margin-top:10px">
+              <input type="hidden" name="slug" value={d.slug} />
+              <div style="margin-bottom:10px"><label>Uvod (ispod naslova)</label><textarea name="intro" rows="3" style="width:100%" placeholder={base.intro}>{v('intro')}</textarea></div>
+              <div style="margin-bottom:10px"><label>Za koga je trka</label><textarea name="who" rows="2" style="width:100%" placeholder={base.who}>{v('who')}</textarea></div>
+              <div class="grid" style="margin-bottom:10px">
+                <div><label>Start</label><input name="start" value={v('start')} placeholder={base.start} style="width:100%" /></div>
+                <div><label>Podloga</label><input name="terrain" value={v('terrain')} placeholder={base.terrain} style="width:100%" /></div>
+                <div><label>Uzrast</label><input name="age" value={v('age')} placeholder={base.age} style="width:100%" /></div>
+              </div>
+              <button type="submit" class="btn dark sm">Sačuvaj</button>
+              <button type="submit" name="reset" value="1" class="btn sm" onclick="return confirm('Vratiti početne tekstove za ovu trku?')">Vrati početne tekstove</button>
+            </form>
+          </details>
+        );
+      })
+    }
   </div>
 
   <div class="card" id="kategorije">

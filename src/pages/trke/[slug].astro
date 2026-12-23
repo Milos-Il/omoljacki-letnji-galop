@@ -11,7 +11,12 @@ const included = Astro.locals.lst('races_included');
 const race = races.find((r) => r.slug === slug);
 if (!race) return Astro.rewrite('/404');
 
-const d = raceDetails[race.slug] ?? defaultDetail;
+const base = raceDetails[race.slug] ?? defaultDetail;
+const { c: cc } = Astro.locals;
+// Tekst izmenjen u dashboardu ima prednost nad početnim.
+const d = Object.fromEntries(
+  (['intro', 'who', 'start', 'terrain', 'age'] as const).map((k) => [k, cc(`race_${race.slug}_${k}`) || base[k]]),
+) as typeof base;
 const esc = (t: string) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const others = races.filter((r) => r.slug !== race.slug);
 
