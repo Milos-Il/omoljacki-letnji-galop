@@ -21,7 +21,7 @@ const distances = (await db.prepare('SELECT id, name FROM distances ORDER BY sor
 
 <Admin title="Izmena prijave" active="prijave">
   <h1>Izmena prijave #{r.id}</h1>
-  <p style="margin-bottom:14px"><a href="/dashboard">← Nazad na prijave</a></p>
+  <p class="js-back" style="margin-bottom:14px"><a href="/dashboard">← Nazad na prijave</a></p>
   {
     conflictBib !== null && holder && (
       <div class="msg err" style="border-left:4px solid var(--err)">

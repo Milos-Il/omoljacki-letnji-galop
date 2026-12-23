@@ -113,3 +113,13 @@ tr:last-child td { border-bottom: 0; }
 .filters .btn[hidden] { display: none; }
 #results { transition: opacity .15s; }
 #results.loading { opacity: .5; pointer-events: none; }
+
+/* Prozor za izmenu prijave */
+dialog#edit-dialog { border: 0; border-radius: 3px; padding: 0; width: min(94vw, 640px); max-height: 90vh; overflow: auto; background: #faf6ea; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+dialog#edit-dialog::backdrop { background: rgba(10,10,10,.55); }
+dialog#edit-dialog[open] { animation: dlg-in .18s ease; }
+@keyframes dlg-in { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+.dlg-x { position: absolute; top: 6px; right: 10px; background: none; border: 0; font-size: 30px; line-height: 1; cursor: pointer; color: #333; padding: 6px 10px; z-index: 2; }
+.dlg-body { padding: 22px; }
+.dlg-body h1 { font-size: 22px; margin: 0 40px 16px 0; }
+.dlg-body .card { border: 0; padding: 0; margin: 0; background: none; }

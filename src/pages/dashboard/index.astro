@@ -83,6 +83,11 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
     <noscript><button type="submit" class="btn dark">Filtriraj</button></noscript>
   </form>
 
+  <dialog id="edit-dialog">
+    <button type="button" class="dlg-x" aria-label="Zatvori">×</button>
+    <div class="dlg-body"></div>
+  </dialog>
+
   <div id="results">
   <form method="post" action="/api/admin/registration" id="bulk" class="filters" style="margin-top:14px">
     <input type="hidden" name="action" value="bulk" />
@@ -127,7 +132,7 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
                   </form>
                 </td>
                 <td style="display:flex;gap:6px;align-items:center">
-                  <a href={`/dashboard/prijava/${r.id}`} class="btn sm">Izmeni</a>
+                  <a href={`/dashboard/prijava/${r.id}`} class="btn sm js-edit">Izmeni</a>
                   <form method="post" action="/api/admin/registration" onsubmit="return confirm('Obrisati ovu prijavu?')">
                     <input type="hidden" name="id" value={r.id} />
                     <input type="hidden" name="action" value="delete" />
@@ -163,6 +168,7 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
     bindResults();
 
     var form = document.getElementById('filters');
+    window.__regsRefresh = function () { if (window.__regsRefreshImpl) window.__regsRefreshImpl(); };
     if (!form || !window.fetch) return;
     var results = document.getElementById('results');
 
@@ -192,6 +198,7 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
         if (my === seq) results.classList.remove('loading');
       }
     }
+    window.__regsRefreshImpl = refresh;
     function later() { clearTimeout(timer); timer = setTimeout(refresh, 250); }
 
     form.addEventListener('submit', function (e) { e.preventDefault(); refresh(); });
@@ -213,4 +220,70 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
       refresh();
     });
   })();
+
+  // Izmena prijave u prozoru (postavlja se samo jednom, preživljava osvežavanje liste).
+  if (!window.__editBound) {
+    window.__editBound = true;
+    var dirty = false;
+    var dlg = function () { return document.getElementById('edit-dialog'); };
+    var bodyEl = function () { return dlg().querySelector('.dlg-body'); };
+    function show(html) {
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var w = doc.querySelector('.wrap');
+      if (!w) return;
+      w.querySelectorAll('.warn, .msg, .js-back').forEach(function (n) { n.remove(); });
+      bodyEl().innerHTML = w.innerHTML;
+    }
+    async function openEdit(url) {
+      var d = dlg();
+      bodyEl().innerHTML = '<p style="padding:24px">Učitavam…</p>';
+      if (!d.open) d.showModal();
+      try {
+        var res = await fetch(url, { credentials: 'same-origin' });
+        if (res.redirected && res.url.indexOf('/login') !== -1) { location.reload(); return; }
+        show(await res.text());
+      } catch (e) {
+        bodyEl().innerHTML = '<p style="padding:24px">Nije uspelo da se učita.</p>';
+      }
+    }
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a.js-edit');
+      if (a) { e.preventDefault(); openEdit(a.href); return; }
+      var d = dlg();
+      if (!d || !d.open) return;
+      if (e.target === d || (e.target.closest && e.target.closest('.dlg-x'))) { d.close(); return; }
+      var l = e.target.closest && e.target.closest('#edit-dialog a[href^="/dashboard/prijava/"]');
+      if (l) { e.preventDefault(); openEdit(l.href); }
+    });
+    document.addEventListener('close', function (e) {
+      if (e.target && e.target.id === 'edit-dialog' && dirty) { dirty = false; if (window.__regsRefresh) window.__regsRefresh(); }
+    }, true);
+    document.addEventListener('submit', async function (e) {
+      var f = e.target;
+      if (!f.closest || !f.closest('#edit-dialog')) return;
+      e.preventDefault();
+      var btn = e.submitter, fd;
+      try { fd = new FormData(f, btn); } catch (x) { fd = new FormData(f); if (btn && btn.name) fd.append(btn.name, btn.value); }
+      if (btn) { btn.classList.add('busy'); btn.disabled = true; }
+      try {
+        var res = await fetch(f.getAttribute('action'), { method: 'POST', body: fd, credentials: 'same-origin' });
+        var u = new URL(res.url);
+        var m = u.searchParams.get('msg'), er = u.searchParams.get('err');
+        if (u.pathname.indexOf('/dashboard/prijava/') === 0) {
+          // Ostaje u prozoru (greška, upozorenje o broju ili rešen sukob).
+          if (!er) dirty = true;
+          show(await res.text());
+          if (m || er) window.__adminFlash(m, er);
+        } else {
+          dirty = true;
+          dlg().close();
+          window.__adminFlash(m || 'saved', er);
+        }
+      } catch (x) {
+        window.__adminFlash(null, 'invalid');
+      } finally {
+        if (btn && btn.isConnected) { btn.classList.remove('busy'); btn.disabled = false; }
+      }
+    }, true);
+  }
 </script>

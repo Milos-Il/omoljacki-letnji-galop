@@ -113,6 +113,10 @@ const err = Astro.url.searchParams.get('err');
           clearTimeout(timer);
           timer = setTimeout(function () { toastEl.hidden = true; }, kind === 'ok' ? 3000 : 6000);
         }
+        window.__adminFlash = function (m, er) {
+          if (er) toast(errs[er] || errs.invalid, 'err');
+          else toast(msgs[m] || 'Sačuvano.', 'ok');
+        };
         // Obrasci se šalju u pozadini: dugme prikazuje kružić, a rezultat dolazi kao obaveštenje.
         var SWAP = ['add', 'delete', 'toggle', 'bulk', 'password', 'reset', 'bibswap', 'bibmove'];
         document.addEventListener('submit', async function (e) {
