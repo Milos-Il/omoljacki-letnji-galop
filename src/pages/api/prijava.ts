@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { int, str } from '../../lib/util';
 
-export const POST: APIRoute = async ({ request, locals, redirect }) => {
+export const POST: APIRoute = async ({ request, locals, redirect, cookies, url }) => {
   const db = (locals as any).runtime?.env?.DB;
   const fail = (code: string) => redirect(`/prijava?err=${code}`, 303);
   if (!db) return fail('db');
@@ -26,7 +26,7 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
   if (!/^\+?[0-9][0-9 /().-]{5,23}$/.test(phone)) return fail('phone');
   if (str(fd, 'consent') !== 'on') return fail('consent');
 
-  const dist = await db.prepare('SELECT id, name FROM distances WHERE id = ?').bind(distanceId).first();
+  const dist = await db.prepare('SELECT id, name, fee FROM distances WHERE id = ?').bind(distanceId).first();
   if (!dist) return fail('distance');
 
   const dup = await db
@@ -50,5 +50,13 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
     .bind(firstName, lastName, dist.id, dist.name, age, gender, phone, cat?.name ?? null)
     .run();
 
+  // Kratkotrajan kolačić samo za ekran „uputstvo za uplatu“ (podaci ne idu u adresu).
+  cookies.set('reg_ok', { n: `${firstName} ${lastName}`, d: dist.name, f: dist.fee ?? null }, {
+    path: '/prijava',
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: url.protocol === 'https:',
+    maxAge: 60 * 30,
+  });
   return redirect('/prijava?ok=1', 303);
 };

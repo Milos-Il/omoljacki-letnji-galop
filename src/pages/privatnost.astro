@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+
+const { c, img, lst } = Astro.locals;
+const fill = (t: string) => t.replaceAll('{organizator}', c('privacy_org')).replaceAll('{email}', c('site_email'));
+const sections = lst('privacy_sections');
+---
+
+<Base title="Politika privatnosti" description="Kako Omoljački letnji galop obrađuje lične podatke učesnika.">
+  <PageHero crumb="Politika privatnosti" title="Politika privatnosti" text={c('privacy_hero_text')} bg={img('home_hero_img')} />
+
+  <section class="section">
+    <div class="container" style="max-width:760px">
+      {
+        sections.map((s, i) => (
+          <div style="margin-bottom:28px">
+            <h2 class="display" style="font-size:22px;margin-bottom:8px">{i + 1}. {s.title}</h2>
+            {fill(s.text).split(/\n+/).map((para) => <p style="font-size:16px;line-height:1.75;color:#333;margin-bottom:8px">{para}</p>)}
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</Base>

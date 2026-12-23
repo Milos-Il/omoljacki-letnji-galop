@@ -5,6 +5,16 @@ import { htmlText } from '../lib/util';
 
 const state = Astro.locals.state;
 const { c, img } = Astro.locals;
+
+let reg: { n: string; d: string; f: number | null } | null = null;
+if (ok) {
+  try {
+    const j: any = Astro.cookies.get('reg_ok')?.json();
+    if (j && typeof j.n === 'string') reg = j;
+  } catch {}
+}
+const fill = (t: string) => t.replaceAll('{ime}', reg?.n ?? '').replaceAll('{trka}', reg?.d ?? '');
+const hasPay = !!(c('signup_pay_account') || c('signup_pay_recipient'));
 const open = state.registrationOpen && state.live;
 const ok = Astro.url.searchParams.get('ok');
 const err = Astro.url.searchParams.get('err');
@@ -28,9 +38,27 @@ const errors: Record<string, string> = {
   <section class="section">
     <div class="container" style="max-width:720px">
       {ok && (
+        <>
         <div class="alert alert-ok">
-          <strong>Prijava je primljena.</strong> Tvoj status je „Prijavljen“. Kada potvrdimo uplatu kotizacije, status postaje „Spreman“. Javićemo se na broj telefona koji si ostavio.
+          <strong>{c('signup_ok_title')}</strong> {c('signup_ok_text')}
         </div>
+        <div class="pay-box">
+          <h2 class="display" style="font-size:22px;margin-bottom:12px">{c('signup_pay_title')}</h2>
+          {hasPay ? (
+            <dl class="pay-list">
+              {reg?.d && <><dt>Trka</dt><dd>{reg.d}</dd></>}
+              {reg && <><dt>Iznos kotizacije</dt><dd>{reg.f != null ? `${reg.f} RSD` : 'Iznos biće objavljen uskoro'}</dd></>}
+              {c('signup_pay_recipient') && <><dt>Primalac</dt><dd>{c('signup_pay_recipient')}</dd></>}
+              {c('signup_pay_account') && <><dt>Račun</dt><dd>{c('signup_pay_account')}</dd></>}
+              {c('signup_pay_purpose') && <><dt>Svrha uplate</dt><dd>{fill(c('signup_pay_purpose'))}</dd></>}
+            </dl>
+          ) : (
+            <p>Uputstvo za uplatu poslaćemo ti na broj telefona koji si ostavio.</p>
+          )}
+          {c('signup_pay_note') && <p style="margin-top:12px;color:#444">{c('signup_pay_note')}</p>}
+          <a href="/prijava" class="btn btn-dark" style="margin-top:18px">Nova prijava</a>
+        </div>
+        </>
       )}
       {err && <div class="alert alert-err">{errors[err] ?? errors.invalid}</div>}
       {!open && !ok && (
@@ -39,7 +67,7 @@ const errors: Record<string, string> = {
         </div>
       )}
 
-      <form method="post" action="/api/prijava" class="form" novalidate={false}>
+      {!ok && <form method="post" action="/api/prijava" class="form" novalidate={false}>
         <fieldset disabled={!open} style="border:0;padding:0;margin:0">
           <div class="form-row">
             <div class="field">
@@ -91,8 +119,7 @@ const errors: Record<string, string> = {
           <label class="check">
             <input type="checkbox" name="consent" required />
             <span>
-              Saglasan/saglasna sam sa pravilima trke i obradom mojih ličnih podataka radi organizacije trke.
-              Za maloletne učesnike potvrđujem da sam roditelj ili staratelj i da dajem saglasnost za učešće.
+              {c('signup_consent')} <a href="/privatnost" target="_blank" rel="noopener" style="text-decoration:underline">Politika privatnosti</a>
             </span>
           </label>
 
@@ -100,7 +127,7 @@ const errors: Record<string, string> = {
             Pošalji prijavu <i class="ti ti-arrow-right" aria-hidden="true"></i>
           </button>
         </fieldset>
-      </form>
+      </form>}
     </div>
   </section>
 </Base>
