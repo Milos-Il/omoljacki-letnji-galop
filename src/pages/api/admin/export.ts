@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { listRegistrations } from '../../../lib/admin';
-import { formatDbDate, genderLabel, statusLabel } from '../../../lib/util';
+import { fmtBib, formatDbDate, genderLabel, statusLabel } from '../../../lib/util';
 
 // Sprečava izvršavanje formula kada se CSV otvori u Excel-u.
 const cell = (v: unknown) => {
@@ -19,7 +19,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
   for (const r of rows) {
     lines.push(
       [
-        r.bib ?? '',
+        fmtBib(r.bib, r.bib_pad),
         r.first_name,
         r.last_name,
         r.distance_name,

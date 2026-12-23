@@ -1,14 +1,16 @@
 ---
 import Admin from '../../../layouts/Admin.astro';
+import { fmtBib } from '../../../lib/util';
 
 const db = (Astro.locals as any).runtime?.env?.DB;
 const id = Number(Astro.params.id);
 if (!db || !Number.isInteger(id)) return Astro.rewrite('/404');
-const r: any = await db.prepare('SELECT * FROM registrations WHERE id = ?').bind(id).first();
+const r: any = await db.prepare('SELECT r.*, d.bib_pad FROM registrations r LEFT JOIN distances d ON d.id = r.distance_id WHERE r.id = ?').bind(id).first();
 if (!r) return Astro.rewrite('/404');
 const conflictRaw = Astro.url.searchParams.get('conflict');
-const conflictBib = conflictRaw && /^\d+$/.test(conflictRaw) ? Number(conflictRaw) : null;
-const holder: any = conflictBib
+const conflictBib = conflictRaw && /^\d{1,7}$/.test(conflictRaw) ? Number(conflictRaw) : null;
+const fb = (n: number | null) => fmtBib(n, r.bib_pad);
+const holder: any = conflictBib !== null
   ? await db
       .prepare('SELECT id, first_name, last_name, status, bib FROM registrations WHERE distance_id = ? AND bib = ? AND id <> ?')
       .bind(r.distance_id, conflictBib, id)
@@ -21,14 +23,14 @@ const distances = (await db.prepare('SELECT id, name FROM distances ORDER BY sor
   <h1>Izmena prijave #{r.id}</h1>
   <p style="margin-bottom:14px"><a href="/dashboard">← Nazad na prijave</a></p>
   {
-    conflictBib && holder && (
+    conflictBib !== null && holder && (
       <div class="msg err" style="border-left:4px solid var(--err)">
-        <strong>Broj {conflictBib} već ima {holder.first_name} {holder.last_name}</strong> (prijava #{holder.id},{' '}
+        <strong>Broj {fb(conflictBib)} već ima {holder.first_name} {holder.last_name}</strong> (prijava #{holder.id},{' '}
         <a href={`/dashboard/prijava/${holder.id}`}>otvori</a>). Ostali podaci su sačuvani, broj još nije promenjen. Šta želiš?
         <div class="actions" style="margin-top:10px;flex-wrap:wrap">
           <form method="post" action="/api/admin/registration">
             <input type="hidden" name="action" value="bibswap" /><input type="hidden" name="id" value={r.id} /><input type="hidden" name="bib" value={conflictBib} />
-            <button class="btn dark sm" type="submit">Zameni brojeve ({r.first_name} → {conflictBib}, {holder.first_name} → {r.bib ?? 'prvi slobodan'})</button>
+            <button class="btn dark sm" type="submit">Zameni brojeve ({r.first_name} → {fb(conflictBib)}, {holder.first_name} → {r.bib != null ? fb(r.bib) : 'prvi slobodan'})</button>
           </form>
           <form method="post" action="/api/admin/registration">
             <input type="hidden" name="action" value="bibmove" /><input type="hidden" name="id" value={r.id} /><input type="hidden" name="bib" value={conflictBib} />
@@ -39,7 +41,7 @@ const distances = (await db.prepare('SELECT id, name FROM distances ORDER BY sor
       </div>
     )
   }
-  {conflictBib && !holder && <div class="msg">Broj {conflictBib} je u međuvremenu oslobođen, unesi ga ponovo.</div>}
+  {conflictBib !== null && !holder && <div class="msg">Broj {fb(conflictBib)} je u međuvremenu oslobođen, unesi ga ponovo.</div>}
 
   <div class="card">
     <form method="post" action="/api/admin/registration" class="f">
@@ -63,7 +65,7 @@ const distances = (await db.prepare('SELECT id, name FROM distances ORDER BY sor
             <option value="Z" selected={r.gender === 'Z'}>Ženski</option>
           </select>
         </div>
-        <div><label>Startni broj (prazno = bez broja)</label><input name="bib" inputmode="numeric" value={r.bib ?? ''} style="width:100%" /></div>
+        <div><label>Startni broj (prazno = bez broja)</label><input name="bib" inputmode="numeric" value={fb(r.bib)} style="width:100%" /></div>
         <div><label>Telefon</label><input name="phone" type="tel" value={r.phone} required maxlength="25" style="width:100%" /></div>
         <div>
           <label>Status</label>

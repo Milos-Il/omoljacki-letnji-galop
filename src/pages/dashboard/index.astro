@@ -1,7 +1,7 @@
 ---
 import Admin from '../../layouts/Admin.astro';
 import { listRegistrations } from '../../lib/admin';
-import { formatDbDate, genderLabel, statusLabel } from '../../lib/util';
+import { fmtBib, formatDbDate, genderLabel, statusLabel } from '../../lib/util';
 
 const db = (Astro.locals as any).runtime?.env?.DB;
 const params = Astro.url.searchParams;
@@ -108,7 +108,7 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
               <tr>
                 <td><input type="checkbox" name="ids" value={r.id} form="bulk" class="sel" /></td>
                 <td>{r.id}</td>
-                <td><strong>{r.bib ?? '—'}</strong></td>
+                <td><strong>{r.bib != null ? fmtBib(r.bib, r.bib_pad) : '—'}</strong></td>
                 <td>{r.first_name} {r.last_name}</td>
                 <td>{r.distance_name}</td>
                 <td>{r.age}</td>

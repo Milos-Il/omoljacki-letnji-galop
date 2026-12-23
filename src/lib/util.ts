@@ -40,3 +40,7 @@ export function htmlText(s: string): string {
 export const initials = (name: string) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 export const TEAM_COLORS: [string, string][] = [['#2F4F2B', '#fff'], ['#B8322A', '#fff'], ['#243C7A', '#fff'], ['#F2A413', '#111']];
+
+/** Startni broj sa vodećim nulama prema širini trke (npr. 7 -> '0007'). */
+export const fmtBib = (bib: number | null | undefined, pad = 0): string =>
+  bib == null ? '' : String(bib).padStart(Math.max(0, pad || 0), '0');

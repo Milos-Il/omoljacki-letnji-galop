@@ -1,6 +1,7 @@
 ---
 import Admin from '../../layouts/Admin.astro';
 import { raceDetails, defaultDetail } from '../../data/content';
+import { fmtBib } from '../../lib/util';
 
 const db = (Astro.locals as any).runtime?.env?.DB;
 let ev: any = null;
@@ -53,7 +54,7 @@ if (db) {
           <div><label>Distanca</label><input name="distance" value={d.distance} /></div>
           <div><label>Vreme završetka</label><input name="cutoff" value={d.cutoff} /></div>
           <div><label>Kotizacija (RSD)</label><input name="fee" inputmode="numeric" value={d.fee ?? ''} /></div>
-          <div><label>Početni startni broj</label><input name="bib_start" inputmode="numeric" value={d.bib_start ?? ''} placeholder="npr. 1000" /></div>
+          <div><label>Početni startni broj</label><input name="bib_start" inputmode="numeric" value={fmtBib(d.bib_start, d.bib_pad)} placeholder="npr. 1000 ili 0001" /></div>
           <div><label>Redosled</label><input name="sort" inputmode="numeric" value={d.sort} style="max-width:70px" /></div>
           <div class="actions">
             <button type="submit" name="action" value="save" class="btn dark sm">Sačuvaj</button>
@@ -63,7 +64,7 @@ if (db) {
       ))
     }
     <p style="font-size:12px;color:var(--muted);margin:8px 0 0">
-      Početni startni broj: prijavljeni na ovu trku dobijaju prvi slobodan broj od njega naviše. Kada ga postaviš, odmah se dodeljuju brojevi i već prijavljenima koji ga nemaju. Postojeći brojevi se ne menjaju.
+      Početni startni broj: prijavljeni na ovu trku dobijaju prvi slobodan broj od njega naviše. Kada ga postaviš, odmah se dodeljuju brojevi i već prijavljenima koji ga nemaju. Ako kasnije promeniš početni broj, svi postojeći brojevi te trke se pomeraju za istu razliku. Može i sa nulama (npr. 0001), tada se brojevi prikazuju sa vodećim nulama.
     </p>
     <h2>Dodaj trku</h2>
     <form method="post" action="/api/admin/distance" class="row-form">

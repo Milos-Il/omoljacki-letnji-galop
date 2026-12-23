@@ -55,7 +55,7 @@ async function init(db: any) {
   await db.batch(SCHEMA.map((s) => db.prepare(s)));
 
   // Startni brojevi (dodato kasnije): kolone se dodaju samo ako ne postoje.
-  for (const sql of ['ALTER TABLE distances ADD COLUMN bib_start INTEGER', 'ALTER TABLE registrations ADD COLUMN bib INTEGER']) {
+  for (const sql of ['ALTER TABLE distances ADD COLUMN bib_start INTEGER', 'ALTER TABLE registrations ADD COLUMN bib INTEGER', 'ALTER TABLE distances ADD COLUMN bib_pad INTEGER NOT NULL DEFAULT 0']) {
     try {
       await db.prepare(sql).run();
     } catch {

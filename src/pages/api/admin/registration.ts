@@ -27,7 +27,7 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
   if (action === 'bibswap' || action === 'bibmove') {
     const target = int(fd, 'bib');
     const mine: any = await db.prepare('SELECT distance_id, bib FROM registrations WHERE id = ?').bind(id).first();
-    if (!mine || target == null || target < 1) return redirect(`/dashboard/prijava/${id}?err=invalid`, 303);
+    if (!mine || target == null || target < 0) return redirect(`/dashboard/prijava/${id}?err=invalid`, 303);
     const holder: any = await db
       .prepare('SELECT id FROM registrations WHERE distance_id = ? AND bib = ? AND id <> ?')
       .bind(mine.distance_id, target, id)
@@ -89,7 +89,7 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
     let bib: number | null = cur.bib;
     if (!moved) {
       if (bibRaw === '') bib = null;
-      else if (/^\d+$/.test(bibRaw) && Number(bibRaw) >= 1) bib = Number(bibRaw);
+      else if (/^\d{1,7}$/.test(bibRaw)) bib = Number(bibRaw);
       else return edit('err=bib');
     }
     let conflict = false;

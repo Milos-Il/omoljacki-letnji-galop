@@ -26,19 +26,35 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
   const label = str(fd, 'label', 60);
   const distance = str(fd, 'distance', 30);
   const cutoff = str(fd, 'cutoff', 30);
-  const feeRaw = str(fd, 'fee', 9);
-  const fee = feeRaw === '' ? null : /^\d+$/.test(feeRaw) ? Number(feeRaw) : NaN;
+  // Kotizacija: dozvoljeno i '1.500', '1 500' ili '1500 RSD' (uzimaju se samo cifre).
+  const feeRaw = str(fd, 'fee', 20).replace(/\s*(rsd|din\.?)\s*$/i, '').replace(/[ .,]/g, '');
+  const fee = feeRaw === '' ? null : /^\d{1,9}$/.test(feeRaw) ? Number(feeRaw) : NaN;
   const sort = int(fd, 'sort') ?? 0;
+  // Početni broj može da počinje nulom: '0', '000', '0001'... Širina unosa određuje broj cifara pri prikazu.
   const bibRaw = str(fd, 'bib_start', 7);
-  const bibStart = bibRaw === '' ? null : /^\d+$/.test(bibRaw) && Number(bibRaw) >= 1 ? Number(bibRaw) : NaN;
+  const bibStart = bibRaw === '' ? null : /^\d{1,7}$/.test(bibRaw) ? Number(bibRaw) : NaN;
+  const bibPad = bibRaw === '' ? 0 : bibRaw.length;
 
   if (!name || (fee !== null && Number.isNaN(fee)) || Number.isNaN(bibStart)) return back('err=invalid');
 
   if (action === 'save' && id != null) {
+    const old: any = await db.prepare('SELECT bib_start FROM distances WHERE id = ?').bind(id).first();
     await db
-      .prepare('UPDATE distances SET name = ?, label = ?, distance = ?, cutoff = ?, fee = ?, sort = ?, bib_start = ? WHERE id = ?')
-      .bind(name, label, distance, cutoff, fee, sort, bibStart, id)
+      .prepare('UPDATE distances SET name = ?, label = ?, distance = ?, cutoff = ?, fee = ?, sort = ?, bib_start = ?, bib_pad = ? WHERE id = ?')
+      .bind(name, label, distance, cutoff, fee, sort, bibStart, bibPad, id)
       .run();
+    // Promenjen početni broj: postojeći brojevi se pomeraju za istu razliku (200 -> 2000 znači 200..205 postaje 2000..2005).
+    if (old?.bib_start != null && bibStart != null && old.bib_start !== bibStart) {
+      const delta = bibStart - old.bib_start;
+      const m: any = await db.prepare('SELECT MIN(bib) AS lo FROM registrations WHERE distance_id = ? AND bib IS NOT NULL').bind(id).first();
+      if (m?.lo != null && m.lo + delta >= 0) {
+        // Preko negativnih privremenih vrednosti da jedinstvenost ne smeta tokom pomeranja.
+        await db.batch([
+          db.prepare('UPDATE registrations SET bib = -bib - 1 WHERE distance_id = ? AND bib IS NOT NULL').bind(id),
+          db.prepare('UPDATE registrations SET bib = -bib - 1 + ? WHERE distance_id = ? AND bib < 0').bind(delta, id),
+        ]);
+      }
+    }
     if (bibStart != null) await backfillBibs(db, id);
     return back('msg=saved');
   }
@@ -52,8 +68,8 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
       slug = `${base}-${i}`;
     }
     await db
-      .prepare('INSERT INTO distances (slug, name, label, distance, cutoff, fee, sort, bib_start) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(slug, name, label, distance || name, cutoff, fee, sort, bibStart)
+      .prepare('INSERT INTO distances (slug, name, label, distance, cutoff, fee, sort, bib_start, bib_pad) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(slug, name, label, distance || name, cutoff, fee, sort, bibStart, bibPad)
       .run();
     return back('msg=saved');
   }
