@@ -93,3 +93,14 @@ tr:last-child td { border-bottom: 0; }
   .top nav form { display: block !important; }
   .dd-menu { position: static; border: 0; background: #181818; box-shadow: none; margin: 2px 0 4px 10px; }
 }
+
+/* Obaveštenje i kružić na dugmetu */
+.toast { position: fixed; right: 18px; bottom: 18px; z-index: 100; max-width: min(92vw, 380px); padding: 12px 16px; border-radius: 3px; font-size: 14px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,.25); animation: toast-in .25s ease; }
+.toast[hidden] { display: none; }
+.toast.ok { background: #1f6b3f; color: #fff; }
+.toast.err { background: #b8322a; color: #fff; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.btn.busy, .badge.busy { position: relative; color: transparent !important; pointer-events: none; }
+.btn.busy::after, .badge.busy::after { content: ''; position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 2px solid rgba(0,0,0,.25); border-top-color: #111; border-radius: 50%; animation: spin .7s linear infinite; }
+.btn.dark.busy::after { border-color: rgba(255,255,255,.35); border-top-color: #fff; }
+@keyframes spin { to { transform: rotate(360deg); } }

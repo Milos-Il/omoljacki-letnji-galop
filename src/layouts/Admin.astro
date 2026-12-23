@@ -88,7 +88,7 @@ const err = Astro.url.searchParams.get('err');
       {!bare && err && <div class="msg err">{errs[err] ?? errs.invalid}</div>}
       <slot />
     </div>
-    <script is:inline>
+    <script is:inline data-keep>
       (function () {
         var top = document.getElementById('admin-top'), btn = document.getElementById('menu-btn');
         if (!top || !btn) return;
@@ -101,5 +101,69 @@ const err = Astro.url.searchParams.get('err');
         document.querySelectorAll('details.dd[open]').forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute('open'); });
       });
     </script>
+    {
+      !bare && (
+        <>
+          <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+          <script is:inline data-keep define:vars={{ msgs, errs }}>
+            (function () {
+              var toastEl = document.getElementById('toast'), timer;
+              function toast(text, kind) {
+                toastEl.textContent = (kind === 'ok' ? '✓ ' : '! ') + text;
+                toastEl.className = 'toast ' + kind;
+                toastEl.hidden = false;
+                clearTimeout(timer);
+                timer = setTimeout(function () { toastEl.hidden = true; }, kind === 'ok' ? 3000 : 6000);
+              }
+              // Obrasci se šalju u pozadini: dugme prikazuje kružić, a rezultat dolazi kao obaveštenje.
+              var SWAP = ['add', 'delete', 'toggle', 'bulk', 'password', 'reset', 'bibswap', 'bibmove'];
+              document.addEventListener('submit', async function (e) {
+                var form = e.target, btn = e.submitter;
+                if (e.defaultPrevented || !form.matches || form.method.toLowerCase() !== 'post') return;
+                var act = form.getAttribute('action') || '';
+                if (act.indexOf('/api/admin/') !== 0 || /\/(login|logout)$/.test(act)) return;
+                if (!window.fetch || !window.FormData || !window.DOMParser) return;
+                e.preventDefault();
+                var fd;
+                try { fd = new FormData(form, btn); } catch (x) { fd = new FormData(form); if (btn && btn.name) fd.append(btn.name, btn.value); }
+                var action = fd.get('action'), reset = fd.get('reset');
+                var swap = SWAP.indexOf(action) !== -1 || !!reset;
+                if (btn) { btn.classList.add('busy'); btn.disabled = true; }
+                try {
+                  var res = await fetch(act, { method: 'POST', body: fd, credentials: 'same-origin' });
+                  var url = new URL(res.url);
+                  if (url.pathname.indexOf('/dashboard/login') === 0) { location.href = res.url; return; }
+                  var m = url.searchParams.get('msg'), er = url.searchParams.get('err');
+                  if (url.pathname !== location.pathname) { location.href = res.url; return; }
+                  if (!res.ok) throw new Error('http');
+                  if (swap) {
+                    var html = await res.text();
+                    var doc = new DOMParser().parseFromString(html, 'text/html');
+                    var nw = doc.querySelector('.wrap'), cur = document.querySelector('.wrap');
+                    if (nw && cur) {
+                      nw.querySelectorAll('.msg').forEach(function (n) { n.remove(); });
+                      var warn = cur.querySelector('.warn');
+                      cur.innerHTML = nw.innerHTML;
+                      if (!nw.querySelector('.warn') && warn) { /* upozorenje je nestalo na serveru */ }
+                      doc.querySelectorAll('body > script:not([data-keep])').forEach(function (s) {
+                        var n = document.createElement('script');
+                        n.textContent = s.textContent;
+                        document.body.appendChild(n);
+                      });
+                    }
+                  }
+                  if (er) toast(errs[er] || errs.invalid, 'err');
+                  else toast(msgs[m] || 'Sačuvano.', 'ok');
+                } catch (x) {
+                  toast('Nije uspelo. Proveri vezu i pokušaj ponovo.', 'err');
+                } finally {
+                  if (btn && btn.isConnected) { btn.classList.remove('busy'); btn.disabled = false; }
+                }
+              });
+            })();
+          </script>
+        </>
+      )
+    }
   </body>
 </html>
