@@ -3,11 +3,11 @@ import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import RegisterButton from '../../components/RegisterButton.astro';
 import RaceCard from '../../components/RaceCard.astro';
-import { included } from '../../data/site';
 import { raceDetails, defaultDetail } from '../../data/content';
 
 const { slug } = Astro.params;
 const { races } = Astro.locals.state;
+const included = Astro.locals.lst('races_included');
 const race = races.find((r) => r.slug === slug);
 if (!race) return Astro.rewrite('/404');
 
