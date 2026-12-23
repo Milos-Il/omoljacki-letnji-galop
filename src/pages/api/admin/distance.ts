@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { int, str } from '../../../lib/util';
 import { slugify } from '../../../lib/db';
+import { backfillBibs } from '../../../lib/bib';
 
 export const POST: APIRoute = async ({ request, locals, redirect }) => {
   const db = (locals as any).runtime?.env?.DB;
@@ -28,14 +29,17 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
   const feeRaw = str(fd, 'fee', 9);
   const fee = feeRaw === '' ? null : /^\d+$/.test(feeRaw) ? Number(feeRaw) : NaN;
   const sort = int(fd, 'sort') ?? 0;
+  const bibRaw = str(fd, 'bib_start', 7);
+  const bibStart = bibRaw === '' ? null : /^\d+$/.test(bibRaw) && Number(bibRaw) >= 1 ? Number(bibRaw) : NaN;
 
-  if (!name || (fee !== null && Number.isNaN(fee))) return back('err=invalid');
+  if (!name || (fee !== null && Number.isNaN(fee)) || Number.isNaN(bibStart)) return back('err=invalid');
 
   if (action === 'save' && id != null) {
     await db
-      .prepare('UPDATE distances SET name = ?, label = ?, distance = ?, cutoff = ?, fee = ?, sort = ? WHERE id = ?')
-      .bind(name, label, distance, cutoff, fee, sort, id)
+      .prepare('UPDATE distances SET name = ?, label = ?, distance = ?, cutoff = ?, fee = ?, sort = ?, bib_start = ? WHERE id = ?')
+      .bind(name, label, distance, cutoff, fee, sort, bibStart, id)
       .run();
+    if (bibStart != null) await backfillBibs(db, id);
     return back('msg=saved');
   }
 
@@ -48,8 +52,8 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
       slug = `${base}-${i}`;
     }
     await db
-      .prepare('INSERT INTO distances (slug, name, label, distance, cutoff, fee, sort) VALUES (?, ?, ?, ?, ?, ?, ?)')
-      .bind(slug, name, label, distance || name, cutoff, fee, sort)
+      .prepare('INSERT INTO distances (slug, name, label, distance, cutoff, fee, sort, bib_start) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(slug, name, label, distance || name, cutoff, fee, sort, bibStart)
       .run();
     return back('msg=saved');
   }

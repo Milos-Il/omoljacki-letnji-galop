@@ -30,7 +30,7 @@ export async function listRegistrations(db: any, p: URLSearchParams): Promise<an
     args.push(status);
   }
 
-  const sql = `SELECT * FROM registrations ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY created_at DESC, id DESC`;
+  const sql = `SELECT * FROM registrations ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ${dist ? 'ORDER BY bib IS NULL, bib, id' : 'ORDER BY created_at DESC, id DESC'}`;
   const res = await db.prepare(sql).bind(...args).all();
   return res.results as any[];
 }

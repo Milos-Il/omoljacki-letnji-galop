@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { int, str } from '../../lib/util';
+import { assignBib } from '../../lib/bib';
 
 export const POST: APIRoute = async ({ request, locals, redirect, cookies, url }) => {
   const db = (locals as any).runtime?.env?.DB;
@@ -42,13 +43,15 @@ export const POST: APIRoute = async ({ request, locals, redirect, cookies, url }
     .bind(age, age)
     .first();
 
-  await db
+  const ins = await db
     .prepare(
       `INSERT INTO registrations (first_name, last_name, distance_id, distance_name, age, gender, phone, category, consent, status)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 'prijavljen')`,
     )
     .bind(firstName, lastName, dist.id, dist.name, age, gender, phone, cat?.name ?? null)
     .run();
+
+  await assignBib(db, ins.meta.last_row_id, dist.id);
 
   // Kratkotrajan kolačić samo za ekran „uputstvo za uplatu“ (podaci ne idu u adresu).
   cookies.set('reg_ok', { n: `${firstName} ${lastName}`, d: dist.name, f: dist.fee ?? null }, {

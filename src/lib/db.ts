@@ -54,6 +54,18 @@ export function ensure(db: any): Promise<void> {
 async function init(db: any) {
   await db.batch(SCHEMA.map((s) => db.prepare(s)));
 
+  // Startni brojevi (dodato kasnije): kolone se dodaju samo ako ne postoje.
+  for (const sql of ['ALTER TABLE distances ADD COLUMN bib_start INTEGER', 'ALTER TABLE registrations ADD COLUMN bib INTEGER']) {
+    try {
+      await db.prepare(sql).run();
+    } catch {
+      /* kolona već postoji */
+    }
+  }
+  await db
+    .prepare('CREATE UNIQUE INDEX IF NOT EXISTS idx_reg_bib ON registrations (distance_id, bib) WHERE bib IS NOT NULL')
+    .run();
+
   // Tajni ključ za potpisivanje sesija (generiše se jednom).
   const rnd = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, '0')).join('');
   await db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('session_secret', ?)").bind(rnd).run();

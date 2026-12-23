@@ -14,11 +14,12 @@ export const GET: APIRoute = async ({ url, locals }) => {
   if (!db) return new Response('Baza nije povezana', { status: 503 });
 
   const rows = await listRegistrations(db, url.searchParams);
-  const header = ['Ime', 'Prezime', 'Trka', 'Godine', 'Pol', 'Kategorija', 'Telefon', 'Status', 'Prijavljen'];
+  const header = ['Startni broj', 'Ime', 'Prezime', 'Trka', 'Godine', 'Pol', 'Kategorija', 'Telefon', 'Status', 'Prijavljen'];
   const lines = [header.map(cell).join(';')];
   for (const r of rows) {
     lines.push(
       [
+        r.bib ?? '',
         r.first_name,
         r.last_name,
         r.distance_name,

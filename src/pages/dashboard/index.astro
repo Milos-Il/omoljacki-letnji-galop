@@ -99,7 +99,7 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
         <table>
           <thead>
             <tr>
-              <th><input type="checkbox" id="sel-all" aria-label="Označi sve" /></th><th>#</th><th>Ime i prezime</th><th>Trka</th><th>Godine</th><th>Pol</th><th>Kategorija</th>
+              <th><input type="checkbox" id="sel-all" aria-label="Označi sve" /></th><th>#</th><th>Startni br.</th><th>Ime i prezime</th><th>Trka</th><th>Godine</th><th>Pol</th><th>Kategorija</th>
               <th>Telefon</th><th>Prijavljen</th><th>Status</th><th></th>
             </tr>
           </thead>
@@ -108,6 +108,7 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
               <tr>
                 <td><input type="checkbox" name="ids" value={r.id} form="bulk" class="sel" /></td>
                 <td>{r.id}</td>
+                <td><strong>{r.bib ?? '—'}</strong></td>
                 <td>{r.first_name} {r.last_name}</td>
                 <td>{r.distance_name}</td>
                 <td>{r.age}</td>

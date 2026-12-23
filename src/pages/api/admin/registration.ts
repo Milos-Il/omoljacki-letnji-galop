@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { int, safeBack, str } from '../../../lib/util';
+import { assignBib } from '../../../lib/bib';
 
 export const POST: APIRoute = async ({ request, locals, redirect }) => {
   const db = (locals as any).runtime?.env?.DB;
@@ -22,6 +23,35 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
 
   const id = int(fd, 'id');
   if (id == null) return redirect(back, 303);
+
+  if (action === 'bibswap' || action === 'bibmove') {
+    const target = int(fd, 'bib');
+    const mine: any = await db.prepare('SELECT distance_id, bib FROM registrations WHERE id = ?').bind(id).first();
+    if (!mine || target == null || target < 1) return redirect(`/dashboard/prijava/${id}?err=invalid`, 303);
+    const holder: any = await db
+      .prepare('SELECT id FROM registrations WHERE distance_id = ? AND bib = ? AND id <> ?')
+      .bind(mine.distance_id, target, id)
+      .first();
+    if (!holder) {
+      await db.prepare('UPDATE registrations SET bib = ? WHERE id = ?').bind(target, id).run();
+    } else if (action === 'bibswap') {
+      // Zamena: drugi takmičar dobija broj koji je ovaj imao (ili prvi slobodan, ako ga nije imao).
+      await db.batch([
+        db.prepare('UPDATE registrations SET bib = NULL WHERE id = ?').bind(id),
+        db.prepare('UPDATE registrations SET bib = ? WHERE id = ?').bind(mine.bib, holder.id),
+        db.prepare('UPDATE registrations SET bib = ? WHERE id = ?').bind(target, id),
+      ]);
+      if (mine.bib == null) await assignBib(db, holder.id, mine.distance_id);
+    } else {
+      // Drugom takmičaru se dodeljuje prvi slobodan broj.
+      await db.batch([
+        db.prepare('UPDATE registrations SET bib = NULL WHERE id = ?').bind(holder.id),
+        db.prepare('UPDATE registrations SET bib = ? WHERE id = ?').bind(target, id),
+      ]);
+      await assignBib(db, holder.id, mine.distance_id);
+    }
+    return redirect(`/dashboard/prijava/${id}?msg=saved`, 303);
+  }
 
   if (action === 'toggle') {
     await db
@@ -49,12 +79,36 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
       .prepare('SELECT name FROM categories WHERE age_from <= ? AND age_to >= ? ORDER BY age_from LIMIT 1')
       .bind(age, age)
       .first();
+
+    const cur: any = await db.prepare('SELECT distance_id, bib FROM registrations WHERE id = ?').bind(id).first();
+    if (!cur) return edit('err=invalid');
+    const moved = cur.distance_id !== dist.id; // druga trka = novi broj iz te trke
+
+    // Startni broj: prazno polje = bez broja (broj se oslobađa za sledeću prijavu).
+    const bibRaw = str(fd, 'bib', 7);
+    let bib: number | null = cur.bib;
+    if (!moved) {
+      if (bibRaw === '') bib = null;
+      else if (/^\d+$/.test(bibRaw) && Number(bibRaw) >= 1) bib = Number(bibRaw);
+      else return edit('err=bib');
+    }
+    let conflict = false;
+    if (!moved && bib != null && bib !== cur.bib) {
+      const holder = await db.prepare('SELECT id FROM registrations WHERE distance_id = ? AND bib = ? AND id <> ?').bind(dist.id, bib, id).first();
+      if (holder) {
+        conflict = true;
+        bib = cur.bib; // ostali podaci se čuvaju, broj čeka odluku
+      }
+    }
+
     await db
       .prepare(
-        'UPDATE registrations SET first_name = ?, last_name = ?, distance_id = ?, distance_name = ?, age = ?, gender = ?, phone = ?, category = ?, status = ? WHERE id = ?',
+        'UPDATE registrations SET first_name = ?, last_name = ?, distance_id = ?, distance_name = ?, age = ?, gender = ?, phone = ?, category = ?, status = ?, bib = ? WHERE id = ?',
       )
-      .bind(firstName, lastName, dist.id, dist.name, age, gender, phone, cat?.name ?? null, status, id)
+      .bind(firstName, lastName, dist.id, dist.name, age, gender, phone, cat?.name ?? null, status, moved ? null : bib, id)
       .run();
+    if (moved) await assignBib(db, id, dist.id);
+    if (conflict) return edit(`conflict=${bibRaw}`);
     return redirect('/dashboard?msg=saved', 303);
   }
   return redirect(back, 303);
