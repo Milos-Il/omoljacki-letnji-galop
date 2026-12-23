@@ -2,38 +2,42 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import RegisterButton from '../components/RegisterButton.astro';
-import { awardsList } from '../data/content';
+import { htmlText } from '../lib/util';
+
+const { c, img, lst } = Astro.locals;
+const awardsList = lst('awards_list');
 ---
 
 <Base title="Nagrade" description="Nagrade na Omoljačkom letnjem galopu: pehari, nagrade po kategorijama i medalja za sve.">
   <PageHero
     crumb="Nagrade"
-    title="Vrhunski izazov,<br />vrhunska nagrada!"
-    text="Osvoji stazu i nagrade koje slave tvoj trud i brzinu."
+    title={htmlText(c('awards_hero_title'))}
+    text={c('awards_hero_text')}
+    bg={img('awards_hero_img')}
   />
 
   <section class="section">
     <div class="container">
-      <div class="eyebrow">Šta se osvaja</div>
-      <h2 class="display h2" style="margin-bottom:30px">Nagrade za sve</h2>
+      <div class="eyebrow">{c('awards_eyebrow')}</div>
+      <h2 class="display h2" style="margin-bottom:30px">{c('awards_title')}</h2>
       <div class="grid grid-240">
         {awardsList.map((a) => (
           <div class="card">
-            <div class="icon-box"><i class={`ti ti-${a.icon}`} aria-hidden="true"></i></div>
+            <div class="icon-box"><i class={`ti ti-${a.icon || 'trophy'}`} aria-hidden="true"></i></div>
             <h3 class="display">{a.title}</h3>
             <p>{a.text}</p>
           </div>
         ))}
       </div>
-      <p class="note">Nagrade su primera radi. Konačna lista biće objavljena pre trke.</p>
+      {c('awards_note') && <p class="note">{c('awards_note')}</p>}
     </div>
   </section>
 
   <section class="section-tight">
     <div class="container">
-      <div class="strip" style="background-image:url(/img/strip.svg)">
+      <div class="strip" style={`background-image:url(${img('home_strip_img')})`}>
         <div class="in">
-          <h2 class="display">Medalje, pehari i još više. Jesi li spreman?</h2>
+          <h2 class="display">{c('home_strip_title')}</h2>
           <RegisterButton />
         </div>
       </div>

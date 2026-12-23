@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { FIELDS, PAGES } from '../../../data/fields';
-import { str } from '../../../lib/util';
+import { int, str } from '../../../lib/util';
 
 export const POST: APIRoute = async ({ request, locals, redirect }) => {
   const db = (locals as any).runtime?.env?.DB;
@@ -9,12 +9,14 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
   if (!db || !(page in PAGES)) return redirect('/dashboard/sadrzaj/pocetna?err=invalid', 303);
   const back = (q: string) => redirect(`/dashboard/sadrzaj/${page}?${q}`, 303);
 
-  const fields = FIELDS.filter((f) => f.page === page && f.type !== 'image');
+  const all = FIELDS.filter((f) => f.page === page && f.type !== 'image');
+  const fields = all.filter((f) => f.type !== 'list');
+  const lists = all.filter((f) => f.type === 'list');
 
   // "Vrati početni tekst" za jedno polje
   const reset = str(fd, 'reset', 60);
   if (reset) {
-    if (!fields.some((f) => f.key === reset)) return back('err=invalid');
+    if (!all.some((f) => f.key === reset)) return back('err=invalid');
     await db.prepare('DELETE FROM content WHERE key = ?').bind(reset).run();
     return back('msg=saved');
   }
@@ -27,6 +29,28 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
       ? db.prepare('DELETE FROM content WHERE key = ?').bind(f.key)
       : db.prepare('INSERT INTO content (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').bind(f.key, v);
   });
+
+  // Liste: svaka se čuva kao JSON niz stavki. Stavka bez prvog polja se odbacuje.
+  for (const f of lists) {
+    const n = int(fd, `${f.key}__n`);
+    if (n == null) continue;
+    const cols = f.items!;
+    const out: Record<string, string>[] = [];
+    for (let i = 0; i < Math.min(n, 60); i++) {
+      const row: Record<string, string> = {};
+      for (const col of cols) {
+        const raw = fd.get(`${f.key}__${i}__${col.k}`);
+        row[col.k] = typeof raw === 'string' ? raw.replace(/\r\n/g, '\n').trim().slice(0, col.type === 'textarea' ? 600 : 200) : '';
+      }
+      if (row[cols[0].k]) out.push(row);
+    }
+    const json = JSON.stringify(out);
+    stmts.push(
+      json === JSON.stringify(f.defList)
+        ? db.prepare('DELETE FROM content WHERE key = ?').bind(f.key)
+        : db.prepare('INSERT INTO content (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').bind(f.key, json),
+    );
+  }
   if (stmts.length) await db.batch(stmts);
   return back('msg=saved');
 };

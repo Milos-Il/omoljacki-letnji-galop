@@ -1,0 +1,27 @@
+---
+import type { Field } from '../data/fields';
+interface Props { field: Field; item?: Record<string, string> }
+const { field, item = {} } = Astro.props;
+---
+
+<div class="lrow">
+  <div class="lcols">
+    {
+      field.items!.map((col) => (
+        <div class={col.type === 'textarea' ? 'wide' : ''}>
+          <label>{col.label}</label>
+          {col.type === 'textarea' ? (
+            <textarea data-sub={col.k} rows="2" maxlength="600">{item[col.k] ?? ''}</textarea>
+          ) : (
+            <input data-sub={col.k} type="text" value={item[col.k] ?? ''} maxlength="200" placeholder={col.type === 'icon' ? 'npr. medal' : ''} />
+          )}
+        </div>
+      ))
+    }
+  </div>
+  <div class="lctl">
+    <button type="button" data-act="up" aria-label="Gore" class="btn sm">↑</button>
+    <button type="button" data-act="down" aria-label="Dole" class="btn sm">↓</button>
+    <button type="button" data-act="del" aria-label="Ukloni" class="btn red sm">✕</button>
+  </div>
+</div>

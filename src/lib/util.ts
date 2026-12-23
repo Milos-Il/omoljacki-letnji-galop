@@ -36,3 +36,7 @@ export function safeBack(v: string, fallback = '/dashboard'): string {
 export function htmlText(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\r?\n/g, '<br />');
 }
+
+export const initials = (name: string) =>
+  name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+export const TEAM_COLORS: [string, string][] = [['#2F4F2B', '#fff'], ['#B8322A', '#fff'], ['#243C7A', '#fff'], ['#F2A413', '#111']];

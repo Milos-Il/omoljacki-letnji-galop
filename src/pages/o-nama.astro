@@ -2,10 +2,13 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import RegisterButton from '../components/RegisterButton.astro';
-import { stats, timeline, values, team } from '../data/site';
-import { htmlText } from '../lib/util';
+import { htmlText, initials, TEAM_COLORS } from '../lib/util';
 
-const { c, img } = Astro.locals;
+const { c, img, lst } = Astro.locals;
+const stats = lst('about_stats');
+const timeline = lst('about_timeline').map((t, i, a) => ({ ...t, current: i === a.length - 1 }));
+const values = lst('about_values');
+const team = lst('about_team');
 ---
 
 <Base title="O nama" description="Priča o Omoljačkom letnjem galopu: ko smo, kako smo počeli i ko stoji iza trke.">
@@ -36,7 +39,7 @@ const { c, img } = Astro.locals;
           <div><div class="n display">{s.big}</div><div class="l">{s.label}</div></div>
         ))}
       </div>
-      <p class="note">Brojke su primera radi.</p>
+      
     </div>
   </section>
 
@@ -66,13 +69,13 @@ const { c, img } = Astro.locals;
   <section class="section-tight">
     <div class="container">
       <div class="center" style="margin-bottom:32px">
-        <div class="eyebrow">Zašto trčimo</div>
-        <h2 class="display h2">Tri stvari koje nas vode.</h2>
+        <div class="eyebrow">{c('about_values_eyebrow')}</div>
+        <h2 class="display h2">{c('about_values_title')}</h2>
       </div>
       <div class="grid grid-240">
         {values.map((v) => (
           <div class="card">
-            <div class="icon-box"><i class={`ti ti-${v.icon}`} aria-hidden="true"></i></div>
+            <div class="icon-box"><i class={`ti ti-${v.icon || 'star'}`} aria-hidden="true"></i></div>
             <h3 class="display">{v.title}</h3>
             <p>{v.text}</p>
           </div>
@@ -84,25 +87,25 @@ const { c, img } = Astro.locals;
   <section class="section-tight">
     <div class="container">
       <div style="margin-bottom:30px">
-        <div class="eyebrow">Organizacija</div>
-        <h2 class="display h2">Ljudi iza trke.</h2>
+        <div class="eyebrow">{c('about_team_eyebrow')}</div>
+        <h2 class="display h2">{c('about_team_title')}</h2>
       </div>
       <div class="grid grid-190" style="gap:20px">
-        {team.map((m) => (
+        {team.map((m, i) => (
           <div class="card team-card">
-            <div class="av" style={`background:${m.color};color:${m.fg}`}>{m.initials}</div>
+            <div class="av" style={`background:${TEAM_COLORS[i % 4][0]};color:${TEAM_COLORS[i % 4][1]}`}>{initials(m.name)}</div>
             <div class="nm display">{m.name}</div>
             <div class="rl">{m.role}</div>
           </div>
         ))}
       </div>
-      <p class="note">Imena su izmišljena i služe samo kao primer.</p>
+      
     </div>
   </section>
 
   <section class="section-tight">
     <div class="container">
-      <div class="strip" style="background-image:url(/img/strip.svg)">
+      <div class="strip" style={`background-image:url(${img('home_strip_img')})`}>
         <div class="in">
           <h2 class="display">{c('about_strip_title')}</h2>
           <RegisterButton />

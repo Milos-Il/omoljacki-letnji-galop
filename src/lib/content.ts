@@ -3,6 +3,7 @@ import { fieldByKey } from '../data/fields';
 export type Content = {
   c: (key: string) => string; // tekst (izmenjen ili podrazumevan)
   img: (key: string) => string; // putanja slike (izmenjena ili podrazumevana)
+  lst: (key: string) => Record<string, string>[]; // lista stavki
 };
 
 export async function loadContent(db: any): Promise<Content> {
@@ -16,7 +17,18 @@ export async function loadContent(db: any): Promise<Content> {
       console.error('loadContent failed', e);
     }
   }
+  const lst = (key: string): Record<string, string>[] => {
+    const def = fieldByKey.get(key)?.defList ?? [];
+    if (text[key] == null) return def;
+    try {
+      const v = JSON.parse(text[key]);
+      return Array.isArray(v) ? v : def;
+    } catch {
+      return def;
+    }
+  };
   return {
+    lst,
     c: (key) => text[key] ?? fieldByKey.get(key)?.def ?? '',
     img: (key) => (imgs[key] ? `/slika/${key}?v=${encodeURIComponent(imgs[key])}` : (fieldByKey.get(key)?.def ?? '')),
   };

@@ -1,5 +1,6 @@
 ---
 import Admin from '../../../layouts/Admin.astro';
+import ListRow from '../../../components/ListRow.astro';
 import { FIELDS, PAGES } from '../../../data/fields';
 
 const page = Astro.params.page ?? '';
@@ -12,7 +13,12 @@ if (db) {
   for (const r of (await db.prepare('SELECT key, value FROM content').all()).results as any[]) text[r.key] = r.value;
   for (const r of (await db.prepare('SELECT key, updated_at FROM site_images').all()).results as any[]) imgVer[r.key] = r.updated_at;
 }
-const textFields = FIELDS.filter((f) => f.page === page && f.type !== 'image');
+const textFields = FIELDS.filter((f) => f.page === page && f.type !== 'image' && f.type !== 'list');
+const listFields = FIELDS.filter((f) => f.page === page && f.type === 'list');
+const getList = (f: any): Record<string, string>[] => {
+  if (text[f.key] == null) return f.defList;
+  try { return JSON.parse(text[f.key]); } catch { return f.defList; }
+};
 const imgFields = FIELDS.filter((f) => f.page === page && f.type === 'image');
 const pageUrl = page === 'pocetna' ? '/' : `/${page}`;
 ---
@@ -24,8 +30,8 @@ const pageUrl = page === 'pocetna' ? '/' : `/${page}`;
   </p>
 
   <div class="card">
-    <h2 style="margin-top:0">Tekstovi</h2>
-    <form method="post" action="/api/admin/sadrzaj" class="f">
+    <h2 style="margin-top:0">Tekstovi i liste</h2>
+    <form method="post" action="/api/admin/sadrzaj" class="f" id="content-form">
       <input type="hidden" name="page" value={page} />
       {
         textFields.map((f) => {
@@ -45,11 +51,27 @@ const pageUrl = page === 'pocetna' ? '/' : `/${page}`;
           );
         })
       }
-      <button type="submit" class="btn gold">Sačuvaj tekstove</button>
+      {
+        listFields.map((f) => (
+          <div class="lblock" data-key={f.key} style="margin-bottom:22px">
+            <h3 style="font-size:15px;margin:0 0 4px">{f.label}{text[f.key] != null && ' (izmenjeno)'}</h3>
+            {f.hint && <div style="font-size:12px;color:var(--muted);margin-bottom:6px">{f.hint}</div>}
+            <div class="lrows">
+              {getList(f).map((item) => <ListRow field={f} item={item} />)}
+            </div>
+            <template><ListRow field={f} /></template>
+            <button type="button" class="btn sm ladd" style="margin-top:6px">+ {f.addLabel}</button>
+            {text[f.key] != null && (
+              <button type="submit" name="reset" value={f.key} class="btn sm" style="margin-top:6px;margin-left:6px" formnovalidate>Vrati početnu listu</button>
+            )}
+          </div>
+        ))
+      }
+      <button type="submit" class="btn gold">Sačuvaj</button>
     </form>
   </div>
 
-  <div class="card">
+  {imgFields.length > 0 && <div class="card">
     <h2 style="margin-top:0">Slike</h2>
     <p style="color:var(--muted);font-size:13px;margin-bottom:12px">
       Izaberi fotografiju (JPEG ili PNG), automatski se smanjuje pre slanja. Stranicu osveži posle otpremanja.
@@ -77,16 +99,58 @@ const pageUrl = page === 'pocetna' ? '/' : `/${page}`;
         </div>
       ))
     }
-  </div>
+  </div>}
 </Admin>
 
 <style is:global>
+  .lrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; padding: 10px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 3px; background: #fffdf6; }
+  .lcols { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+  .lcols .wide { grid-column: 1 / -1; }
+  .lcols input, .lcols textarea { width: 100%; font: inherit; font-size: 14px; padding: 8px 9px; border: 1px solid #d8c999; border-radius: 3px; background: #fff; }
+  .lcols label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
+  .lctl { display: flex; flex-direction: column; gap: 4px; }
+  @media (max-width: 640px) { .lrow { grid-template-columns: 1fr; } .lctl { flex-direction: row; } }
   .img-row { display: grid; grid-template-columns: 140px 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0e6c8; }
   .img-row:last-child { border-bottom: 0; }
   .img-prev { width: 140px; height: 90px; background-size: cover; background-position: center; background-color: #ddd; border-radius: 3px; border: 1px solid var(--line); }
   @media (max-width: 640px) { .img-row { grid-template-columns: 1fr; } }
   textarea { font: inherit; font-size: 14px; padding: 9px 10px; border: 1px solid #d8c999; border-radius: 3px; }
 </style>
+
+<script is:inline>
+  (function () {
+    var form = document.getElementById('content-form');
+    if (form) {
+      form.querySelectorAll('.lblock').forEach(function (b) {
+        var rows = b.querySelector('.lrows'), tpl = b.querySelector('template');
+        b.querySelector('.ladd').addEventListener('click', function () {
+          rows.appendChild(tpl.content.cloneNode(true));
+        });
+        b.addEventListener('click', function (e) {
+          var btn = e.target.closest('button[data-act]');
+          if (!btn) return;
+          var row = btn.closest('.lrow'), act = btn.getAttribute('data-act');
+          if (act === 'del') row.remove();
+          if (act === 'up' && row.previousElementSibling) rows.insertBefore(row, row.previousElementSibling);
+          if (act === 'down' && row.nextElementSibling) rows.insertBefore(row.nextElementSibling, row);
+        });
+      });
+      // Pri slanju se polja imenuju prema redosledu na ekranu.
+      form.addEventListener('submit', function () {
+        form.querySelectorAll('.lblock').forEach(function (b) {
+          var key = b.getAttribute('data-key');
+          var rows = b.querySelectorAll('.lrows .lrow');
+          rows.forEach(function (row, i) {
+            row.querySelectorAll('[data-sub]').forEach(function (el) { el.name = key + '__' + i + '__' + el.getAttribute('data-sub'); });
+          });
+          var n = form.querySelector('input[name="' + key + '__n"]');
+          if (!n) { n = document.createElement('input'); n.type = 'hidden'; n.name = key + '__n'; form.appendChild(n); }
+          n.value = rows.length;
+        });
+      });
+    }
+  })();
+</script>
 
 <script is:inline>
   (function () {

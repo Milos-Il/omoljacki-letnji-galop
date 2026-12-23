@@ -9,6 +9,7 @@ declare namespace App {
     state: import('./lib/db').State;
     c: (key: string) => string;
     img: (key: string) => string;
+    lst: (key: string) => Record<string, string>[];
     isAdmin: boolean;
     isDefaultCreds: boolean; // true dok neki korisnik još ima početnu lozinku
     admin: { id: number; username: string } | null;

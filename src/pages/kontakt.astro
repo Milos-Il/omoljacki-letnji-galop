@@ -1,40 +1,42 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import { site } from '../data/site';
-import { faq } from '../data/content';
+
+const { c, img, lst } = Astro.locals;
+const faq = lst('contact_faq');
+const ig = c('site_instagram');
 
 const sent = Astro.url.searchParams.get('sent');
 const err = Astro.url.searchParams.get('err');
 ---
 
 <Base title="Kontakt" description="Kontaktirajte organizatore Omoljačkog letnjeg galopa.">
-  <PageHero crumb="Kontakt" title="Kontaktirajte nas" text="Imaš pitanje o trci? Javi nam se, rado ćemo odgovoriti." />
+  <PageHero crumb="Kontakt" title="Kontaktirajte nas" text={c('contact_hero_text')} bg={img('contact_hero_img')} />
 
   <section class="section">
     <div class="container grid grid-280" style="align-items:start">
       <div class="grid" style="gap:14px">
         <div class="pill">
           <div class="icon-box"><i class="ti ti-mail" aria-hidden="true"></i></div>
-          <div><div class="t">E-pošta</div><div class="s"><a href={`mailto:${site.email}`}>{site.email}</a></div></div>
+          <div><div class="t">E-pošta</div><div class="s"><a href={`mailto:${c('site_email')}`}>{c('site_email')}</a></div></div>
         </div>
         <div class="pill">
           <div class="icon-box"><i class="ti ti-phone" aria-hidden="true"></i></div>
-          <div><div class="t">Telefon</div><div class="s">{site.phone}</div></div>
+          <div><div class="t">Telefon</div><div class="s">{c('site_phone')}</div></div>
         </div>
         <div class="pill">
           <div class="icon-box"><i class="ti ti-brand-instagram" aria-hidden="true"></i></div>
-          <div><div class="t">Instagram</div><div class="s"><a href={site.social.instagram}>@{site.instagram}</a></div></div>
+          <div><div class="t">Instagram</div><div class="s"><a href={`https://instagram.com/${ig}`}>@{ig}</a></div></div>
         </div>
         <div class="pill">
           <div class="icon-box"><i class="ti ti-map-pin" aria-hidden="true"></i></div>
-          <div><div class="t">Lokacija</div><div class="s">{site.location}</div></div>
+          <div><div class="t">Lokacija</div><div class="s">{c('site_location')}</div></div>
         </div>
       </div>
 
       <div id="povratne-informacije">
-        <div class="eyebrow">Pošalji poruku</div>
-        <h2 class="display h2" style="margin-bottom:20px">Napiši nam.</h2>
+        <div class="eyebrow">{c('contact_form_eyebrow')}</div>
+        <h2 class="display h2" style="margin-bottom:20px">{c('contact_form_title')}</h2>
         {sent && <div class="alert alert-ok"><strong>Poruka je poslata.</strong> Javićemo ti se uskoro.</div>}
         {err && <div class="alert alert-err">Proveri da li su sva polja popunjena i da je e-pošta ispravna.</div>}
         <form method="post" action="/api/kontakt" class="form">
@@ -62,8 +64,8 @@ const err = Astro.url.searchParams.get('err');
 
   <section class="section-tight" id="faq">
     <div class="container">
-      <div class="eyebrow">Česta pitanja</div>
-      <h2 class="display h2" style="margin-bottom:26px">Možda je odgovor ovde.</h2>
+      <div class="eyebrow">{c('contact_faq_eyebrow')}</div>
+      <h2 class="display h2" style="margin-bottom:26px">{c('contact_faq_title')}</h2>
       <div class="faq">
         {faq.map((f) => (
           <details>

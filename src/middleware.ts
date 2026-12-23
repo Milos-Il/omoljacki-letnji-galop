@@ -51,6 +51,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     const content = await loadContent(db);
     context.locals.c = content.c;
     context.locals.img = content.img;
+    context.locals.lst = content.lst;
   }
 
   const res = await next();

@@ -1,16 +1,35 @@
+import { sponsors, pack, included, stats, timeline, values, team } from './site';
+import { awardsList, faq } from './content';
+
 // Polja koja se mogu menjati iz dashboarda (Sadržaj). Podrazumevani tekst/slika važe dok se polje ne izmeni.
 export type Field = {
   page: string;
   key: string; // samo slova, brojevi i _
   label: string;
-  type: 'text' | 'textarea' | 'image';
+  type: 'text' | 'textarea' | 'image' | 'list';
   def: string;
   hint?: string;
+  // Samo za type 'list': kolone jedne stavke i početne stavke. Prva kolona je obavezna.
+  items?: ListCol[];
+  defList?: Record<string, string>[];
+  addLabel?: string;
 };
+export type ListCol = { k: string; label: string; type: 'text' | 'textarea' | 'icon' };
+
+const icon: ListCol = { k: 'icon', label: 'Ikonica', type: 'icon' };
+const list = (page: string, key: string, label: string, items: ListCol[], defList: Record<string, string>[], addLabel = 'Dodaj stavku', hint?: string): Field =>
+  ({ page, key, label, type: 'list', def: '', items, defList, addLabel, hint });
+const rows = <T extends Record<string, any>>(a: T[], pick: (x: T) => Record<string, string>) => a.map(pick);
 
 export const PAGES: Record<string, string> = {
   pocetna: 'Početna',
   'o-nama': 'O nama',
+  trke: 'Trke',
+  nagrade: 'Nagrade',
+  rezultati: 'Rezultati',
+  kontakt: 'Kontakt',
+  prijava: 'Prijava',
+  opste: 'Opšte (kontakt, mreže)',
 };
 
 export const FIELDS: Field[] = [
@@ -22,7 +41,7 @@ export const FIELDS: Field[] = [
   { page: 'pocetna', key: 'home_about_title', label: 'Naslov uvodnog dela', type: 'text', def: 'Omoljački letnji galop je više od trke, to je slavlje.' },
   { page: 'pocetna', key: 'home_about_strong', label: 'Uvodni pasus (istaknut)', type: 'textarea', def: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.' },
   { page: 'pocetna', key: 'home_about_body', label: 'Uvodni pasus (običan)', type: 'textarea', def: 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.' },
-  { page: 'pocetna', key: 'home_strip_img', label: 'Pozadina trake „Jesi li spreman?“', type: 'image', def: '/img/strip.svg' },
+  { page: 'pocetna', key: 'home_strip_img', label: 'Pozadina trake „Jesi li spreman?“ (koristi se i na stranicama O nama i Nagrade)', type: 'image', def: '/img/strip.svg' },
   { page: 'pocetna', key: 'home_strip_title', label: 'Naslov trake', type: 'text', def: 'Medalje, pehari i još više. Jesi li spreman?' },
   { page: 'pocetna', key: 'home_awards_img', label: 'Pozadina odeljka o nagradama', type: 'image', def: '/img/rain.svg' },
   { page: 'pocetna', key: 'home_awards_title', label: 'Naslov odeljka o nagradama', type: 'text', def: 'Vrhunski izazov, vrhunska nagrada!' },
@@ -40,7 +59,74 @@ export const FIELDS: Field[] = [
   { page: 'o-nama', key: 'about_photo_img', label: 'Velika fotografija pored teksta', type: 'image', def: '/img/road.svg', hint: 'Najbolje uspravna ili kvadratna.' },
   { page: 'o-nama', key: 'about_history_title', label: 'Naslov istorije', type: 'text', def: 'Od prvog starta do četvrtog izdanja.' },
   { page: 'o-nama', key: 'about_strip_title', label: 'Naslov trake pri dnu', type: 'text', def: 'Budi deo četvrtog galopa.' },
+  // ---- Početna: liste
+  list('pocetna', 'home_sponsors', 'Sponzori i partneri', [{ k: 'name', label: 'Naziv', type: 'text' }], sponsors.map((n) => ({ name: n })), 'Dodaj sponzora'),
+  { page: 'pocetna', key: 'home_pack_title', label: 'Naslov startnog paketa', type: 'text', def: 'Trči za zdravlje, trči za život!' },
+  list('pocetna', 'home_pack', 'Startni paket', [{ k: 'title', label: 'Naziv', type: 'text' }, { k: 'text', label: 'Opis', type: 'textarea' }, icon], rows(pack, (x) => ({ ...x })), 'Dodaj stavku paketa', 'Ikonica je ime sa tabler-icons.io (npr. shirt, medal, bottle).'),
+
+  // ---- O nama: liste
+  list('o-nama', 'about_stats', 'Brojke', [{ k: 'big', label: 'Broj / godina', type: 'text' }, { k: 'label', label: 'Opis', type: 'text' }], rows(stats, (x) => ({ ...x })), 'Dodaj brojku'),
+  list('o-nama', 'about_timeline', 'Istorija (poslednja stavka je istaknuta)', [{ k: 'year', label: 'Godina i naziv', type: 'text' }, { k: 'text', label: 'Opis', type: 'textarea' }], rows(timeline, (x) => ({ year: x.year, text: x.text })), 'Dodaj godinu'),
+  { page: 'o-nama', key: 'about_values_eyebrow', label: 'Oznaka iznad vrednosti', type: 'text', def: 'Zašto trčimo' },
+  { page: 'o-nama', key: 'about_values_title', label: 'Naslov vrednosti', type: 'text', def: 'Tri stvari koje nas vode.' },
+  list('o-nama', 'about_values', 'Vrednosti', [{ k: 'title', label: 'Naslov', type: 'text' }, { k: 'text', label: 'Opis', type: 'textarea' }, icon], rows(values, (x) => ({ ...x })), 'Dodaj vrednost', 'Ikonica je ime sa tabler-icons.io.'),
+  { page: 'o-nama', key: 'about_team_eyebrow', label: 'Oznaka iznad tima', type: 'text', def: 'Organizacija' },
+  { page: 'o-nama', key: 'about_team_title', label: 'Naslov tima', type: 'text', def: 'Ljudi iza trke.' },
+  list('o-nama', 'about_team', 'Tim', [{ k: 'name', label: 'Ime i prezime', type: 'text' }, { k: 'role', label: 'Uloga', type: 'text' }], rows(team, (x) => ({ name: x.name, role: x.role })), 'Dodaj člana', 'Inicijali i boja se prave sami. Trenutna imena su izmišljena.'),
+
+  // ---- Trke
+  { page: 'trke', key: 'races_hero_img', label: 'Pozadina na vrhu stranice', type: 'image', def: '/img/rain.svg' },
+  { page: 'trke', key: 'races_hero_crumb', label: 'Mala oznaka (putanja)', type: 'text', def: 'Kategorije trka' },
+  { page: 'trke', key: 'races_hero_title', label: 'Naslov (novi red = prelom reda)', type: 'textarea', def: 'Izaberi trku.\nTrči svojim tempom.' },
+  { page: 'trke', key: 'races_hero_text', label: 'Kratak tekst ispod naslova', type: 'textarea', def: 'Svaka distanca je merena čipom, podržana tačkama osveženja i medicinskom pomoći.' },
+  { page: 'trke', key: 'races_incl_eyebrow', label: 'Oznaka iznad „Šta je uključeno“', type: 'text', def: 'Uz svaku trku' },
+  { page: 'trke', key: 'races_incl_title', label: 'Naslov „Šta je uključeno“', type: 'text', def: 'Šta je uključeno' },
+  list('trke', 'races_included', 'Šta je uključeno', [{ k: 'title', label: 'Naziv', type: 'text' }, { k: 'text', label: 'Opis', type: 'text' }, icon], rows(included, (x) => ({ ...x })), 'Dodaj stavku', 'Ikonica je ime sa tabler-icons.io.'),
+  { page: 'trke', key: 'races_cta_title', label: 'Naslov poziva na kontakt', type: 'text', def: 'Nisi siguran koju distancu da izabereš?' },
+  { page: 'trke', key: 'races_cta_text', label: 'Tekst poziva na kontakt', type: 'text', def: 'Javi nam se i pomoći ćemo ti da izabereš trku po meri.' },
+
+  // ---- Nagrade
+  { page: 'nagrade', key: 'awards_hero_img', label: 'Pozadina na vrhu stranice', type: 'image', def: '/img/rain.svg' },
+  { page: 'nagrade', key: 'awards_hero_title', label: 'Naslov (novi red = prelom reda)', type: 'textarea', def: 'Vrhunski izazov,\nvrhunska nagrada!' },
+  { page: 'nagrade', key: 'awards_hero_text', label: 'Kratak tekst ispod naslova', type: 'textarea', def: 'Osvoji stazu i nagrade koje slave tvoj trud i brzinu.' },
+  { page: 'nagrade', key: 'awards_eyebrow', label: 'Mala oznaka iznad naslova', type: 'text', def: 'Šta se osvaja' },
+  { page: 'nagrade', key: 'awards_title', label: 'Naslov', type: 'text', def: 'Nagrade za sve' },
+  list('nagrade', 'awards_list', 'Nagrade', [{ k: 'title', label: 'Naziv', type: 'text' }, { k: 'text', label: 'Opis', type: 'textarea' }, icon], rows(awardsList, (x) => ({ ...x })), 'Dodaj nagradu', 'Ikonica je ime sa tabler-icons.io (npr. trophy, medal).'),
+  { page: 'nagrade', key: 'awards_note', label: 'Napomena ispod nagrada (prazno = bez napomene)', type: 'text', def: 'Nagrade su primera radi. Konačna lista biće objavljena pre trke.' },
+
+  // ---- Rezultati
+  { page: 'rezultati', key: 'results_hero_img', label: 'Pozadina na vrhu stranice', type: 'image', def: '/img/rain.svg' },
+  { page: 'rezultati', key: 'results_hero_text', label: 'Kratak tekst ispod naslova', type: 'textarea', def: 'Rezultati se objavljuju posle trke, po distanci i kategoriji.' },
+  { page: 'rezultati', key: 'results_eyebrow', label: 'Mala oznaka iznad naslova', type: 'text', def: 'Arhiva' },
+  { page: 'rezultati', key: 'results_title', label: 'Naslov', type: 'text', def: 'Prošla izdanja' },
+  list('rezultati', 'results_editions', 'Izdanja', [{ k: 'year', label: 'Godina', type: 'text' }, { k: 'label', label: 'Naziv (npr. 3. izdanje)', type: 'text' }, { k: 'link', label: 'Veza do rezultata (prazno = „Uskoro“)', type: 'text' }], [{ year: '2026', label: '3. izdanje', link: '' }, { year: '2025', label: '2. izdanje', link: '' }, { year: '2024', label: '1. izdanje', link: '' }], 'Dodaj izdanje'),
+  { page: 'rezultati', key: 'results_note', label: 'Napomena (prazno = bez napomene)', type: 'text', def: 'Rezultati prošlih izdanja biće dodati kada ih unesemo u sistem.' },
+
+  // ---- Kontakt
+  { page: 'kontakt', key: 'contact_hero_img', label: 'Pozadina na vrhu stranice', type: 'image', def: '/img/rain.svg' },
+  { page: 'kontakt', key: 'contact_hero_text', label: 'Kratak tekst ispod naslova', type: 'textarea', def: 'Imaš pitanje o trci? Javi nam se, rado ćemo odgovoriti.' },
+  { page: 'kontakt', key: 'contact_form_eyebrow', label: 'Mala oznaka iznad obrasca', type: 'text', def: 'Pošalji poruku' },
+  { page: 'kontakt', key: 'contact_form_title', label: 'Naslov iznad obrasca', type: 'text', def: 'Napiši nam.' },
+  { page: 'kontakt', key: 'contact_faq_eyebrow', label: 'Oznaka iznad čestih pitanja', type: 'text', def: 'Česta pitanja' },
+  { page: 'kontakt', key: 'contact_faq_title', label: 'Naslov čestih pitanja', type: 'text', def: 'Možda je odgovor ovde.' },
+  list('kontakt', 'contact_faq', 'Česta pitanja', [{ k: 'q', label: 'Pitanje', type: 'text' }, { k: 'a', label: 'Odgovor', type: 'textarea' }], rows(faq, (x) => ({ ...x })), 'Dodaj pitanje', 'E-pošta, telefon i mreže se menjaju u „Opšte“.'),
+
+  // ---- Prijava
+  { page: 'prijava', key: 'signup_hero_img', label: 'Pozadina na vrhu stranice', type: 'image', def: '/img/rain.svg' },
+  { page: 'prijava', key: 'signup_hero_title', label: 'Naslov (novi red = prelom reda)', type: 'textarea', def: 'Prijavi se\nza trku' },
+  { page: 'prijava', key: 'signup_hero_text', label: 'Kratak tekst ispod naslova', type: 'textarea', def: 'Popuni podatke za prijavu. Traje manje od minuta.' },
+
+  // ---- Opšte
+  { page: 'opste', key: 'site_location', label: 'Lokacija', type: 'text', def: 'Omoljica, Pančevo' },
+  { page: 'opste', key: 'site_email', label: 'E-pošta', type: 'text', def: 'info@sajt.rs' },
+  { page: 'opste', key: 'site_phone', label: 'Telefon', type: 'text', def: '+381 6x xxx xxxx' },
+  { page: 'opste', key: 'site_instagram', label: 'Instagram (samo ime naloga, bez @)', type: 'text', def: 'omo_letnji_galop' },
+  { page: 'opste', key: 'site_facebook', label: 'Facebook (cela adresa)', type: 'text', def: 'https://facebook.com' },
+  { page: 'opste', key: 'site_tiktok', label: 'TikTok (cela adresa)', type: 'text', def: 'https://tiktok.com' },
+  { page: 'opste', key: 'site_youtube', label: 'YouTube (cela adresa)', type: 'text', def: 'https://youtube.com' },
+  { page: 'opste', key: 'site_tagline', label: 'Rečenica u dnu stranice', type: 'text', def: 'Svaka trka je priča.' },
 ];
 
 export const imageKeys = new Set(FIELDS.filter((f) => f.type === 'image').map((f) => f.key));
+export const listFields = FIELDS.filter((f) => f.type === 'list');
 export const fieldByKey = new Map(FIELDS.map((f) => [f.key, f]));

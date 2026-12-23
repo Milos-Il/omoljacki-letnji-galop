@@ -1,6 +1,9 @@
 ---
 import { site } from '../data/site';
 
+const { c } = Astro.locals;
+const ig = c('site_instagram');
+
 const year = new Date().getFullYear();
 const thumbs = [
   { img: '/img/hero-park.svg', pos: '10% 70%' },
@@ -20,16 +23,16 @@ const thumbs = [
           <img src="/logo-white.png" alt="" width="52" height="52" />
           <span class="display">Omoljački<br />letnji galop</span>
         </div>
-        <div class="footer-addr display" style="font-size:15px;">{site.location}</div>
+        <div class="footer-addr display" style="font-size:15px;">{c('site_location')}</div>
         <div class="footer-contact">
-          <a href={`mailto:${site.email}`}>{site.email}</a><br />
-          <a href={`tel:${site.phone.replace(/\s/g, '')}`}>{site.phone}</a>
+          <a href={`mailto:${c('site_email')}`}>{c('site_email')}</a><br />
+          <a href={`tel:${c('site_phone').replace(/\s/g, '')}`}>{c('site_phone')}</a>
         </div>
         <div class="socials">
-          <a href={site.social.instagram} aria-label="Instagram"><i class="ti ti-brand-instagram"></i></a>
-          <a href={site.social.facebook} aria-label="Facebook"><i class="ti ti-brand-facebook"></i></a>
-          <a href={site.social.tiktok} aria-label="TikTok"><i class="ti ti-brand-tiktok"></i></a>
-          <a href={site.social.youtube} aria-label="YouTube"><i class="ti ti-brand-youtube"></i></a>
+          <a href={`https://instagram.com/${ig}`} aria-label="Instagram"><i class="ti ti-brand-instagram"></i></a>
+          <a href={c('site_facebook')} aria-label="Facebook"><i class="ti ti-brand-facebook"></i></a>
+          <a href={c('site_tiktok')} aria-label="TikTok"><i class="ti ti-brand-tiktok"></i></a>
+          <a href={c('site_youtube')} aria-label="YouTube"><i class="ti ti-brand-youtube"></i></a>
         </div>
       </div>
 
@@ -54,13 +57,13 @@ const thumbs = [
       </div>
 
       <div class="footer-col">
-        <h4>Prati nas na Instagramu<br />@{site.instagram}</h4>
+        <h4>Prati nas na Instagramu<br />@{ig}</h4>
         <div class="insta-grid">
           {thumbs.map((t) => <div style={`background-image:url(${t.img});background-position:${t.pos}`} />)}
         </div>
       </div>
     </div>
 
-    <div class="footer-bottom">© {year} {site.name}. Svaka trka je priča.</div>
+    <div class="footer-bottom">© {year} {site.name}. {c('site_tagline')}</div>
   </div>
 </footer>

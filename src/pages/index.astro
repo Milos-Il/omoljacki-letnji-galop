@@ -3,19 +3,20 @@ import Base from '../layouts/Base.astro';
 import RegisterButton from '../components/RegisterButton.astro';
 import Countdown from '../components/Countdown.astro';
 import RaceCard from '../components/RaceCard.astro';
-import { site, sponsors, pack } from '../data/site';
 import { formatRaceDate } from '../lib/util';
 
 const state = Astro.locals.state;
 const dateLabel = formatRaceDate(state.raceDate);
-const { c, img } = Astro.locals;
+const { c, img, lst } = Astro.locals;
+const sponsors = lst('home_sponsors');
+const pack = lst('home_pack');
 ---
 
 <Base>
   <section class="hero hero-home" style={`background-image:url(${img('home_hero_img')})`}>
     <div class="container">
       <div class="hero-meta">
-        Datum: {dateLabel} <span class="dot"></span> {site.location}
+        Datum: {dateLabel} <span class="dot"></span> {c('site_location')}
       </div>
       <h1 class="display hero-title-xl">Omoljački<br />letnji galop</h1>
       <p class="lead">{c('home_hero_lead')}</p>
@@ -67,7 +68,7 @@ const { c, img } = Astro.locals;
       <div class="eyebrow">Sponzori i partneri</div>
       <h2 class="display h2">Zajedno gradimo.</h2>
       <div class="sponsor-grid">
-        {sponsors.map((s) => <div>{s}</div>)}
+        {sponsors.map((s) => <div>{s.name}</div>)}
       </div>
     </div>
   </section>
@@ -76,7 +77,7 @@ const { c, img } = Astro.locals;
     <div class="container">
       <div class="center" style="margin-bottom:34px">
         <div class="eyebrow">Startni paket</div>
-        <h2 class="display h2">Trči za zdravlje, trči za život!</h2>
+        <h2 class="display h2">{c('home_pack_title')}</h2>
       </div>
       <div class="grid grid-230">
         {pack.map((p) => (

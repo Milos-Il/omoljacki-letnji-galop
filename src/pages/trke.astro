@@ -2,16 +2,19 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import RaceCard from '../components/RaceCard.astro';
-import { included } from '../data/site';
+import { htmlText } from '../lib/util';
 
 const { races } = Astro.locals.state;
+const { c, img, lst } = Astro.locals;
+const included = lst('races_included');
 ---
 
 <Base title="Trke" description="Distance u Omoljici: 5 km, 10 km, polumaraton i dečija trka.">
   <PageHero
-    crumb="Kategorije trka"
-    title="Izaberi trku.<br />Trči svojim tempom."
-    text="Svaka distanca je merena čipom, podržana tačkama osveženja i medicinskom pomoći."
+    crumb={c('races_hero_crumb')}
+    title={htmlText(c('races_hero_title'))}
+    text={c('races_hero_text')}
+    bg={img('races_hero_img')}
   />
 
   <section class="section" style="padding-bottom:40px">
@@ -24,12 +27,12 @@ const { races } = Astro.locals.state;
 
   <section class="section" style="padding-top:40px;padding-bottom:70px">
     <div class="container">
-      <div class="eyebrow">Uz svaku trku</div>
-      <h2 class="display h2" style="margin-bottom:26px">Šta je uključeno</h2>
+      <div class="eyebrow">{c('races_incl_eyebrow')}</div>
+      <h2 class="display h2" style="margin-bottom:26px">{c('races_incl_title')}</h2>
       <div class="grid grid-230" style="gap:14px">
         {included.map((i) => (
           <div class="pill">
-            <div class="icon-box"><i class={`ti ti-${i.icon}`} aria-hidden="true"></i></div>
+            <div class="icon-box"><i class={`ti ti-${i.icon || 'check'}`} aria-hidden="true"></i></div>
             <div><div class="t">{i.title}</div><div class="s">{i.text}</div></div>
           </div>
         ))}
@@ -41,8 +44,8 @@ const { races } = Astro.locals.state;
     <div class="container">
       <div class="cta-band">
         <div>
-          <h2 class="display">Nisi siguran koju distancu da izabereš?</h2>
-          <p>Javi nam se i pomoći ćemo ti da izabereš trku po meri.</p>
+          <h2 class="display">{c('races_cta_title')}</h2>
+          <p>{c('races_cta_text')}</p>
         </div>
         <a href="/kontakt" class="btn btn-dark">Kontaktirajte nas</a>
       </div>
