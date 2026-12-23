@@ -24,7 +24,7 @@ const distances = (await db.prepare('SELECT id, name FROM distances ORDER BY sor
   <p class="js-back" style="margin-bottom:14px"><a href="/dashboard">← Nazad na prijave</a></p>
   {
     conflictBib !== null && holder && (
-      <div class="msg err" style="border-left:4px solid var(--err)">
+      <div class="msg err conflict" style="border-left:4px solid var(--err)">
         <strong>Broj {fb(conflictBib)} već ima {holder.first_name} {holder.last_name}</strong> (prijava #{holder.id},{' '}
         <a href={`/dashboard/prijava/${holder.id}`}>otvori</a>). Ostali podaci su sačuvani, broj još nije promenjen. Šta želiš?
         <div class="actions" style="margin-top:10px;flex-wrap:wrap">
@@ -41,7 +41,7 @@ const distances = (await db.prepare('SELECT id, name FROM distances ORDER BY sor
       </div>
     )
   }
-  {conflictBib !== null && !holder && <div class="msg">Broj {fb(conflictBib)} je u međuvremenu oslobođen, unesi ga ponovo.</div>}
+  {conflictBib !== null && !holder && <div class="msg conflict">Broj {fb(conflictBib)} je u međuvremenu oslobođen, unesi ga ponovo.</div>}
 
   <div class="card">
     <form method="post" action="/api/admin/registration" class="f">

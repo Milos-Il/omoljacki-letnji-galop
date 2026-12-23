@@ -231,7 +231,7 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
       var doc = new DOMParser().parseFromString(html, 'text/html');
       var w = doc.querySelector('.wrap');
       if (!w) return;
-      w.querySelectorAll('.warn, .msg, .js-back').forEach(function (n) { n.remove(); });
+      w.querySelectorAll('.warn, .msg:not(.conflict), .js-back').forEach(function (n) { n.remove(); });
       bodyEl().innerHTML = w.innerHTML;
     }
     async function openEdit(url) {
