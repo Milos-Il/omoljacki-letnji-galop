@@ -82,6 +82,15 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
     <a href={exportUrl} class="btn gold">Izvezi u Excel (CSV)</a>
   </form>
 
+  <form method="post" action="/api/admin/registration" id="bulk" class="filters" style="margin-top:14px">
+    <input type="hidden" name="action" value="bulk" />
+    <input type="hidden" name="back" value={back} />
+    <strong style="font-size:14px">Označene: <span id="sel-n">0</span></strong>
+    <button type="submit" name="op" value="ready" class="btn dark sm">Označi kao Spreman</button>
+    <button type="submit" name="op" value="pending" class="btn sm">Vrati u Prijavljen</button>
+    <button type="submit" name="op" value="delete" class="btn red sm" onclick="return confirm('Obrisati sve označene prijave?')">Obriši označene</button>
+  </form>
+
   <div class="tbl-wrap">
     {
       rows.length === 0 ? (
@@ -90,13 +99,14 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
         <table>
           <thead>
             <tr>
-              <th>#</th><th>Ime i prezime</th><th>Trka</th><th>Godine</th><th>Pol</th><th>Kategorija</th>
+              <th><input type="checkbox" id="sel-all" aria-label="Označi sve" /></th><th>#</th><th>Ime i prezime</th><th>Trka</th><th>Godine</th><th>Pol</th><th>Kategorija</th>
               <th>Telefon</th><th>Prijavljen</th><th>Status</th><th></th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr>
+                <td><input type="checkbox" name="ids" value={r.id} form="bulk" class="sel" /></td>
                 <td>{r.id}</td>
                 <td>{r.first_name} {r.last_name}</td>
                 <td>{r.distance_name}</td>
@@ -113,7 +123,8 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
                     <button type="submit" class={`badge ${r.status}`} title="Klikni da promeniš status">{statusLabel(r.status)}</button>
                   </form>
                 </td>
-                <td>
+                <td style="display:flex;gap:6px;align-items:center">
+                  <a href={`/dashboard/prijava/${r.id}`} class="btn sm">Izmeni</a>
                   <form method="post" action="/api/admin/registration" onsubmit="return confirm('Obrisati ovu prijavu?')">
                     <input type="hidden" name="id" value={r.id} />
                     <input type="hidden" name="action" value="delete" />
@@ -130,3 +141,16 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
   </div>
   <p style="margin-top:10px;font-size:13px;color:var(--muted)">Prikazano {rows.length} od {total}. Klikom na status prebacuješ između „Prijavljen“ i „Spreman“.</p>
 </Admin>
+
+<script is:inline>
+  (function () {
+    var all = document.getElementById('sel-all'), n = document.getElementById('sel-n');
+    var boxes = function () { return Array.prototype.slice.call(document.querySelectorAll('input.sel')); };
+    function count() { n.textContent = boxes().filter(function (b) { return b.checked; }).length; }
+    if (all) all.addEventListener('change', function () { boxes().forEach(function (b) { b.checked = all.checked; }); count(); });
+    document.addEventListener('change', function (e) { if (e.target.classList && e.target.classList.contains('sel')) count(); });
+    document.getElementById('bulk').addEventListener('submit', function (e) {
+      if (!boxes().some(function (b) { return b.checked; })) { e.preventDefault(); alert('Prvo označi bar jednu prijavu.'); }
+    });
+  })();
+</script>

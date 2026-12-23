@@ -1,0 +1,50 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+
+const db = (Astro.locals as any).runtime?.env?.DB;
+const id = Number(Astro.params.id);
+if (!db || !Number.isInteger(id)) return Astro.rewrite('/404');
+const r: any = await db.prepare('SELECT * FROM registrations WHERE id = ?').bind(id).first();
+if (!r) return Astro.rewrite('/404');
+const distances = (await db.prepare('SELECT id, name FROM distances ORDER BY sort, id').all()).results as any[];
+---
+
+<Admin title="Izmena prijave" active="prijave">
+  <h1>Izmena prijave #{r.id}</h1>
+  <p style="margin-bottom:14px"><a href="/dashboard">← Nazad na prijave</a></p>
+  <div class="card">
+    <form method="post" action="/api/admin/registration" class="f">
+      <input type="hidden" name="id" value={r.id} />
+      <input type="hidden" name="action" value="save" />
+      <input type="hidden" name="back" value="/dashboard" />
+      <div class="grid">
+        <div><label>Ime</label><input name="first_name" value={r.first_name} required maxlength="60" style="width:100%" /></div>
+        <div><label>Prezime</label><input name="last_name" value={r.last_name} required maxlength="60" style="width:100%" /></div>
+        <div>
+          <label>Trka</label>
+          <select name="distance_id" required style="width:100%">
+            {distances.map((d) => <option value={d.id} selected={d.id === r.distance_id}>{d.name}</option>)}
+          </select>
+        </div>
+        <div><label>Godine</label><input name="age" type="number" min="3" max="99" value={r.age} required style="width:100%" /></div>
+        <div>
+          <label>Pol</label>
+          <select name="gender" style="width:100%">
+            <option value="M" selected={r.gender === 'M'}>Muški</option>
+            <option value="Z" selected={r.gender === 'Z'}>Ženski</option>
+          </select>
+        </div>
+        <div><label>Telefon</label><input name="phone" type="tel" value={r.phone} required maxlength="25" style="width:100%" /></div>
+        <div>
+          <label>Status</label>
+          <select name="status" style="width:100%">
+            <option value="prijavljen" selected={r.status === 'prijavljen'}>Prijavljen</option>
+            <option value="spreman" selected={r.status === 'spreman'}>Spreman</option>
+          </select>
+        </div>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin:10px 0">Kategorija se ponovo računa prema godinama pri čuvanju. Trenutna: {r.category ?? '—'}.</p>
+      <button type="submit" class="btn gold">Sačuvaj</button>
+    </form>
+  </div>
+</Admin>
