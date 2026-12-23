@@ -14,7 +14,7 @@ export type Field = {
   defList?: Record<string, string>[];
   addLabel?: string;
 };
-export type ListCol = { k: string; label: string; type: 'text' | 'textarea' | 'icon' };
+export type ListCol = { k: string; label: string; type: 'text' | 'textarea' | 'icon' | 'image' };
 
 const icon: ListCol = { k: 'icon', label: 'Ikonica', type: 'icon' };
 const list = (page: string, key: string, label: string, items: ListCol[], defList: Record<string, string>[], addLabel = 'Dodaj stavku', hint?: string): Field =>
@@ -61,7 +61,7 @@ export const FIELDS: Field[] = [
   { page: 'o-nama', key: 'about_history_title', label: 'Naslov istorije', type: 'text', def: 'Od prvog starta do četvrtog izdanja.' },
   { page: 'o-nama', key: 'about_strip_title', label: 'Naslov trake pri dnu', type: 'text', def: 'Budi deo četvrtog galopa.' },
   // ---- Početna: liste
-  list('pocetna', 'home_sponsors', 'Sponzori i partneri', [{ k: 'name', label: 'Naziv', type: 'text' }], sponsors.map((n) => ({ name: n })), 'Dodaj sponzora'),
+  list('pocetna', 'home_sponsors', 'Sponzori i partneri', [{ k: 'name', label: 'Naziv', type: 'text' }, { k: 'logo', label: 'Logo (nije obavezan)', type: 'image' }], sponsors.map((n) => ({ name: n, logo: '' })), 'Dodaj sponzora', 'Ako sponzor ima logo, prikazuje se umesto naziva. Najbolje providan PNG ili JPEG na beloj pozadini.'),
   { page: 'pocetna', key: 'home_pack_title', label: 'Naslov startnog paketa', type: 'text', def: 'Trči za zdravlje, trči za život!' },
   list('pocetna', 'home_pack', 'Startni paket', [{ k: 'title', label: 'Naziv', type: 'text' }, { k: 'text', label: 'Opis', type: 'textarea' }, icon], rows(pack, (x) => ({ ...x })), 'Dodaj stavku paketa', 'Ikonica je ime sa tabler-icons.io (npr. shirt, medal, bottle).'),
 

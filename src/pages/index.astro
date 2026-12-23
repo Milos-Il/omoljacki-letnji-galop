@@ -68,7 +68,7 @@ const pack = lst('home_pack');
       <div class="eyebrow">Sponzori i partneri</div>
       <h2 class="display h2">Zajedno gradimo.</h2>
       <div class="sponsor-grid">
-        {sponsors.map((s) => <div>{s.name}</div>)}
+        {sponsors.map((s) => <div>{s.logo ? <img src={`/slika/${s.logo}`} alt={s.name} loading="lazy" /> : s.name}</div>)}
       </div>
     </div>
   </section>

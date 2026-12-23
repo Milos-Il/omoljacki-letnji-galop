@@ -18,6 +18,18 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
   const fd = await request.formData();
   const action = str(fd, 'action', 10);
   const key = str(fd, 'key', 60);
+  if (db && action === 'logo') {
+    const file = fd.get('file');
+    if (!(file instanceof File) || file.size === 0 || file.size > 400_000) return json({ ok: false, error: 'file' }, 400);
+    const buf = await file.arrayBuffer();
+    const h = new Uint8Array(buf, 0, 4);
+    const jpeg = h[0] === 0xff && h[1] === 0xd8 && h[2] === 0xff;
+    const png = h[0] === 0x89 && h[1] === 0x50 && h[2] === 0x4e && h[3] === 0x47;
+    if (!jpeg && !png) return json({ ok: false, error: 'file' }, 400);
+    const k = 'sp_' + [...crypto.getRandomValues(new Uint8Array(8))].map((x) => x.toString(16).padStart(2, '0')).join('');
+    await db.prepare("INSERT INTO site_images (key, data, updated_at) VALUES (?, ?, datetime('now'))").bind(k, b64(buf)).run();
+    return json({ ok: true, key: k });
+  }
   if (!db || !imageKeys.has(key)) return action === 'upload' ? json({ ok: false }, 400) : redirect('/dashboard?err=invalid', 303);
 
   if (action === 'upload') {

@@ -10,7 +10,15 @@ const { field, item = {} } = Astro.props;
       field.items!.map((col) => (
         <div class={col.type === 'textarea' ? 'wide' : ''}>
           <label>{col.label}</label>
-          {col.type === 'textarea' ? (
+          {col.type === 'image' ? (
+            <div class="limg">
+              <img class="limg-prev" src={item[col.k] ? `/slika/${item[col.k]}` : ''} alt="" hidden={!item[col.k]} />
+              <input data-sub={col.k} type="hidden" value={item[col.k] ?? ''} />
+              <input type="file" class="limg-file" accept="image/jpeg,image/png,image/webp" />
+              <span class="limg-st" style="font-size:12px"></span>
+              <button type="button" class="btn sm limg-clear" hidden={!item[col.k]}>Ukloni logo</button>
+            </div>
+          ) : col.type === 'textarea' ? (
             <textarea data-sub={col.k} rows="2" maxlength="600">{item[col.k] ?? ''}</textarea>
           ) : (
             <input data-sub={col.k} type="text" value={item[col.k] ?? ''} maxlength="200" placeholder={col.type === 'icon' ? 'npr. medal' : ''} />

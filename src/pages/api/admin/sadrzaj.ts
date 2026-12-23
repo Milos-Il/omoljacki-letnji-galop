@@ -40,6 +40,10 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
       const row: Record<string, string> = {};
       for (const col of cols) {
         const raw = fd.get(`${f.key}__${i}__${col.k}`);
+        if (col.type === 'image') {
+          row[col.k] = typeof raw === 'string' && /^sp_[a-f0-9]{16}$/.test(raw) ? raw : '';
+          continue;
+        }
         row[col.k] = typeof raw === 'string' ? raw.replace(/\r\n/g, '\n').trim().slice(0, col.type === 'textarea' ? 600 : 200) : '';
       }
       if (row[cols[0].k]) out.push(row);

@@ -108,6 +108,8 @@ const pageUrl = page === 'pocetna' ? '/' : `/${page}`;
   .lcols .wide { grid-column: 1 / -1; }
   .lcols input, .lcols textarea { width: 100%; font: inherit; font-size: 14px; padding: 8px 9px; border: 1px solid #d8c999; border-radius: 3px; background: #fff; }
   .lcols label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
+  .limg { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .limg-prev { max-height: 44px; max-width: 120px; object-fit: contain; border: 1px solid var(--line); background: #fff; padding: 3px; border-radius: 3px; }
   .lctl { display: flex; flex-direction: column; gap: 4px; }
   @media (max-width: 640px) { .lrow { grid-template-columns: 1fr; } .lctl { flex-direction: row; } }
   .img-row { display: grid; grid-template-columns: 140px 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0e6c8; }
@@ -134,6 +136,43 @@ const pageUrl = page === 'pocetna' ? '/' : `/${page}`;
           if (act === 'up' && row.previousElementSibling) rows.insertBefore(row, row.previousElementSibling);
           if (act === 'down' && row.nextElementSibling) rows.insertBefore(row.nextElementSibling, row);
         });
+      });
+      // Logo u stavci liste: smanji u pregledaču, otpremi odmah, a u polje upiši ključ.
+      form.addEventListener('change', async function (e) {
+        var fileEl = e.target.closest('.limg-file');
+        if (!fileEl || !fileEl.files[0]) return;
+        var box = fileEl.closest('.limg'), st = box.querySelector('.limg-st');
+        st.textContent = 'Otpremam…';
+        try {
+          var f = fileEl.files[0];
+          var bmp = await createImageBitmap(f, { imageOrientation: 'from-image' });
+          var k = Math.min(1, 400 / Math.max(bmp.width, bmp.height));
+          var c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+          var x = c.getContext('2d');
+          var png = f.type === 'image/png' || f.type === 'image/webp';
+          if (!png) { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); }
+          x.drawImage(bmp, 0, 0, c.width, c.height);
+          var blob = await new Promise(function (r) { c.toBlob(r, png ? 'image/png' : 'image/jpeg', 0.85); });
+          var fd = new FormData();
+          fd.append('action', 'logo'); fd.append('file', blob, 'l');
+          var res = await fetch('/api/admin/slika', { method: 'POST', body: fd });
+          var j = await res.json();
+          if (!j.ok) throw new Error('x');
+          box.querySelector('input[data-sub]').value = j.key;
+          var pv = box.querySelector('.limg-prev'); pv.src = '/slika/' + j.key; pv.hidden = false;
+          box.querySelector('.limg-clear').hidden = false;
+          st.textContent = 'Spremno. Klikni „Sačuvaj“.';
+        } catch (err) { st.textContent = 'Nije uspelo (slika je prevelika ili nije dozvoljenog tipa).'; }
+        fileEl.value = '';
+      });
+      form.addEventListener('click', function (e) {
+        var b = e.target.closest('.limg-clear');
+        if (!b) return;
+        var box = b.closest('.limg');
+        box.querySelector('input[data-sub]').value = '';
+        var pv = box.querySelector('.limg-prev'); pv.hidden = true; pv.removeAttribute('src');
+        b.hidden = true;
       });
       // Pri slanju se polja imenuju prema redosledu na ekranu.
       form.addEventListener('submit', function () {
