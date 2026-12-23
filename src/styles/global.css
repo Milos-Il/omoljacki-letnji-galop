@@ -159,9 +159,10 @@ img { max-width: 100%; display: block; }
 .race-card .fee { font-size: 24px; color: var(--ora); }
 
 .sponsors { text-align: center; }
-.sponsor-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-top: 34px; }
-.sponsor-grid div { padding: 26px 8px; font-size: 18px; font-weight: 600; color: #444; letter-spacing: .04em; border-bottom: 1px solid var(--line); }
-.sponsor-grid div:nth-last-child(-n+5) { border-bottom: none; }
+.sponsor-grid { display: flex; flex-wrap: wrap; justify-content: center; border-top: 1px solid var(--line); margin-top: 34px; }
+.sponsor-grid > div { padding: 26px 8px; font-size: 18px; font-weight: 600; color: #444; letter-spacing: .04em; border-bottom: 1px solid var(--line); }
+@media (max-width: 899px) { .sponsor-grid > div { flex: 0 0 50%; } }
+@media (min-width: 900px) { .sponsor-grid > div { flex: 0 0 20%; } }
 
 .pack-card { background: #fff; box-shadow: 0 2px 14px rgba(0,0,0,.05); border-radius: 3px; padding: 24px; position: relative; overflow: hidden; min-height: 200px; }
 .pack-card .ghost { position: absolute; right: 12px; top: 10px; font-size: 96px; color: #f3e8cc; }
@@ -318,5 +319,5 @@ body > main { flex: 1 0 auto; }
 .pay-list dt { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #6b6b6b; font-weight: 600; align-self: center; }
 .pay-list dd { margin: 0; font-weight: 600; font-size: 17px; word-break: break-word; }
 
-.sponsor-grid div { display: flex; align-items: center; justify-content: center; }
+.sponsor-grid > div { display: flex; align-items: center; justify-content: center; }
 .sponsor-grid img { max-width: 100%; max-height: 56px; object-fit: contain; display: block; }
