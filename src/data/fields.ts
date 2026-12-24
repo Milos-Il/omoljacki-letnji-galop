@@ -29,6 +29,7 @@ export const PAGES: Record<string, string> = {
   rezultati: 'Rezultati',
   kontakt: 'Kontakt',
   prijava: 'Prijava i uplata',
+  partneri: 'Postani partner',
   pravila: 'Pravila trke',
   privatnost: 'Politika privatnosti',
   opste: 'Opšte (kontakt, mreže)',
@@ -139,6 +140,21 @@ export const FIELDS: Field[] = [
   { page: 'prijava', key: 'signup_pay_account', label: 'Uplata: broj računa', type: 'text', def: '' },
   { page: 'prijava', key: 'signup_pay_purpose', label: 'Uplata: svrha uplate', type: 'text', def: 'Kotizacija {ime}, {trka}', hint: 'U tekstu se automatski zamenjuju {ime} (ime i prezime trkača) i {trka} (izabrana distanca).' },
   { page: 'prijava', key: 'signup_pay_note', label: 'Uplata: dodatna napomena', type: 'textarea', def: 'Sačuvaj potvrdu o uplati. Kada uplatu potvrdimo, tvoj status postaje „Spreman“.' },
+
+  // ---- Postani partner
+  { page: 'partneri', key: 'partners_hero_img', label: 'Pozadina na vrhu stranice', type: 'image', def: '/img/rain.svg' },
+  { page: 'partneri', key: 'partners_hero_text', label: 'Kratak tekst ispod naslova', type: 'textarea', def: 'Budi deo priče koja okuplja trkače, porodice i celo selo.' },
+  { page: 'partneri', key: 'partners_eyebrow', label: 'Mala oznaka iznad naslova', type: 'text', def: 'Zašto sa nama' },
+  { page: 'partneri', key: 'partners_title', label: 'Naslov', type: 'text', def: 'Tvoj brend na stazi, među ljudima.' },
+  { page: 'partneri', key: 'partners_text', label: 'Uvodni tekst', type: 'textarea', def: 'Omoljački letnji galop okuplja trkače, porodice i posetioce iz Omoljice, Pančeva i okoline. Partnerstvom podržavaš trku i postaješ vidljiv svima koji dolaze. Rado ćemo se dogovoriti o saradnji po meri tvoje firme.' },
+  list('partneri', 'partners_benefits', 'Šta partner dobija', [{ k: 'title', label: 'Naziv', type: 'text' }, { k: 'text', label: 'Opis', type: 'textarea' }, icon], [
+    { title: 'Logo na sajtu', text: 'Logo i naziv firme na naslovnoj strani sajta, uz vezu do vašeg sajta po dogovoru.', icon: 'world' },
+    { title: 'Prisustvo na dan trke', text: 'Baner na startno-ciljnoj zoni i mesto za štand ili promociju proizvoda.', icon: 'flag' },
+    { title: 'Startni paket', text: 'Letak, uzorak ili promotivni materijal u startnom paketu svakog učesnika.', icon: 'gift' },
+    { title: 'Društvene mreže', text: 'Zahvalnica i objave na profilima trke pre, tokom i posle događaja.', icon: 'brand-instagram' },
+  ], 'Dodaj stavku', 'Ikonica je ime sa tabler-icons.io. Prilagodi ono što stvarno nudite.'),
+  { page: 'partneri', key: 'partners_cta_title', label: 'Poziv: naslov', type: 'text', def: 'Hoćeš da budeš partner?' },
+  { page: 'partneri', key: 'partners_cta_text', label: 'Poziv: tekst', type: 'text', def: 'Javi nam se i dogovorićemo saradnju koja odgovara tebi.' },
 
   // ---- Pravila trke
   { page: 'pravila', key: 'rules_hero_text', label: 'Kratak tekst ispod naslova', type: 'textarea', def: 'Kratak pravilnik trke. Prijavom prihvataš sva pravila navedena ispod.' },
