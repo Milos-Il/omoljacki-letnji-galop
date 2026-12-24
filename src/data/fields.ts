@@ -29,6 +29,7 @@ export const PAGES: Record<string, string> = {
   rezultati: 'Rezultati',
   kontakt: 'Kontakt',
   prijava: 'Prijava i uplata',
+  pravila: 'Pravila trke',
   privatnost: 'Politika privatnosti',
   opste: 'Opšte (kontakt, mreže)',
 };
@@ -117,7 +118,7 @@ export const FIELDS: Field[] = [
   { page: 'prijava', key: 'signup_hero_title', label: 'Naslov (novi red = prelom reda)', type: 'textarea', def: 'Prijavi se\nza trku' },
   { page: 'prijava', key: 'signup_hero_text', label: 'Kratak tekst ispod naslova', type: 'textarea', def: 'Popuni podatke za prijavu. Traje manje od minuta.' },
 
-  { page: 'prijava', key: 'signup_consent', label: 'Tekst saglasnosti uz obrazac (iza njega stoji veza do Politike privatnosti)', type: 'textarea', def: 'Saglasan/saglasna sam sa obradom mojih ličnih podataka radi organizacije trke. Za maloletne učesnike potvrđujem da sam roditelj ili staratelj i da dajem saglasnost za učešće.' },
+  { page: 'prijava', key: 'signup_consent', label: 'Tekst saglasnosti uz obrazac (iza njega stoji veza do Politike privatnosti)', type: 'textarea', def: 'Saglasan/saglasna sam sa pravilima trke i obradom mojih ličnih podataka radi organizacije trke. Za maloletne učesnike potvrđujem da sam roditelj ili staratelj i da dajem saglasnost za učešće.' },
   { page: 'prijava', key: 'signup_ok_title', label: 'Poruka posle prijave', type: 'text', def: 'Prijava je primljena.' },
   { page: 'prijava', key: 'signup_ok_text', label: 'Objašnjenje statusa posle prijave', type: 'textarea', def: 'Tvoj status je „Prijavljen“. Kada potvrdimo uplatu kotizacije, status postaje „Spreman“. Javićemo se na broj telefona koji si ostavio.' },
   { page: 'prijava', key: 'signup_pay_title', label: 'Uputstvo za uplatu: naslov', type: 'text', def: 'Uputstvo za uplatu kotizacije' },
@@ -126,9 +127,25 @@ export const FIELDS: Field[] = [
   { page: 'prijava', key: 'signup_pay_purpose', label: 'Uplata: svrha uplate', type: 'text', def: 'Kotizacija {ime}, {trka}', hint: 'U tekstu se automatski zamenjuju {ime} (ime i prezime trkača) i {trka} (izabrana distanca).' },
   { page: 'prijava', key: 'signup_pay_note', label: 'Uplata: dodatna napomena', type: 'textarea', def: 'Sačuvaj potvrdu o uplati. Kada uplatu potvrdimo, tvoj status postaje „Spreman“.' },
 
+  // ---- Pravila trke
+  { page: 'pravila', key: 'rules_hero_text', label: 'Kratak tekst ispod naslova', type: 'textarea', def: 'Kratak pravilnik trke. Prijavom prihvataš sva pravila navedena ispod.' },
+  list('pravila', 'rules_sections', 'Odeljci pravila', [{ k: 'title', label: 'Naslov', type: 'text' }, { k: 'text', label: 'Tekst (novi red = nov pasus)', type: 'textarea' }], [
+    { title: 'Organizator i trka', text: 'Omoljački letnji galop organizuje {organizator}. Trka se održava u Omoljici (Pančevo) na distancama navedenim na stranici Trke. Datum i vreme starta po trkama objavljuju se na sajtu. Pitanja šalji na {email}.' },
+    { title: 'Ko može da trči', text: 'Na trku se može prijaviti svako ko je zdrav i spreman za izabranu distancu. Preporučujemo lekarski pregled pre trke. Svako trči na sopstvenu odgovornost.\nMaloletni učesnici trče uz saglasnost roditelja ili staratelja, koja se daje pri prijavi. Na dečijoj trci deca trče uz pratnju odrasle osobe po potrebi.' },
+    { title: 'Prijava i kotizacija', text: 'Prijava se vrši preko ovog sajta. Prijava dobija status „Prijavljen“, a posle potvrđene uplate kotizacije status postaje „Spreman“. Mesto na trci je obezbeđeno tek posle uplate.\nKotizacija se ne vraća, osim ako organizator otkaže trku. Prenos startnog broja na drugu osobu nije dozvoljen.' },
+    { title: 'Startni broj i startni paket', text: 'Svaki učesnik dobija startni broj za svoju trku. Broj se nosi na grudima, vidljiv i neizmenjen, tokom cele trke. Startni paket se preuzima na mestu i u vreme koje objavi organizator, uz ličan dokument.' },
+    { title: 'Staza i vremenski limit', text: 'Staza je obeležena i dostupna u obliku GPX fajla na stranici svake trke. Zabranjeno je skraćivanje staze. Vremenski limit za završetak naveden je uz svaku trku. Učesnik koji odustane javlja to najbližem redaru ili kontrolnoj tački.' },
+    { title: 'Bezbednost i medicinska pomoć', text: 'Na stazi su organizovane tačke osveženja i medicinska pomoć. Učesnici poštuju uputstva redara i saobraćajna pravila na delovima staze gde saobraćaj nije obustavljen. Učesnik koji oseti tegobe odmah staje i traži pomoć.' },
+    { title: 'Šta nije dozvoljeno', text: 'Nije dozvoljeno pratiti trkače biciklom, rolerima, trotinetom ili motornim vozilom, kao ni trčanje sa kućnim ljubimcima ili kolicima, osim ako organizator drugačije najavi. Smeće se baca samo na označena mesta.' },
+    { title: 'Vremenski uslovi i otkazivanje', text: 'Zbog vrućina i drugih uslova organizator može da promeni vreme starta, skrati stazu ili otkaže trku iz bezbednosnih razloga ili više sile. O svakoj promeni obaveštavamo na sajtu i društvenim mrežama.' },
+    { title: 'Kategorije i nagrade', text: 'Rezultati se vode po trkama, polu i starosnim kategorijama prikazanim u dashboardu organizatora. Nagrade i način dodele objavljuju se na stranici Nagrade.' },
+    { title: 'Fotografije i snimci', text: 'Na trci se fotografiše i snima. Prijavom pristaješ da fotografije i snimci događaja budu objavljeni na sajtu i društvenim mrežama trke. Podaci o prijavi se obrađuju prema Politici privatnosti.' },
+    { title: 'Prihvatanje pravila', text: 'Prijavom na trku potvrđuješ da si pročitao ova pravila i da ih prihvataš. Organizator zadržava pravo da pravila dopuni, a izmene se objavljuju na ovoj stranici.' },
+  ], 'Dodaj odeljak', 'Predlog teksta. Prilagodi ga svojoj trci i proveri sa organizatorom pre objave. Možeš da koristiš {organizator} i {email}.'),
+
   // ---- Politika privatnosti
   { page: 'privatnost', key: 'privacy_hero_text', label: 'Kratak tekst ispod naslova', type: 'textarea', def: 'Kako čuvamo i koristimo podatke koje nam ostaviš pri prijavi.' },
-  { page: 'privatnost', key: 'privacy_org', label: 'Naziv organizatora (rukovaoca podacima)', type: 'text', def: 'Organizator Omoljačkog letnjeg galopa', hint: 'Unesi pun naziv udruženja ili firme koja organizuje trku. Tekst ispod je predlog: pre objave ga proveri sa pravnikom.' },
+  { page: 'privatnost', key: 'privacy_org', label: 'Naziv organizatora (koristi se i u Pravilima trke)', type: 'text', def: 'Organizator Omoljačkog letnjeg galopa', hint: 'Unesi pun naziv udruženja ili firme koja organizuje trku. Tekst ispod je predlog: pre objave ga proveri sa pravnikom.' },
   list('privatnost', 'privacy_sections', 'Odeljci', [{ k: 'title', label: 'Naslov', type: 'text' }, { k: 'text', label: 'Tekst (novi red = nov pasus)', type: 'textarea' }], [
     { title: 'Ko obrađuje podatke', text: 'Rukovalac podacima je {organizator}, Omoljica, Pančevo. Kontakt za sva pitanja o podacima: {email}.' },
     { title: 'Koje podatke prikupljamo', text: 'Pri prijavi: ime i prezime, godine, pol, broj telefona, izabrana trka i vreme prijave. Preko kontakt obrasca: ime, e-adresa i sadržaj poruke.' },
