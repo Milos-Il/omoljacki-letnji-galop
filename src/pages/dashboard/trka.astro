@@ -8,11 +8,13 @@ let ev: any = null;
 let distances: any[] = [];
 let categories: any[] = [];
 const texts: Record<string, string> = {};
+const routes: Record<string, any> = {};
 
 if (db) {
   ev = await db.prepare('SELECT name, race_date, registration_open FROM event WHERE id = 1').first();
   distances = (await db.prepare('SELECT * FROM distances ORDER BY sort, id').all()).results;
   categories = (await db.prepare('SELECT * FROM categories ORDER BY age_from').all()).results;
+  for (const r of (await db.prepare('SELECT d.slug, r.km, r.gain, r.loss, r.points, r.updated_at FROM routes r JOIN distances d ON d.id = r.distance_id').all()).results as any[]) routes[r.slug] = r;
   for (const r of (await db.prepare("SELECT key, value FROM content WHERE key LIKE 'race\\_%' ESCAPE '\\'").all()).results as any[]) texts[r.key] = r.value;
 }
 ---
@@ -110,6 +112,43 @@ if (db) {
     }
   </div>
 
+  <div class="card" id="staza">
+    <h2 style="margin-top:0">Staza (GPX)</h2>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:10px">
+      Otpremi GPX snimak staze za svaku trku (izvezi ga iz sata ili aplikacije: Garmin, Strava, Komoot…). Pregledač ga sam smanji i očisti od vremena i drugih ličnih podataka, izračuna dužinu i uspon, a na stranici trke se prikazuju karta, profil visine i dugme za preuzimanje GPX-a.
+    </p>
+    {
+      distances.map((d) => {
+        const r = routes[d.slug];
+        return (
+          <div class="route-row" data-slug={d.slug} data-name={d.name} style="border-top:1px solid #f0e6c8;padding:12px 0">
+            <strong>{d.name}</strong>
+            {r ? (
+              <span style="margin-left:8px;font-size:13px">
+                {Number(r.km).toFixed(2).replace('.', ',')} km{r.gain != null && `, uspon ${Math.round(r.gain)} m, spust ${Math.round(r.loss)} m`} ({r.points} tačaka)
+                {' · '}<a href={`/staza/${d.slug}.gpx?dl=1`}>Preuzmi GPX</a> {' · '}<a href={`/trke/${d.slug}#staza`} target="_blank" rel="noopener">Pogledaj na sajtu ↗</a>
+              </span>
+            ) : (
+              <span style="margin-left:8px;font-size:13px;color:var(--muted)">Nema staze</span>
+            )}
+            <div class="filters" style="margin:8px 0 0">
+              <input type="file" class="gpx-file" accept=".gpx,application/gpx+xml,application/xml,text/xml" />
+              <button type="button" class="btn dark sm gpx-go">{r ? 'Zameni stazu' : 'Otpremi stazu'}</button>
+              <span class="gpx-st" style="font-size:13px"></span>
+              {r && (
+                <form method="post" action="/api/admin/staza" style="display:inline" onsubmit="return confirm('Obrisati stazu?')">
+                  <input type="hidden" name="action" value="delete" />
+                  <input type="hidden" name="slug" value={d.slug} />
+                  <button class="btn red sm" type="submit">Obriši stazu</button>
+                </form>
+              )}
+            </div>
+          </div>
+        );
+      })
+    }
+  </div>
+
   <div class="card" id="kategorije">
     <h2 style="margin-top:0">Starosne kategorije</h2>
     <p style="font-size:13px;color:var(--muted);margin-bottom:6px">
@@ -139,3 +178,118 @@ if (db) {
     </form>
   </div>
 </Admin>
+
+<script is:inline>
+  (function () {
+    var R = 6371000, rad = Math.PI / 180;
+    function hav(a, b) {
+      var dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
+      var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return 2 * R * Math.asin(Math.sqrt(x));
+    }
+    function parse(text) {
+      var doc = new DOMParser().parseFromString(text, 'application/xml');
+      if (doc.getElementsByTagName('parsererror').length) throw new Error('xml');
+      var nodes = [].slice.call(doc.getElementsByTagName('trkpt'));
+      if (!nodes.length) nodes = [].slice.call(doc.getElementsByTagName('rtept'));
+      var pts = [];
+      nodes.forEach(function (n) {
+        var lat = parseFloat(n.getAttribute('lat')), lon = parseFloat(n.getAttribute('lon'));
+        if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return;
+        var e = n.getElementsByTagName('ele')[0];
+        var ele = e ? parseFloat(e.textContent) : NaN;
+        pts.push({ lat: lat, lon: lon, ele: isFinite(ele) ? ele : null });
+      });
+      if (pts.length < 2) throw new Error('empty');
+      return pts;
+    }
+    // Ramer-Douglas-Peucker u metrima (ravna projekcija, dovoljno tačna na dužini staze)
+    function simplify(pts, tol) {
+      var lat0 = pts[0].lat, k = Math.cos(lat0 * rad);
+      var xs = pts.map(function (p) { return (p.lon - pts[0].lon) * k * 111320; });
+      var ys = pts.map(function (p) { return (p.lat - lat0) * 110540; });
+      var keep = new Uint8Array(pts.length); keep[0] = 1; keep[pts.length - 1] = 1;
+      var stack = [[0, pts.length - 1]];
+      while (stack.length) {
+        var seg = stack.pop(), a = seg[0], b = seg[1];
+        if (b <= a + 1) continue;
+        var dx = xs[b] - xs[a], dy = ys[b] - ys[a], len = Math.hypot(dx, dy), max = -1, idx = -1;
+        for (var i = a + 1; i < b; i++) {
+          var d = len === 0 ? Math.hypot(xs[i] - xs[a], ys[i] - ys[a]) : Math.abs(dy * xs[i] - dx * ys[i] + xs[b] * ys[a] - ys[b] * xs[a]) / len;
+          if (d > max) { max = d; idx = i; }
+        }
+        if (max > tol) { keep[idx] = 1; stack.push([a, idx], [idx, b]); }
+      }
+      var out = [];
+      for (var j = 0; j < pts.length; j++) if (keep[j]) out.push(pts[j]);
+      return out;
+    }
+    function analyse(pts) {
+      var km = 0;
+      for (var i = 1; i < pts.length; i++) km += hav(pts[i - 1], pts[i]);
+      km /= 1000;
+      var have = pts.filter(function (p) { return p.ele != null; }).length >= pts.length * 0.5;
+      var gain = null, loss = null, lo = null, hi = null;
+      if (have) {
+        var last = null;
+        var raw = pts.map(function (p) { if (p.ele != null) last = p.ele; return last; });
+        var first = raw.find(function (v) { return v != null; });
+        raw = raw.map(function (v) { return v == null ? first : v; });
+        // glađenje (pomerajući prosek od 5 tačaka), pa zbir uspona/spusta sa pragom od 2 m
+        var sm = raw.map(function (_, i) {
+          var s = 0, c = 0;
+          for (var j = Math.max(0, i - 2); j <= Math.min(raw.length - 1, i + 2); j++) { s += raw[j]; c++; }
+          return s / c;
+        });
+        pts.forEach(function (p, i) { p.ele = sm[i]; });
+        var ref = sm[0]; gain = 0; loss = 0;
+        sm.forEach(function (v) {
+          var d = v - ref;
+          if (d >= 2) { gain += d; ref = v; } else if (d <= -2) { loss -= d; ref = v; }
+        });
+        lo = Math.min.apply(null, sm); hi = Math.max.apply(null, sm);
+      }
+      return { km: km, gain: gain, loss: loss, lo: lo, hi: hi, have: have };
+    }
+    function build(pts, name, have) {
+      var safe = name.replace(/[^A-Za-z0-9 \u00C0-\u024F.-]/g, '');
+      var s = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Omoljacki letnji galop" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>' + safe + '</name></metadata><trk><name>' + safe + '</name><trkseg>';
+      pts.forEach(function (p) {
+        s += '<trkpt lat="' + p.lat.toFixed(6) + '" lon="' + p.lon.toFixed(6) + '">' + (have && p.ele != null ? '<ele>' + p.ele.toFixed(1) + '</ele>' : '') + '</trkpt>';
+      });
+      return s + '</trkseg></trk></gpx>';
+    }
+
+    document.querySelectorAll('.route-row').forEach(function (row) {
+      var go = row.querySelector('.gpx-go'), file = row.querySelector('.gpx-file'), st = row.querySelector('.gpx-st');
+      go.addEventListener('click', async function () {
+        var f = file.files && file.files[0];
+        if (!f) { st.textContent = 'Izaberi GPX fajl.'; return; }
+        go.disabled = true; st.textContent = 'Obrađujem…';
+        try {
+          if (f.size > 40 * 1024 * 1024) throw new Error('big');
+          var pts = parse(await f.text());
+          var stats = analyse(pts);
+          var out = pts, tols = [2, 4, 8, 15, 30];
+          for (var i = 0; i < tols.length; i++) { out = simplify(pts, tols[i]); if (out.length <= 3000) break; }
+          if (out.length > 3000) throw new Error('big');
+          var xml = build(out, row.getAttribute('data-name'), stats.have);
+          var fd = new FormData();
+          fd.append('action', 'upload'); fd.append('slug', row.getAttribute('data-slug'));
+          fd.append('km', stats.km.toFixed(3));
+          if (stats.have) { fd.append('gain', stats.gain.toFixed(0)); fd.append('loss', stats.loss.toFixed(0)); fd.append('lo', stats.lo.toFixed(0)); fd.append('hi', stats.hi.toFixed(0)); }
+          fd.append('gpx', new Blob([xml], { type: 'application/gpx+xml' }), 'route.gpx');
+          st.textContent = 'Otpremam (' + stats.km.toFixed(2) + ' km, ' + out.length + ' tačaka)…';
+          var res = await fetch('/api/admin/staza', { method: 'POST', body: fd, credentials: 'same-origin' });
+          var j = await res.json();
+          if (!j.ok) throw new Error(j.error || 'x');
+          st.textContent = 'Gotovo.';
+          setTimeout(function () { location.reload(); }, 500);
+        } catch (e) {
+          st.textContent = 'Nije uspelo: proveri da je ovo ispravan GPX snimak staze.';
+          go.disabled = false;
+        }
+      });
+    });
+  })();
+</script>

@@ -17,6 +17,7 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
     if (used?.n > 0) return back('err=used');
     await db.batch([
       db.prepare('DELETE FROM photo_races WHERE distance_id = ?').bind(id),
+      db.prepare('DELETE FROM routes WHERE distance_id = ?').bind(id),
       db.prepare('DELETE FROM distances WHERE id = ?').bind(id),
     ]);
     return back('msg=deleted');

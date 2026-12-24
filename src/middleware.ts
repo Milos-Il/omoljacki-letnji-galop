@@ -9,7 +9,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const path = context.url.pathname;
 
   const isApi = path.startsWith('/api/');
-  const isMedia = path.startsWith('/foto/') || path.startsWith('/slika/');
+  const isMedia = path.startsWith('/foto/') || path.startsWith('/slika/') || path.startsWith('/staza/');
   const isAdminArea = path.startsWith('/dashboard') || path.startsWith('/api/admin');
   const isLogin = path === '/dashboard/login' || path === '/api/admin/login';
 
