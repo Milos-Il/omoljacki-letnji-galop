@@ -7,6 +7,7 @@ import { htmlText } from '../lib/util';
 const { races } = Astro.locals.state;
 const { c, img, lst } = Astro.locals;
 const included = lst('races_included');
+const schedule = lst('schedule_list');
 ---
 
 <Base title="Trke" description="Distance u Omoljici: 5 km, 10 km, polumaraton i dečija trka.">
@@ -39,6 +40,33 @@ const included = lst('races_included');
       </div>
     </div>
   </section>
+
+  {schedule.length > 0 && (
+    <section class="section" style="padding-top:40px;padding-bottom:50px">
+      <div class="container grid grid-280" style="align-items:start;gap:40px">
+        <div>
+          <div class="eyebrow">{c('schedule_eyebrow')}</div>
+          <h2 class="display h2">{c('schedule_title')}</h2>
+          <p style="font-size:16px;line-height:1.75;color:#444;margin-top:18px">{c('schedule_text')}</p>
+          {c('schedule_note') && <p class="note" style="margin-top:14px">{c('schedule_note')}</p>}
+        </div>
+        <div>
+          {schedule.map((t, i) => (
+            <div class="timeline-item">
+              <div class="rail">
+                <div class="pt"></div>
+                {i < schedule.length - 1 && <div class="ln"></div>}
+              </div>
+              <div class="txt">
+                <h3 class="display">{t.time}</h3>
+                <p><strong style="color:#111">{t.title}</strong>{t.text && <><br />{t.text}</>}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
 
   <section class="section-tight" style="padding-bottom:70px">
     <div class="container">
