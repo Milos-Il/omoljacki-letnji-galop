@@ -8,6 +8,10 @@ import { raceDetails, defaultDetail } from '../../data/content';
 const { slug } = Astro.params;
 const { races } = Astro.locals.state;
 const included = Astro.locals.lst('races_included');
+const fmt = (n: number, d = 2) => Number(n).toFixed(d).replace('.', ',');
+const race = races.find((r) => r.slug === slug);
+if (!race) return Astro.rewrite('/404');
+
 const db = (Astro.locals as any).runtime?.env?.DB;
 let route: any = null;
 if (db) {
@@ -16,11 +20,10 @@ if (db) {
       .prepare('SELECT r.km, r.gain, r.loss, r.lo, r.hi FROM routes r JOIN distances d ON d.id = r.distance_id WHERE d.slug = ?')
       .bind(race.slug)
       .first();
-  } catch {}
+  } catch (e) {
+    console.error('route query failed', e);
+  }
 }
-const fmt = (n: number, d = 2) => Number(n).toFixed(d).replace('.', ',');
-const race = races.find((r) => r.slug === slug);
-if (!race) return Astro.rewrite('/404');
 
 const base = raceDetails[race.slug] ?? defaultDetail;
 const { c: cc } = Astro.locals;
