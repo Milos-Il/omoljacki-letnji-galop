@@ -121,68 +121,64 @@ const facts = [
   )}
 </Base>
 
-{route && (
-  <>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
-    <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-    <script is:inline>
-      (function () {
-        var el = document.getElementById('route-map');
-        if (!el || !window.L) return;
-        fetch(el.getAttribute('data-gpx')).then(function (r) { return r.text(); }).then(function (txt) {
-          var doc = new DOMParser().parseFromString(txt, 'application/xml');
-          var pts = [].slice.call(doc.getElementsByTagName('trkpt')).map(function (n) {
-            var e = n.getElementsByTagName('ele')[0];
-            return { lat: +n.getAttribute('lat'), lon: +n.getAttribute('lon'), ele: e ? +e.textContent : null };
-          });
-          if (pts.length < 2) return;
+{route && <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />}
+{route && <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>}
+<script is:inline>
+  (function () {
+    var el = document.getElementById('route-map');
+    if (!el || !window.L) return;
+    fetch(el.getAttribute('data-gpx')).then(function (r) { return r.text(); }).then(function (txt) {
+      var doc = new DOMParser().parseFromString(txt, 'application/xml');
+      var pts = [].slice.call(doc.getElementsByTagName('trkpt')).map(function (n) {
+        var e = n.getElementsByTagName('ele')[0];
+        return { lat: +n.getAttribute('lat'), lon: +n.getAttribute('lon'), ele: e ? +e.textContent : null };
+      });
+      if (pts.length < 2) return;
 
-          var map = L.map(el, { scrollWheelZoom: false });
-          L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
-          var ll = pts.map(function (p) { return [p.lat, p.lon]; });
-          var line = L.polyline(ll, { color: '#E4640F', weight: 5, opacity: 0.95 }).addTo(map);
-          map.fitBounds(line.getBounds(), { padding: [24, 24] });
-          var dot = function (c) { return { radius: 8, color: '#fff', weight: 3, fillColor: c, fillOpacity: 1 }; };
-          L.circleMarker(ll[0], dot('#1f6b3f')).addTo(map).bindTooltip('Start');
-          L.circleMarker(ll[ll.length - 1], dot('#111')).addTo(map).bindTooltip('Cilj');
-          var cursor = L.circleMarker(ll[0], { radius: 7, color: '#111', weight: 3, fillColor: '#F2A413', fillOpacity: 1 });
+      var map = L.map(el, { scrollWheelZoom: false });
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
+      var ll = pts.map(function (p) { return [p.lat, p.lon]; });
+      var line = L.polyline(ll, { color: '#E4640F', weight: 5, opacity: 0.95 }).addTo(map);
+      map.fitBounds(line.getBounds(), { padding: [24, 24] });
+      var dot = function (c) { return { radius: 8, color: '#fff', weight: 3, fillColor: c, fillOpacity: 1 }; };
+      L.circleMarker(ll[0], dot('#1f6b3f')).addTo(map).bindTooltip('Start');
+      L.circleMarker(ll[ll.length - 1], dot('#111')).addTo(map).bindTooltip('Cilj');
+      var cursor = L.circleMarker(ll[0], { radius: 7, color: '#111', weight: 3, fillColor: '#F2A413', fillOpacity: 1 });
 
-          // Profil visine: zbirna dužina po tačkama
-          var cum = [0];
-          for (var i = 1; i < pts.length; i++) cum.push(cum[i - 1] + map.distance(ll[i - 1], ll[i]));
-          var total = cum[cum.length - 1];
-          var svg = document.getElementById('route-profile');
-          if (pts.every(function (p) { return p.ele != null; })) {
-            var lo = Math.min.apply(null, pts.map(function (p) { return p.ele; })), hi = Math.max.apply(null, pts.map(function (p) { return p.ele; }));
-            var span = Math.max(hi - lo, 10), W = 800, H = 170, pad = 10;
-            var X = function (d) { return (d / total) * W; };
-            var Y = function (e) { return H - pad - ((e - lo) / span) * (H - 2 * pad); };
-            var d = 'M0,' + H + ' ';
-            pts.forEach(function (p, i) { d += 'L' + X(cum[i]).toFixed(1) + ',' + Y(p.ele).toFixed(1) + ' '; });
-            d += 'L' + W + ',' + H + ' Z';
-            svg.innerHTML = '<path d="' + d + '" fill="#F2A413" fill-opacity="0.35" stroke="#E4640F" stroke-width="2" vector-effect="non-scaling-stroke"></path><line id="route-cur" x1="0" x2="0" y1="0" y2="' + H + '" stroke="#111" stroke-width="1.5" vector-effect="non-scaling-stroke" visibility="hidden"></line>';
-            svg.hidden = false;
-            var axis = document.getElementById('route-axis'), hov = document.getElementById('route-hover');
-            axis.hidden = false;
-            document.getElementById('route-end').textContent = (total / 1000).toFixed(2).replace('.', ',') + ' km';
-            var cur = document.getElementById('route-cur');
-            function at(clientX) {
-              var b = svg.getBoundingClientRect();
-              var dist = Math.min(1, Math.max(0, (clientX - b.left) / b.width)) * total;
-              var lo2 = 0, hi2 = cum.length - 1;
-              while (lo2 < hi2) { var m = (lo2 + hi2) >> 1; if (cum[m] < dist) lo2 = m + 1; else hi2 = m; }
-              cur.setAttribute('x1', X(cum[lo2])); cur.setAttribute('x2', X(cum[lo2])); cur.setAttribute('visibility', 'visible');
-              cursor.setLatLng(ll[lo2]); if (!map.hasLayer(cursor)) cursor.addTo(map);
-              hov.textContent = (cum[lo2] / 1000).toFixed(2).replace('.', ',') + ' km · ' + Math.round(pts[lo2].ele) + ' m';
-            }
-            function off() { cur.setAttribute('visibility', 'hidden'); map.removeLayer(cursor); hov.textContent = ''; }
-            svg.addEventListener('mousemove', function (e) { at(e.clientX); });
-            svg.addEventListener('touchmove', function (e) { at(e.touches[0].clientX); }, { passive: true });
-            svg.addEventListener('mouseleave', off);
-            svg.addEventListener('touchend', off);
-          }
-        }).catch(function () {});
-      })();
-    </script>
-  </>
-)}
+      // Profil visine: zbirna dužina po tačkama
+      var cum = [0];
+      for (var i = 1; i < pts.length; i++) cum.push(cum[i - 1] + map.distance(ll[i - 1], ll[i]));
+      var total = cum[cum.length - 1];
+      var svg = document.getElementById('route-profile');
+      if (pts.every(function (p) { return p.ele != null; })) {
+        var lo = Math.min.apply(null, pts.map(function (p) { return p.ele; })), hi = Math.max.apply(null, pts.map(function (p) { return p.ele; }));
+        var span = Math.max(hi - lo, 10), W = 800, H = 170, pad = 10;
+        var X = function (d) { return (d / total) * W; };
+        var Y = function (e) { return H - pad - ((e - lo) / span) * (H - 2 * pad); };
+        var d = 'M0,' + H + ' ';
+        pts.forEach(function (p, i) { d += 'L' + X(cum[i]).toFixed(1) + ',' + Y(p.ele).toFixed(1) + ' '; });
+        d += 'L' + W + ',' + H + ' Z';
+        svg.innerHTML = '<path d="' + d + '" fill="#F2A413" fill-opacity="0.35" stroke="#E4640F" stroke-width="2" vector-effect="non-scaling-stroke"></path><line id="route-cur" x1="0" x2="0" y1="0" y2="' + H + '" stroke="#111" stroke-width="1.5" vector-effect="non-scaling-stroke" visibility="hidden"></line>';
+        svg.hidden = false;
+        var axis = document.getElementById('route-axis'), hov = document.getElementById('route-hover');
+        axis.hidden = false;
+        document.getElementById('route-end').textContent = (total / 1000).toFixed(2).replace('.', ',') + ' km';
+        var cur = document.getElementById('route-cur');
+        function at(clientX) {
+          var b = svg.getBoundingClientRect();
+          var dist = Math.min(1, Math.max(0, (clientX - b.left) / b.width)) * total;
+          var lo2 = 0, hi2 = cum.length - 1;
+          while (lo2 < hi2) { var m = (lo2 + hi2) >> 1; if (cum[m] < dist) lo2 = m + 1; else hi2 = m; }
+          cur.setAttribute('x1', X(cum[lo2])); cur.setAttribute('x2', X(cum[lo2])); cur.setAttribute('visibility', 'visible');
+          cursor.setLatLng(ll[lo2]); if (!map.hasLayer(cursor)) cursor.addTo(map);
+          hov.textContent = (cum[lo2] / 1000).toFixed(2).replace('.', ',') + ' km · ' + Math.round(pts[lo2].ele) + ' m';
+        }
+        function off() { cur.setAttribute('visibility', 'hidden'); map.removeLayer(cursor); hov.textContent = ''; }
+        svg.addEventListener('mousemove', function (e) { at(e.clientX); });
+        svg.addEventListener('touchmove', function (e) { at(e.touches[0].clientX); }, { passive: true });
+        svg.addEventListener('mouseleave', off);
+        svg.addEventListener('touchend', off);
+      }
+    }).catch(function () {});
+  })();
+</script>
