@@ -20,7 +20,7 @@ const getList = (f: any): Record<string, string>[] => {
   try { return JSON.parse(text[f.key]); } catch { return f.defList; }
 };
 const imgFields = FIELDS.filter((f) => f.page === page && f.type === 'image');
-const pageUrl = page === 'pocetna' ? '/' : `/${page}`;
+const pageUrl = ({ pocetna: '/', partneri: '/postani-partner', opste: '/kontakt' } as Record<string, string>)[page] ?? `/${page}`;
 ---
 
 <Admin title={`Sadržaj: ${PAGES[page]}`} active="sadrzaj">
