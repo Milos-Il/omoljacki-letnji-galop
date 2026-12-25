@@ -216,6 +216,7 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
       form.reset();
       form.querySelectorAll('input[type="search"], input[name="status"]').forEach(function (i) { i.value = ''; });
       form.querySelectorAll('select').forEach(function (s) { s.selectedIndex = 0; });
+      if (window.csSync) window.csSync(form);
       form.querySelectorAll('.seg button').forEach(function (x, i) { x.classList.toggle('on', i === 0); });
       refresh();
     });

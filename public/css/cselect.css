@@ -1,0 +1,35 @@
+/* Sopstvena padajuća lista (vidi /js/cselect.js). Boje i veličine se preuzimaju iz promenljivih. */
+.cs { position: relative; display: inline-block; max-width: 100%; vertical-align: middle; }
+.cs-native { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; opacity: 0; pointer-events: none; }
+.cs-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left;
+  font: inherit; font-size: var(--cs-font, 14px); color: var(--ink, #111);
+  padding: var(--cs-pad, 9px 18px); border: 1.5px solid var(--cs-border, #d8c999); border-radius: 999px; background: #fff; cursor: pointer;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.cs-btn:hover { border-color: var(--ink, #111); }
+.cs-btn:focus-visible, .cs.cs-open .cs-btn { outline: none; border-color: var(--gold-deep, #d99a0b); box-shadow: 0 0 0 4px rgba(242,164,19,.25); }
+.cs-val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-empty .cs-val { color: #7a7258; }
+.cs-arrow { flex-shrink: 0; transition: transform .2s ease; }
+.cs-open .cs-arrow { transform: rotate(180deg); }
+.cs-disabled .cs-btn { opacity: .55; cursor: not-allowed; background: #f4efdf; }
+.cs-invalid .cs-btn { border-color: var(--err, #b8322a); box-shadow: 0 0 0 4px rgba(184,50,42,.18); }
+
+.cs-list {
+  position: fixed; z-index: 100000; margin: 0; padding: 6px; list-style: none; overflow-y: auto; overscroll-behavior: contain;
+  background: #fff; border: 1.5px solid var(--ink, #111); border-radius: 18px; box-shadow: 0 14px 40px rgba(0,0,0,.2);
+  font-size: var(--cs-font, 14px); animation: cs-in .14s ease; transform-origin: top;
+}
+.cs-list.cs-up { transform-origin: bottom; }
+.cs-list[hidden] { display: none; }
+@keyframes cs-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+.cs-opt { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 14px; border-radius: 12px; cursor: pointer; color: var(--ink, #111); }
+.cs-opt.cs-act { background: #fff1c9; }
+.cs-opt[aria-selected='true'] { font-weight: 600; }
+.cs-tick { opacity: 0; color: var(--gold-deep, #d99a0b); flex-shrink: 0; }
+.cs-opt[aria-selected='true'] .cs-tick { opacity: 1; }
+.cs-opt.cs-dis { opacity: .4; cursor: not-allowed; }
+.cs-group { padding: 8px 14px 4px; font-size: .8em; letter-spacing: .08em; text-transform: uppercase; color: #7a7258; font-weight: 600; }
+.cs-list::-webkit-scrollbar { width: 8px; }
+.cs-list::-webkit-scrollbar-thumb { background: #d8c999; border-radius: 8px; }
