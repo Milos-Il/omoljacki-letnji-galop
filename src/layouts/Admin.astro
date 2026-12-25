@@ -56,7 +56,7 @@ const err = Astro.url.searchParams.get('err');
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css" />
     <script is:inline src="/js/cselect.js?v=2" defer></script>
     <script is:inline src="/js/adminfx.js?v=3" defer></script>
-    <script is:inline src="/js/adminui.js?v=1" defer></script>
+    <script is:inline src="/js/adminui.js?v=2" defer></script>
   </head>
   <body class={bare ? '' : 'has-side'}>
     {
@@ -64,8 +64,7 @@ const err = Astro.url.searchParams.get('err');
         <header class="top" id="admin-top">
           <div class="in">
             <a href="/dashboard" class="brand">
-              <img src="/logo-white.png" alt="" class="logo-w" />
-              <img src="/logo-black.png" alt="" class="logo-b" />
+              <img src="/logo-black.png" alt="" />
               Dashboard
             </a>
             <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="admin-nav" aria-label="Meni">
@@ -73,7 +72,7 @@ const err = Astro.url.searchParams.get('err');
             </button>
             <nav id="admin-nav">
               <div class="nav-head">
-                <span class="nav-brand"><img src="/logo-white.png" alt="" />Dashboard</span>
+                <span class="nav-brand"><img src="/logo-black.png" alt="" />Dashboard</span>
                 <button type="button" id="menu-close" aria-label="Zatvori meni"><i class="ti ti-x"></i></button>
               </div>
               <a href="/dashboard" class={active === 'prijave' ? 'on' : ''}><i class="ti ti-clipboard-list"></i><span>Prijave</span></a>
@@ -141,6 +140,7 @@ const err = Astro.url.searchParams.get('err');
           clearTimeout(timer);
           timer = setTimeout(function () { toastEl.hidden = true; }, kind === 'ok' ? 3000 : 6000);
         }
+        window.adminToast = toast;
         window.__adminFlash = function (m, er) {
           if (er) toast(errs[er] || errs.invalid, 'err');
           else toast(msgs[m] || 'Sačuvano.', 'ok');
@@ -164,9 +164,14 @@ const err = Astro.url.searchParams.get('err');
             var url = new URL(res.url);
             if (url.pathname.indexOf('/dashboard/login') === 0) { location.href = res.url; return; }
             var m = url.searchParams.get('msg'), er = url.searchParams.get('err');
-            if (url.pathname !== location.pathname) { location.href = res.url; return; }
             if (!res.ok) throw new Error('http');
-            if (swap) {
+            // Brisanja čiji odgovor nema poruku (prijave, poruke) prijavljuju se kao „Obrisano.“
+            if (!m && (action === 'delete' || (action === 'bulk' && fd.get('op') === 'delete'))) m = 'deleted';
+            // Tek ovde je sigurno da je čuvanje uspelo (vidi data-guard u adminui.js).
+            if (!er) form.dispatchEvent(new CustomEvent('admin:saved', { bubbles: true }));
+            if (url.pathname !== location.pathname) { location.href = res.url; return; }
+            // Kod greške se sadržaj ne zamenjuje, da uneti podaci ostanu u formi.
+            if (swap && !er) {
               var html = await res.text();
               var doc = new DOMParser().parseFromString(html, 'text/html');
               var nw = doc.querySelector('.wrap'), cur = document.querySelector('.wrap');

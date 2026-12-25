@@ -103,20 +103,19 @@ const pageUrl = ({ pocetna: '/', partneri: '/postani-partner', opste: '/kontakt'
 </Admin>
 
 <style is:global>
-  .lrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; padding: 10px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 3px; background: #fffdf6; }
+  .lrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; padding: 10px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
   .lcols { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
   .lcols .wide { grid-column: 1 / -1; }
-  .lcols input, .lcols textarea { width: 100%; font: inherit; font-size: 14px; padding: 8px 9px; border: 1px solid #d8c999; border-radius: 3px; background: #fff; }
-  .lcols label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
+  .lcols input, .lcols textarea { width: 100%; }
+  .lcols label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
   .limg { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .limg-prev { max-height: 44px; max-width: 120px; object-fit: contain; border: 1px solid var(--line); background: #fff; padding: 3px; border-radius: 3px; }
+  .limg-prev { max-height: 44px; max-width: 120px; object-fit: contain; border: 1px solid var(--line); background: #fff; padding: 3px; border-radius: 8px; }
   .lctl { display: flex; flex-direction: column; gap: 4px; }
   @media (max-width: 640px) { .lrow { grid-template-columns: 1fr; } .lctl { flex-direction: row; } }
-  .img-row { display: grid; grid-template-columns: 140px 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0e6c8; }
+  .img-row { display: grid; grid-template-columns: 140px 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
   .img-row:last-child { border-bottom: 0; }
-  .img-prev { width: 140px; height: 90px; background-size: cover; background-position: center; background-color: #ddd; border-radius: 3px; border: 1px solid var(--line); }
+  .img-prev { width: 140px; height: 90px; background-size: cover; background-position: center; background-color: var(--head); border-radius: 12px; border: 1px solid var(--line); }
   @media (max-width: 640px) { .img-row { grid-template-columns: 1fr; } }
-  textarea { font: inherit; font-size: 14px; padding: 9px 10px; border: 1px solid #d8c999; border-radius: 3px; }
 </style>
 
 <script is:inline>

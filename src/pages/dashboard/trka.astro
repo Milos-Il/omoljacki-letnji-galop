@@ -92,7 +92,7 @@ if (db) {
         const base: any = (raceDetails as any)[d.slug] ?? defaultDetail;
         const v = (k: string) => texts[`race_${d.slug}_${k}`] ?? '';
         return (
-          <details style="border-top:1px solid #f0e6c8;padding:10px 0">
+          <details style="border-top:1px solid var(--line);padding:10px 0">
             <summary style="cursor:pointer;font-weight:600">{d.name}{d.label ? ` · ${d.label}` : ''}</summary>
             <form method="post" action="/api/admin/opis-trke" class="f" style="margin-top:10px">
               <input type="hidden" name="slug" value={d.slug} />
@@ -121,7 +121,7 @@ if (db) {
       distances.map((d) => {
         const r = routes[d.slug];
         return (
-          <div class="route-row" data-slug={d.slug} data-name={d.name} style="border-top:1px solid #f0e6c8;padding:12px 0">
+          <div class="route-row" data-slug={d.slug} data-name={d.name} style="border-top:1px solid var(--line);padding:12px 0">
             <strong>{d.name}</strong>
             {r ? (
               <span style="margin-left:8px;font-size:13px">

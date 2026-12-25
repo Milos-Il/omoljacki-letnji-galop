@@ -23,7 +23,7 @@ Dokument ne sadrži lozinke, tokene ni lične podatke. Početni nalog panela i n
 - Izmene se šalju **direktno na `main`**; Cloudflare automatski objavljuje.
 - Zaštita od spama (Cloudflare Turnstile) – odloženo.
 - Domen + automatski mejl pri prijavi – odloženo „dok ne završimo sve" (vidi odeljak 9).
-- Panel: zaobljena („pill") dugmad sa obrisom koja se puni bojom na hover-u, sopstvena polja, kućice, padajuće liste. Desktop sidebar i mobilni panel zdesna (trenutno tamni; redizajn ga menja u svetli krem/zeleni – vidi `REDESIGN_PROGRESS.md`).
+- Panel: zaobljena („pill") dugmad sa obrisom koja se puni bojom na hover-u, sopstvena polja, kućice, padajuće liste. Od faze 1 redizajna panel je u krem/zelenoj temi, sa dugmadima zaobljenja 10 px (vidi `REDESIGN_PROGRESS.md`).
 - Redizajn panela (veliki prompt od 2026-12-25) vodi se fazno; pravila u `REDESIGN_PROGRESS.md`.
 
 ### Obaveze korisnika pre otvaranja prijava [K/P]
@@ -44,7 +44,7 @@ Dokument ne sadrži lozinke, tokene ni lične podatke. Početni nalog panela i n
 
 ### Komande [P]
 `npm install` · `npm run dev` · `npm run build` · `npm run preview` (`package.json`). Nema test skripte ni linta.
-**Lokalno pokretanje/build nije verifikovano u dosadašnjim sesijama:** radno okruženje Claude-a nema mrežu za npm, pa se **jedini pravi build dešava na Cloudflare-u**. Bez baze lokalno sajt koristi podatke iz `src/data/site.ts`, a panel javlja da baza nije povezana (README).
+**Lokalni build i pokretanje rade** (provereno 2026-12-25): `npm run build`, zatim `npx wrangler dev --local` pravi praznu lokalnu D1 bazu za bezbedno testiranje. Bez baze lokalno sajt koristi podatke iz `src/data/site.ts`, a panel javlja da baza nije povezana (README).
 
 ### Arhitektura [P]
 - `src/middleware.ts` pokreće se na svakom zahtevu: `ensure(db)` (pravi šemu), autentifikacija za `/dashboard*` i `/api/admin*`, za javne stranice puni `locals.state`, `locals.c/img/lst` (uređivani sadržaj). Preskače state/sadržaj za `/api/`, `/foto/`, `/slika/`, `/staza/`. Za panel dodaje `X-Robots-Tag: noindex, nofollow` i `Cache-Control: no-store`.
@@ -116,7 +116,7 @@ Dugme „Prijavi se" je onemogućeno dok prijave nisu otvorene (`event.registrat
 
 ## 4. Administratorski panel [P]
 
-Prijava: `/dashboard/login`. Navigacija: Prijave, Trka, Sadržaj (podmeni), Galerija, Poruke, Korisnici, Sajt ↗, Odjava (desktop: tamni sidebar; mobilni: traka + panel zdesna).
+Prijava: `/dashboard/login`. Navigacija: Prijave, Trka, Sadržaj (podmeni), Galerija, Poruke, Korisnici, Sajt ↗, Odjava (desktop: svetli krem sidebar; mobilni: traka + panel zdesna).
 
 - **Prijave** (`/dashboard`): statistike (ukupno, prijavljeni, spremni, M/Ž i broj po trkama sa brojem spremnih), filteri uživo (pretraga ime/prezime/telefon, trka, pol, kategorija, status segmentirano) bez osvežavanja (`#results`), tabela sa kolonom checkbox-ova, masovne akcije („Označi kao Spreman", „Vrati u Prijavljen", „Obriši označene"), izmena prijave u **prozoru** (`<dialog id="edit-dialog">`, sadržaj učitava `/dashboard/prijava/[id]`), CSV izvoz („Excel", separator `;`, zaštita od formula), promena statusa klikom na značku.
 - **Trka** (`/dashboard/trka`): osnovni podaci (naziv, datum/vreme starta, otvaranje prijava), distance (naziv, oznaka, dužina, limit, kotizacija, početni startni broj, redosled; dodavanje/izmena/brisanje – brisanje nije moguće dok postoje prijave), opisi po trci (`race_<slug>_<intro|who|start|terrain|age>`), staza GPX (otprema, klijentsko parsiranje i pojednostavljenje ≤3000 tačaka, statistika, brisanje), starosne kategorije (CRUD).
@@ -185,7 +185,7 @@ Hronologija (commit-ovi, 2026-12-18 → 25): skelet Astro sajta → Wrangler/Wor
 `Admin.astro` (ajax `SWAP` mehanizam; skripte bez `data-keep` se re-izvršavaju), `dashboard/index.astro` (filteri, prozor, `__editBound`), `bib.ts` (privremene negativne vrednosti pri pomeranju), `db.ts` (lazy šema; ne menjati postojeće kolone), parser GPX-a, `adminfx.js` (override `dialog.close`).
 
 ### Poznate greške / ograničenja
-Nema Turnstile-a/rate-limit-a; sve fotografije u D1; nema emaila (ni polja ni slanja); lozinka mora da se promeni ručno; pravni tekstovi nisu pravno proveravani; ništa od redizajna nije potvrđeno u produkciji (vidi `REDESIGN_PROGRESS.md`).
+Nema Turnstile-a/rate-limit-a; sve fotografije u D1; nema emaila (ni polja ni slanja); lozinka mora da se promeni ručno; pravni tekstovi nisu pravno proveravani; rezultati testiranja redizajna: (vidi `REDESIGN_PROGRESS.md`).
 
 ### Planirano (po dogovoru, tek posle redizajna/završetka) [K]
 Domen (`.rs` se kupuje kod RNIDS registrara i usmerava na Cloudflare DNS; Cloudflare Registrar ne prodaje `.rs`) + automatski mejl pri prijavi (preporuka: Resend; obavezno polje email, politika privatnosti se menja), Turnstile, štampana startna lista po trci, otpremanje rezultata (CSV) + javna pretraga, OG slika i sitemap, rezervna kopija baze, eventualno R2 za fotografije, prave fotografije/tekstovi, opciono zaobljenije kartice.

@@ -1,10 +1,10 @@
 # Redizajn administratorskog panela – evidencija rada
 
-Ažurirano: 2026-12-25 (prelazak na drugi Claude nalog). Opšti kontekst projekta: `PROJECT_CONTEXT.md`.
+Ažurirano: 2026-12-25 (faza 1 završena, čeka korisnikov test i odobrenje za fazu 2). Opšti kontekst projekta: `PROJECT_CONTEXT.md`.
 Ne upisivati lozinke, tokene, secrets ni lične podatke takmičara.
 
 ## 1. Cilj
-Kompletan vizuelni redizajn panela (`/dashboard`) prema 5 referentnih slika (Pregled prijava, Sadržaj, Korisnici, Galerija, Poruke; svaka ima mobilni i tablet/desktop prikaz): svetla krem tema, tamnozelena/zelena/zlatna/narandžasta, moderan sportski SaaS izgled. **Novi raspored, komponente, grafikoni i UX – ne samo boje.** Javni sajt se ne dira. Slike su same po sebi samo demonstracija (podaci na njima su izmišljeni).
+Kompletan vizuelni redizajn panela (`/dashboard`) prema 6 referentnih slika (Pregled prijava, Trka, Sadržaj, Korisnici, Galerija, Poruke; svaka ima mobilni i tablet/desktop prikaz): svetla krem tema, tamnozelena/zelena/zlatna/narandžasta, moderan sportski SaaS izgled. **Novi raspored, komponente, grafikoni i UX – ne samo boje.** Javni sajt se ne dira. Slike su same po sebi samo demonstracija (podaci na njima su izmišljeni).
 Referentne slike su bile priložene u razgovoru i **nisu u repozitorijumu**; ako novoj sesiji zatrebaju, korisnik ih mora ponovo poslati.
 
 ## 2. Obavezna pravila (iz korisnikovog prompta)
@@ -43,6 +43,7 @@ Referentne slike su bile priložene u razgovoru i **nisu u repozitorijumu**; ako
 **Zajedničko:** toast, potvrda brisanja, loading/skeleton, prazna stanja, greške, validacija, upozorenje o nesačuvanim izmenama, sprečavanje višestrukog slanja, kontrast/pristupačnost/tastatura/focus, status nikad samo bojom.
 
 ## 6. Odluke korisnika o predlozima koji traže bazu (2026-12-25)
+**Status uplate i veličina majice su budući zadaci:** posebno se razmatraju u odgovarajućoj fazi, pre bilo kakve izmene baze. Veličina majice traži i polje u javnoj formi, a javni sajt se trenutno ne menja.
 - **Status uplate** (`paid` kolona + dugme „Označi kao uplaćeno" u izmeni prijave + finansijski pregled): **DA**.
 - **Veličina majice** (polje u prijavi + statistika): **DA**.
 - **Odgovor na poruku preko `mailto:`**: **NE**.
@@ -52,7 +53,7 @@ Podaci koji već postoje: `created_at`, `status`, `gender`, `distance`, `fee`, `
 ## 7. Faze
 | # | Faza | Stanje |
 |---|---|---|
-| 1 | Globalni theme, CSS promenljive, zajedničke komponente | **delimično** (vidi odeljak 8) |
+| 1 | Globalni theme, CSS promenljive, zajedničke komponente | **završeno**, čeka test korisnika |
 | 2 | Desktop sidebar, mobilna navigacija, globalni layout | nije početo |
 | 3 | Pregled prijava, statistike, grafikoni | nije početo |
 | 4 | Trka | nije početo |
@@ -63,32 +64,51 @@ Podaci koji već postoje: `created_at`, `status`, `gender`, `distance`, `fee`, `
 | 9 | Završno testiranje, ispravke, optimizacija | nije početo |
 Posle svake faze: provera koda, build/test ako dostupni, provera očuvanja funkcija, commit, push na `main`, izveštaj (izmene, fajlovi, šta testirati), čekanje odobrenja, ažuriranje ovog dokumenta.
 
-## 8. Trenutno stanje faze 1 (provereno u repozitorijumu)
-**Objavljeno na GitHub-u (`main`, commit `0d26703`, kasnije samo dokumentacija):**
-- Nove Astro komponente u `src/components/admin/`: **StatCard** (kartica, `featured` varijanta sa progress barom i značkom), **ProgressBar**, **StatusBadge** (status = ikonica + tekst + boja: spreman, prijavljen, placeno, neplaceno, nova, procitana, admin, ja), **Accordion** (`<details class="ui-acc">`, animira ga `adminfx.js`), **EmptyState**, **PageHeader**, **ChartCard** (slot `actions`). **Još se nigde ne koriste** (nema ih u stranicama) – nisu ni testirane u build-u.
-- `src/lib/palette.ts` – boje po distancama.
-- `public/js/adminui.js` (v1) – `window.adminConfirm(msg, opts)` (modal za potvrdu, promise), globalni hvatač klikova/slanja za `data-confirm`; mehanizam **`data-guard`**: forma sa `data-guard` postaje „prljava" pri `input`, `beforeunload` upozorava, čisti se pri `submit`; `window.__adminDirty()`.
-- **Zamena `confirm(...)` → `data-confirm="..."`** u: `dashboard/index.astro` (obriši označene, obriši prijavu), `trka.astro` (trka, vrati tekstove, staza, kategorija), `galerija.astro` (album, fotografija), `poruke.astro`, `korisnici.astro`. Tekst koji počinje sa „Obri…" prikazuje se kao opasna akcija (crveno „Obriši").
-- `Admin.astro`: Manrope font (Google Fonts), uključena `adminui.js`, `adminfx.js?v=3`.
-- `adminfx.js`: accordion (`details.ui-acc`) uz postojeći `details.dd`; `mobile()` uvek vraća true (podmeni je u toku sadržaja); animirano zatvaranje dijaloga (override `close`).
-- `admin.css`: na kraju su dodati tokeni (`--g-dark`, `--g`, `--g-light`, `--amber`, `--orange`, `--bg`, `--card`, `--line-2`, `--text`, `--muted-2`, `--shadow`) i stilovi `ui-*` komponenti, skeleton, `dialog.confirm`, `.btn.red.solid`.
+## 8. Faza 1 – šta je urađeno
+**Ranije (`0d26703`):** komponente u `src/components/admin/` (StatCard, ProgressBar, StatusBadge, Accordion, EmptyState, PageHeader, ChartCard; još se ne koriste na stranicama, ulaze od faze 2/3), `src/lib/palette.ts`, `adminui.js` (potvrda i `data-guard`), `data-confirm` umesto `confirm()`.
 
-**Nije urađeno (preostali deo faze 1):** **nova krem/zelena tema nije primenjena na postojeći izgled panela.** Panel i dalje izgleda kao pre (tamni sidebar, stare boje, zaobljenja pill dugmadi). Preostalo: preboj globalnih stilova (pozadina, kartice 16–20 px, dugmad 8–12 px sa zelenom primarnom, polja, tabele, značke, toast, dijalozi, cselect), primena `data-guard` (ide u fazi 5), bez menjanja strukture stranica.
+**Završni deo:**
+- **Tema:** svi tokeni su na jednom mestu, na vrhu `src/styles/admin.css`. Stari nazivi (`--ink`, `--gold`, `--line`, `--muted`…) pokazuju na novu paletu. Sidebar i mobilni meni: `--side` (svetla krem), aktivna stavka tamnozelena sa zlatnom ikonicom, aktivna podstavka svetlozlatna. Raspored navigacije nije menjan (faza 2).
+- **Sekundarni tekst** je `#5F6672` umesto `#6B7280`, zbog kontrasta na krem pozadini (5,3:1).
+- **Dugmad:** `.gold` = glavna radnja (puna zelena), `.dark` = sporedna (svetlozelena), `.red` = brisanje, bez klase = neutralno.
+- **Font:** Manrope na celom panelu. **Logo:** privremeno `logo-black.png` na zlatnom krugu, dok ne stigne original.
+- **Padajuće liste:** tema je u `admin.css` (`body .cs-*`); `public/css/cselect.css` se ne menja jer ga koristi i javni sajt.
+- **Telefon:** mete za dodir 40–44 px, polja 16 px (iPhone ne zumira pri unosu).
 
-## 9. Šta je objavljeno / potvrđeno / netestirano
-- Objavljeno: sve gore + dokumentacija (`PROJECT_CONTEXT.md`, ovaj fajl).
-- **Potvrđeno na produkciji od korisnika:** ništa vezano za redizajn. (Ranije funkcije su potvrđivane usput, npr. prijava i mapa staze.)
-- **Nije testirano:** build svih commit-a od `0d26703` (Cloudflare build nije potvrđen), `data-confirm` modal (otvaranje, potvrda, otkazivanje, brisanje iz prozora za izmenu prijave, forme sa `submitter` poljima name/value), `data-guard`, accordion animacija, nove komponente (nijedna se ne renderuje). Lokalni build nije moguć u okruženju bez mreže.
+**Ispravljene greške:**
+1. `data-guard`: forma se čisti tek na događaj `admin:saved`, koji ajax sloj šalje samo posle uspešnog čuvanja. Prekid veze, greška servera i `err=` je ostavljaju nesačuvanom, kao i izmene unete tokom čuvanja. Uključuje se na formama u fazi 5; dodavanje, brisanje i pomeranje stavki liste tada mora samo da pozove `input` događaj.
+2. „Obriši označene" bez izbora više ne otvara potvrdu (`data-confirm-if="selektor"`), već prikazuje toast.
+3. Posle brisanja prijave ili poruke piše „Obrisano."
+4. Manrope se zaista primenjuje.
+Usput: kad server odbije podatke, sadržaj strane se ne zamenjuje, pa uneti podaci ostaju u formi.
 
-## 10. Poznate potencijalne greške / rizici
-- **Redosled događaja:** moj hvatač u `adminui.js` je na `document` u **capture** fazi i poziva `preventDefault`/`stopImmediatePropagation`; ajax sloj u `Admin.astro` i filteri u `index.astro` slušaju `submit` u **bubble** fazi, pa bi potvrda trebalo da se desi pre slanja. To je **zaključak iz čitanja koda, nije testirano**. Prvobitno sam posumnjao na obrnut redosled (da bi ajax sloj poslao formu pre potvrde) – to je odbačeno posle provere načina registracije slušalaca (`document.addEventListener('submit', …)` bez `true`). Ako brisanje ipak ne traži potvrdu ili se ne izvrši posle potvrde, prvo proveriti ovo.
-- Potvrda se ponovo pokreće sa `btn.click()` / `form.requestSubmit(submitter)`; ako neka forma u ajax sloju čita `e.submitter` (name/value), mora da radi i posle ponovnog okidanja.
-- Dijalog potvrde se otvara nad drugim modalom (`showModal` unutar prozora za izmenu) – očekivano da radi, netestirano.
-- `adminfx.js` prepisuje `HTMLDialogElement.prototype.close` za **sve** dijaloge (animacija sa `.closing`; CSS postoji za `#edit-dialog` i `dialog.confirm`, drugi dijalozi se zatvaraju sa kratkim zakašnjenjem ≤320 ms).
-- Gornja traka na mobilnom je providna (bez crne); u redizajnu se menja u svetli header + donja navigacija.
-- Na GitHub-u postoji grana `new-branch` nepoznatog porekla – ne dirati.
+**Izmenjeni fajlovi:** `src/styles/admin.css`, `src/layouts/Admin.astro`, `public/js/adminui.js`, `src/pages/dashboard/{index,trka,galerija}.astro`, `src/pages/dashboard/sadrzaj/[page].astro`.
 
-## 11. Sledeći konkretan zadatak
-**Završiti fazu 1 – primeniti krem/zelenu temu** na postojeći panel kroz CSS promenljive u `src/styles/admin.css` (bez menjanja strukture), zadržavajući funkcije; pritom privremeno ne ostavljati dominantno crni sidebar (privremeno tamnozelen ili već svetao ako je moguće bez rizika). Zatim: commit, push, izveštaj korisniku sa listom šta da testira (naročito prozor za potvrdu brisanja), čekati odobrenje za fazu 2. Pre faze 3 tražiti od korisnika da pošalje referentne slike (nisu u repou) i, ako ima, originalni zlatni logo.
+## 9. Rezultati testiranja faze 1
+Lokalna kopija (Wrangler + lokalna D1, izmišljeni podaci), Chromium. Produkcija nije korišćena za testove.
+- Lokalni `npm run build`: prolazi.
+- 22/22 funkcionalne provere: brisanje prijave (pojedinačno, grupno), statusi, filteri, CSV, izmena u prozoru i zamena startnog broja, poruke, **fotografije i GPX (otpremanje, otkaži, Escape, obriši)**, trke, kategorije, korisnici, sadržaj, `data-guard` (6 scenarija), promena lozinke i odjava.
+- Responzivnost: 16 strana panela × 7 širina (360–1920 px), bez horizontalnog skrola strane i bez dugmadi van kartica. Tabela prijava se na telefonu i dalje skroluje unutar svog okvira (kartice dolaze u fazi 3).
+- Javni sajt: 13 strana × 2 širine pre/posle, isti HTML i CSS i isti izgled (osim šuma iscrtavanja od 3 piksela na `/kontakt`, koji postoji i u staroj verziji). `admin.css` se ne učitava na javnim stranama.
+- **Nije testirano:** pravi telefon, Safari/iPhone, Firefox, otpremanje slika u Sadržaju, izgled `ui-*` komponenti na stranicama.
 
-Poslednji commit sa kodom redizajna: `0d26703`.
+## 10. Prioritetan bezbednosni zadatak (čeka odobrenje)
+Repo je javan, a početna lozinka panela stoji u kodu i u `README.md`. Autentifikacija nije menjana.
+1. **Odmah, korisnik:** promeniti početnu lozinku (Dashboard → Korisnici).
+2. **Predlog koda:** dok nalog ima `must_change = 1`, middleware pušta samo stranu za promenu lozinke (kolona već postoji, bez izmene baze).
+3. **Predlog koda:** za novu, praznu bazu početna lozinka iz Cloudflare secret-a umesto iz koda; ukloniti je iz `README.md` i trake upozorenja.
+4. **Predlog:** ograničenje broja neuspešnih prijava (Turnstile ili brojač; brojač traži bazu) i minimum od 10 znakova za lozinku.
+5. **Opciono:** repo prebaciti u privatni.
+
+## 11. Poznati problemi (postojali i pre redizajna)
+- „Označi kao pročitano" sačuva, ali se poruka i broj u meniju osveže tek posle učitavanja strane (faza 7).
+- Toast se prikazuje iza zatamnjenja kad je otvoren prozor za izmenu prijave (faza 3).
+- `/dashboard/prijava/<id>` otvoren direktno (ne u prozoru): kod zauzetog startnog broja piše „Sačuvano.", a upozorenje se vidi tek posle osvežavanja (faza 3).
+- `adminfx.js` menja `HTMLDialogElement.prototype.close` za sve prozore (animacija, do 320 ms).
+- Grane `backup-before-redesign` i `new-branch` se ne diraju.
+
+## 12. Sledeći konkretan zadatak
+Sačekati da korisnik testira fazu 1 i odobri **fazu 2** (desktop sidebar sa logom, nazivom i siluetama trkača; mobilni header i donja navigacija; korišćenje cele širine). Tražiti originalni zlatni logo. Stavke sa slika bez postojeće rute (Trkači, Statistika, Uplate, Mejlovi, Postavke) se ne dodaju.
+
+Lokalno testiranje: `npm install`, `npm run build`, `npx wrangler dev --local` (pravi praznu lokalnu bazu).
+Poslednji commit sa kodom redizajna: „Redesign phase 1: cream/green theme…" (vidi `git log`).
