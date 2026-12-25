@@ -95,7 +95,6 @@ tr:last-child td { border-bottom: 0; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .btn.busy, .badge.busy { position: relative; color: transparent !important; pointer-events: none; }
 .btn.busy::after, .badge.busy::after { content: ''; position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 2px solid rgba(0,0,0,.25); border-top-color: #111; border-radius: 50%; animation: spin .7s linear infinite; }
-.btn.dark.busy::after { border-color: rgba(255,255,255,.35); border-top-color: #fff; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* Filteri prijava */
