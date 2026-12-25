@@ -74,6 +74,7 @@ const female = o.total - o.male;
         <div class="wait"><span>Očekivane uplate</span><b>{rsd(o.money.expected)}</b><i class="ti ti-clock" aria-hidden="true"></i></div>
         <div class="due"><span>Neplaćene kotizacije</span><b>{o.money.unpaid}</b><i class="ti ti-alert-triangle" aria-hidden="true"></i></div>
       </div>
+      {o.money.waived > 0 && <p class="ov-note">Spremni bez uplate: <b>{o.money.waived}</b>{o.money.waivedSum > 0 && ` (${rsd(o.money.waivedSum)})`}. Ne računaju se ni u uplaćeno ni u očekivano.</p>}
       {o.money.noFee.length > 0 && <p class="ov-note">Iznosi ne uključuju trke bez unete kotizacije: {o.money.noFee.join(', ')}. <a href="/dashboard/trka#distance">Unesi kotizaciju</a></p>}
     </ChartCard>
   </div>

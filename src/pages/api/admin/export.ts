@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { listRegistrations } from '../../../lib/admin';
+import { listRegistrations, payState, PAY_LABEL } from '../../../lib/admin';
 import { fmtBib, formatDbDate, formatLocal, genderLabel, statusLabel } from '../../../lib/util';
 
 // Sprečava izvršavanje formula kada se CSV otvori u Excel-u.
@@ -30,7 +30,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
         statusLabel(r.status),
         formatDbDate(r.created_at),
         r.shirt ?? '',
-        r.paid_at ? 'Uplaćeno' : 'Nije uplaćeno',
+        PAY_LABEL[payState(r as any)],
         r.paid_at ? (r.paid_amount ?? r.fee ?? '') : '',
         r.paid_at ? formatLocal(r.paid_at).slice(0, 11) : '',
       ]

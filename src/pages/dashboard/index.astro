@@ -3,7 +3,7 @@ import PageHeader from '../../components/admin/PageHeader.astro';
 import Admin from '../../layouts/Admin.astro';
 import Overview from '../../components/admin/Overview.astro';
 import EmptyState from '../../components/admin/EmptyState.astro';
-import { getOverview, listRegistrations } from '../../lib/admin';
+import { getOverview, listRegistrations, payState, PAY_LABEL } from '../../lib/admin';
 import { fmtBib, formatLocal, genderLabel, statusLabel } from '../../lib/util';
 
 const db = (Astro.locals as any).runtime?.env?.DB;
@@ -64,6 +64,7 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
       <option value="">Sve uplate</option>
       <option value="1" selected={params.get('paid') === '1'}>Uplaćeno</option>
       <option value="0" selected={params.get('paid') === '0'}>Nije uplaćeno</option>
+      <option value="x" selected={params.get('paid') === 'x'}>Spreman bez uplate</option>
     </select>
     <div class="seg" role="group" aria-label="Status">
       <input type="hidden" name="status" value={params.get('status') ?? ''} />
@@ -89,7 +90,7 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
     <button type="submit" name="op" value="ready" class="btn dark sm">Označi kao Spreman</button>
     <button type="submit" name="op" value="pending" class="btn sm">Vrati u Prijavljen</button>
     <button type="submit" name="op" value="paid" class="btn dark sm">Uplaćeno</button>
-    <button type="submit" name="op" value="unpaid" class="btn sm" data-confirm="Poništiti uplatu za sve označene prijave?" data-confirm-if="input.sel:checked">Poništi uplatu</button>
+    <button type="submit" name="op" value="unpaid" class="btn sm" data-confirm="Poništiti uplatu za sve označene prijave? Plaćene se vraćaju u status „Prijavljen“." data-confirm-if="input.sel:checked">Poništi uplatu</button>
     <button type="submit" name="op" value="delete" class="btn red sm" data-confirm="Obrisati sve označene prijave?" data-confirm-if="input.sel:checked">Obriši označene</button>
   </form>
 
@@ -120,16 +121,16 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
                     <input type="hidden" name="id" value={r.id} />
                     <input type="hidden" name="action" value="toggle" />
                     <input type="hidden" name="back" value={back} />
-                    <button type="submit" class={`badge ${r.status}`} title="Klikni da promeniš status"><i class={`ti ti-${r.status === 'spreman' ? 'circle-check' : 'clock'}`} aria-hidden="true"></i>{statusLabel(r.status)}</button>
+                    <button type="submit" class={`badge ${r.status}${payState(r) === 'waived' ? ' waived' : ''}`} title={payState(r) === 'waived' ? 'Spreman bez uplate. Klikni da promeniš status' : 'Klikni da promeniš status'}><i class={`ti ti-${r.status === 'spreman' ? 'circle-check' : 'clock'}`} aria-hidden="true"></i>{statusLabel(r.status)}</button>
                   </form>
                 </td>
                 <td class="c-pay">
-                  <form method="post" action="/api/admin/registration" data-confirm={r.paid_at ? `Poništiti uplatu: ${r.first_name} ${r.last_name}?` : undefined}>
+                  <form method="post" action="/api/admin/registration" data-confirm={r.paid_at ? `Poništiti uplatu: ${r.first_name} ${r.last_name}? Status se vraća u „Prijavljen“.` : undefined}>
                     <input type="hidden" name="id" value={r.id} />
                     <input type="hidden" name="action" value="pay" />
                     <input type="hidden" name="to" value={r.paid_at ? '0' : '1'} />
                     <input type="hidden" name="back" value={back} />
-                    <button type="submit" class={`badge ${r.paid_at ? 'placeno' : 'neplaceno'}`} title={r.paid_at ? `Uplaćeno ${formatLocal(r.paid_at)}` : 'Klikni da evidentiraš uplatu'}><i class={`ti ti-${r.paid_at ? 'check' : 'alert-triangle'}`} aria-hidden="true"></i>{r.paid_at ? 'Uplaćeno' : 'Nije uplaćeno'}</button>
+                    <button type="submit" class={`badge pay-${payState(r)}`} title={r.paid_at ? `Uplaćeno ${formatLocal(r.paid_at)}` : 'Klikni da evidentiraš uplatu'}><i class={`ti ti-${{ paid: 'check', waived: 'gift', free: 'gift', due: 'alert-triangle' }[payState(r)]}`} aria-hidden="true"></i>{PAY_LABEL[payState(r)]}</button>
                   </form>
                 </td>
                 <td class="c-date">{formatLocal(r.created_at)}<small>#{r.id}</small></td>
@@ -151,7 +152,7 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
       )
     }
   </div>
-  <p style="margin-top:10px;font-size:13px;color:var(--muted)">Prikazano {rows.length} od {total}. Klikom na oznaku menjaš status ili uplatu. Uplata i „Spreman“ su odvojeni.</p>
+  <p style="margin-top:10px;font-size:13px;color:var(--muted)">Prikazano {rows.length} od {total}. Klikom na oznaku menjaš status ili uplatu. Uplata sama prebacuje u „Spreman“. Žuto „Spreman“ znači da nema uplate.</p>
   </div>
   </section>
 </Admin>

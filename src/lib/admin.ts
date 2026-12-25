@@ -2,6 +2,12 @@ import { shirtSizes } from './content';
 import { raceColor } from './palette';
 import { toLocal } from './util';
 
+/** Uplata jedne prijave: plaćeno, oslobođen (spreman bez uplate), besplatna trka ili duguje. */
+export type PayState = 'paid' | 'waived' | 'free' | 'due';
+export const payState = (r: { paid_at: string | null; status: string; fee: number | null }): PayState =>
+  r.paid_at ? 'paid' : r.fee === 0 ? 'free' : r.status === 'spreman' ? 'waived' : 'due';
+export const PAY_LABEL: Record<PayState, string> = { paid: 'Uplaćeno', waived: 'Bez uplate', free: 'Besplatno', due: 'Nije uplaćeno' };
+
 /** Prijave sa filterima iz URL-a (isto se koristi za tabelu i za izvoz u CSV). */
 export async function listRegistrations(db: any, p: URLSearchParams): Promise<any[]> {
   const where: string[] = [];
@@ -35,8 +41,10 @@ export async function listRegistrations(db: any, p: URLSearchParams): Promise<an
   }
 
   const paid = p.get('paid');
+  // Isto razvrstavanje kao payState(): duguje / spreman bez uplate (besplatne trke ne ulaze ni u jedno).
   if (paid === '1') where.push('paid_at IS NOT NULL');
-  if (paid === '0') where.push('paid_at IS NULL');
+  if (paid === '0') where.push("paid_at IS NULL AND status <> 'spreman' AND COALESCE(d.fee, 1) <> 0");
+  if (paid === 'x') where.push("paid_at IS NULL AND status = 'spreman' AND COALESCE(d.fee, 1) <> 0");
 
   const sql = `SELECT r.*, d.bib_pad, d.fee FROM registrations r LEFT JOIN distances d ON d.id = r.distance_id ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ${dist ? 'ORDER BY r.bib IS NULL, r.bib, r.id' : 'ORDER BY r.created_at DESC, r.id DESC'}`;
   const res = await db.prepare(sql).bind(...args).all();
@@ -77,7 +85,10 @@ export async function getOverview(db: any) {
 
   const fee = new Map(dists.map((d) => [d.id, d.fee as number | null]));
   const paid = regs.filter((r) => r.paid_at);
-  const unpaid = regs.filter((r) => !r.paid_at && fee.get(r.distance_id) !== 0); // kotizacija 0 = besplatna trka
+  const by = (s: PayState) => regs.filter((r) => payState({ ...r, fee: fee.get(r.distance_id) ?? null }) === s);
+  const unpaid = by('due');
+  const waived = by('waived'); // ne ulaze ni u uplaćeno ni u očekivano
+  const sum = (a: any[]) => a.reduce((s, r) => s + (fee.get(r.distance_id) ?? 0), 0);
   const name = (r: any) => `${r.first_name} ${r.last_name}`;
   const activity = [
     ...regs.map((r) => ({ kind: 'reg' as const, at: r.created_at as string, text: `${name(r)} (${r.distance_name})` })),
@@ -100,8 +111,10 @@ export async function getOverview(db: any) {
     activity,
     money: {
       paid: paid.reduce((s, r) => s + (r.paid_amount ?? fee.get(r.distance_id) ?? 0), 0),
-      expected: unpaid.reduce((s, r) => s + (fee.get(r.distance_id) ?? 0), 0),
+      expected: sum(unpaid),
       unpaid: unpaid.length,
+      waived: waived.length,
+      waivedSum: sum(waived),
       noFee: dists.filter((d) => d.fee == null).map((d) => d.name as string),
     },
   };

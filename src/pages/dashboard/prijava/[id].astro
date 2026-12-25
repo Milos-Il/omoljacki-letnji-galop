@@ -94,6 +94,7 @@ const distances = (await db.prepare('SELECT id, name FROM distances ORDER BY sor
         </div>
       </div>
       {r.paid_at && <p style="font-size:13px;color:var(--muted);margin:10px 0 0">Uplata evidentirana {formatLocal(r.paid_at)}{amount != null && `, iznos ${rsd(amount)}`}.</p>}
+      <p style="font-size:13px;color:var(--muted);margin:10px 0 0">Kad uplatu promeniš u „Uplaćeno“, status postaje „Spreman“, a kad je poništiš, vraća se u „Prijavljen“. Za goste i poklone izaberi „Spreman“ i ostavi „Nije uplaćeno“.</p>
       <p style="font-size:13px;color:var(--muted);margin:10px 0">Kategorija se ponovo računa prema godinama pri čuvanju. Trenutna: {r.category ?? '—'}.</p>
       <button type="submit" class="btn gold">Sačuvaj</button>
     </form>

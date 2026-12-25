@@ -3,9 +3,11 @@ import { int, safeBack, str } from '../../../lib/util';
 import { assignBib } from '../../../lib/bib';
 import { shirtSizes } from '../../../lib/content';
 
-// Uplata je odvojena od statusa „Spreman“. Iznos je kotizacija u trenutku evidentiranja; već plaćene se ne diraju.
-const PAY = "UPDATE registrations SET paid_at = datetime('now'), paid_amount = (SELECT fee FROM distances d WHERE d.id = registrations.distance_id) WHERE paid_at IS NULL AND id";
-const UNPAY = 'UPDATE registrations SET paid_at = NULL, paid_amount = NULL WHERE id';
+// Evidentiranje uplate prebacuje prijavu u „Spreman“, a poništavanje je vraća u „Prijavljen“.
+// Obrnuto ne važi: „Spreman“ može i bez uplate (gosti, pokloni), i takve prijave poništavanje ne dira.
+// Iznos je kotizacija u trenutku evidentiranja.
+const PAY = "UPDATE registrations SET status = 'spreman', paid_at = datetime('now'), paid_amount = (SELECT fee FROM distances d WHERE d.id = registrations.distance_id) WHERE paid_at IS NULL AND id";
+const UNPAY = "UPDATE registrations SET status = 'prijavljen', paid_at = NULL, paid_amount = NULL WHERE paid_at IS NOT NULL AND id";
 
 export const POST: APIRoute = async ({ request, locals, redirect }) => {
   const db = (locals as any).runtime?.env?.DB;

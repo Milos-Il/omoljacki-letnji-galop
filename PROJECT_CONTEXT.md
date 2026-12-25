@@ -101,7 +101,7 @@ Dugme „Prijavi se" je onemogućeno dok prijave nisu otvorene (`event.registrat
 - Odbija ako prijave nisu otvorene; duplikat = isto ime+prezime (bez razlike velikih/malih slova) + telefon + trka.
 - Veličina majice (`shirt`) je obavezna ako lista veličina u Sadržaju nije prazna. **Nema** polja za email; **nema** rate-limit-a ni Turnstile-a.
 - Kategorija se određuje automatski: prva iz `categories` sa `age_from <= godine <= age_to` (redom po `age_from`). Podrazumevane: Do 12, 13–17, 18–29, 30–39, 40–49, 50+.
-- Status na početku: `prijavljen`. Admin menja u `spreman` (obično posle uplate; uplata se vodi odvojeno, `paid_at`/`paid_amount`).
+- Status na početku: `prijavljen`. Admin menja u `spreman` (ili to uradi evidentiranje uplate, `paid_at`/`paid_amount`; „Spreman" bez uplate je dozvoljen, za goste).
 - Posle upisa dodeljuje se startni broj, a kolačić `reg_ok` (30 min, path `/prijava`, HttpOnly) nosi ime/trku/kotizaciju za ekran sa uputstvom (`{ime}`, `{trka}` placeholderi iz Sadržaj → Prijava i uplata).
 - Kotizacija: `distances.fee` (ceo broj, RSD, može biti `NULL`); prikaz `"<fee> RSD"`. Unos u panelu je tolerantan (`1.500`, `1 500`, `1500 RSD`).
 
