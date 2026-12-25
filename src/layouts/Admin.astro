@@ -67,6 +67,10 @@ const err = Astro.url.searchParams.get('err');
               <span></span><span></span><span></span>
             </button>
             <nav id="admin-nav">
+              <div class="nav-head">
+                <span class="nav-brand"><img src="/logo-white.png" alt="" />Dashboard</span>
+                <button type="button" id="menu-close" aria-label="Zatvori meni"><i class="ti ti-x"></i></button>
+              </div>
               <a href="/dashboard" class={active === 'prijave' ? 'on' : ''}><i class="ti ti-clipboard-list"></i><span>Prijave</span></a>
               <a href="/dashboard/trka" class={active === 'trka' ? 'on' : ''}><i class="ti ti-run"></i><span>Trka</span></a>
               <details class={`dd ${active === 'sadrzaj' ? 'on' : ''}`} id="dd-sadrzaj" open={active === 'sadrzaj'}>
@@ -87,6 +91,7 @@ const err = Astro.url.searchParams.get('err');
                 </form>
               </div>
             </nav>
+            <div class="side-backdrop" id="side-backdrop"></div>
           </div>
         </header>
       )
@@ -108,10 +113,15 @@ const err = Astro.url.searchParams.get('err');
       (function () {
         var top = document.getElementById('admin-top'), btn = document.getElementById('menu-btn');
         if (!top || !btn) return;
-        btn.addEventListener('click', function () {
-          var open = top.classList.toggle('open');
+        function setOpen(open) {
+          top.classList.toggle('open', open);
           btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        });
+        }
+        btn.addEventListener('click', function () { setOpen(!top.classList.contains('open')); });
+        var bd = document.getElementById('side-backdrop'), x = document.getElementById('menu-close');
+        if (bd) bd.addEventListener('click', function () { setOpen(false); });
+        if (x) x.addEventListener('click', function () { setOpen(false); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
       })();
     </script>
     {!bare && <div id="toast" class="toast" role="status" aria-live="polite" hidden />}
