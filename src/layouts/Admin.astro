@@ -41,6 +41,7 @@ const err = Astro.url.searchParams.get('err');
     <title>{title} | Dashboard</title>
     <link rel="stylesheet" href="/css/cselect.css?v=3" />
     <script is:inline src="/js/cselect.js?v=2" defer></script>
+    <script is:inline src="/js/adminfx.js?v=1" defer></script>
   </head>
   <body>
     {
@@ -99,9 +100,6 @@ const err = Astro.url.searchParams.get('err');
           btn.setAttribute('aria-expanded', open ? 'true' : 'false');
         });
       })();
-      document.addEventListener('click', function (e) {
-        document.querySelectorAll('details.dd[open]').forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute('open'); });
-      });
     </script>
     {!bare && <div id="toast" class="toast" role="status" aria-live="polite" hidden />}
     <script is:inline data-keep define:vars={{ msgs, errs }}>
