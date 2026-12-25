@@ -2,6 +2,7 @@
 import { nav, site } from '../data/site';
 import RegisterButton from './RegisterButton.astro';
 
+const icons: Record<string, string> = { '/': 'home-2', '/o-nama': 'users-group', '/trke': 'run', '/nagrade': 'trophy', '/rezultati': 'list-numbers', '/galerija': 'photo', '/kontakt': 'mail' };
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isActive = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'));
 ---
@@ -27,18 +28,27 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
 </header>
 
 <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
-  <div class="top">
-    <a href="/" class="brand">
-      <img src="/logo-white.png" alt="" width="44" height="44" />
-      <span class="display">Omoljački<br />letnji galop</span>
-    </a>
-    <button class="menu-btn" id="menu-close" aria-label="Zatvori meni">
-      <i class="ti ti-x" aria-hidden="true"></i>
-    </button>
+  <div class="mm-backdrop" id="mm-backdrop"></div>
+  <div class="mm-panel">
+    <div class="top">
+      <a href="/" class="brand">
+        <img src="/logo-white.png" alt="" width="40" height="40" />
+        <span class="display">Omoljački<br />letnji galop</span>
+      </a>
+      <button class="menu-btn" id="menu-close" aria-label="Zatvori meni">
+        <i class="ti ti-x" aria-hidden="true"></i>
+      </button>
+    </div>
+    <nav aria-label="Mobilni meni">
+      {nav.map((item, i) => (
+        <a href={item.href} class={isActive(item.href) ? 'active' : ''} style={`--i:${i}`}>
+          <i class={`ti ti-${icons[item.href] ?? 'point'}`} aria-hidden="true"></i>
+          <span>{item.label}</span>
+        </a>
+      ))}
+    </nav>
+    <div class="mm-cta"><RegisterButton /></div>
   </div>
-  <nav aria-label="Mobilni meni">
-    {nav.map((item) => <a href={item.href} class={isActive(item.href) ? 'active' : ''}>{item.label}</a>)}
-  </nav>
 </div>
 
 <script>
@@ -63,5 +73,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
   }
   openBtn?.addEventListener('click', () => setMenu(true));
   closeBtn?.addEventListener('click', () => setMenu(false));
+  document.getElementById('mm-backdrop')?.addEventListener('click', () => setMenu(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
   menu?.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
 </script>

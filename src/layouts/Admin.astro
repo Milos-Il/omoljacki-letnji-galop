@@ -27,6 +27,16 @@ const errs: Record<string, string> = {
   last: 'Mora ostati bar jedan korisnik.',
   file: 'Fotografija nije prihvaćena (samo JPEG, ograničena veličina).',
 };
+let unread = 0;
+if (!bare) {
+  try {
+    const db = (Astro.locals as any).runtime?.env?.DB;
+    if (db) {
+      const r = await db.prepare('SELECT COUNT(*) AS c FROM messages WHERE is_read = 0').first();
+      unread = Number((r as any)?.c ?? 0);
+    }
+  } catch {}
+}
 const msg = Astro.url.searchParams.get('msg');
 const err = Astro.url.searchParams.get('err');
 ---
@@ -40,10 +50,11 @@ const err = Astro.url.searchParams.get('err');
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title} | Dashboard</title>
     <link rel="stylesheet" href="/css/cselect.css?v=3" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css" />
     <script is:inline src="/js/cselect.js?v=2" defer></script>
-    <script is:inline src="/js/adminfx.js?v=1" defer></script>
+    <script is:inline src="/js/adminfx.js?v=2" defer></script>
   </head>
-  <body>
+  <body class={bare ? '' : 'has-side'}>
     {
       !bare && (
         <header class="top" id="admin-top">
@@ -56,23 +67,25 @@ const err = Astro.url.searchParams.get('err');
               <span></span><span></span><span></span>
             </button>
             <nav id="admin-nav">
-              <a href="/dashboard" class={active === 'prijave' ? 'on' : ''}>Prijave</a>
-              <a href="/dashboard/trka" class={active === 'trka' ? 'on' : ''}>Trka</a>
-              <details class={`dd ${active === 'sadrzaj' ? 'on' : ''}`} id="dd-sadrzaj">
-                <summary>Sadržaj ▾</summary>
+              <a href="/dashboard" class={active === 'prijave' ? 'on' : ''}><i class="ti ti-clipboard-list"></i><span>Prijave</span></a>
+              <a href="/dashboard/trka" class={active === 'trka' ? 'on' : ''}><i class="ti ti-run"></i><span>Trka</span></a>
+              <details class={`dd ${active === 'sadrzaj' ? 'on' : ''}`} id="dd-sadrzaj" open={active === 'sadrzaj'}>
+                <summary><i class="ti ti-file-text"></i><span>Sadržaj</span><i class="ti ti-chevron-down chev"></i></summary>
                 <div class="dd-menu">
                   {Object.entries(PAGES).map(([slug, label]) => (
                     <a href={`/dashboard/sadrzaj/${slug}`} class={Astro.url.pathname === `/dashboard/sadrzaj/${slug}` ? 'on' : ''}>{label}</a>
                   ))}
                 </div>
               </details>
-              <a href="/dashboard/galerija" class={active === 'galerija' ? 'on' : ''}>Galerija</a>
-              <a href="/dashboard/poruke" class={active === 'poruke' ? 'on' : ''}>Poruke</a>
-              <a href="/dashboard/korisnici" class={active === 'korisnici' ? 'on' : ''}>Korisnici</a>
-              <a href="/" target="_blank" rel="noopener">Sajt ↗</a>
-              <form method="post" action="/api/admin/logout" style="display:inline">
-                <button type="submit">Odjava</button>
-              </form>
+              <a href="/dashboard/galerija" class={active === 'galerija' ? 'on' : ''}><i class="ti ti-photo"></i><span>Galerija</span></a>
+              <a href="/dashboard/poruke" class={active === 'poruke' ? 'on' : ''}><i class="ti ti-message"></i><span>Poruke</span>{unread > 0 && <b class="nbadge">{unread}</b>}</a>
+              <a href="/dashboard/korisnici" class={active === 'korisnici' ? 'on' : ''}><i class="ti ti-user-cog"></i><span>Korisnici</span></a>
+              <div class="nav-bottom">
+                <a href="/" target="_blank" rel="noopener"><i class="ti ti-external-link"></i><span>Sajt</span></a>
+                <form method="post" action="/api/admin/logout">
+                  <button type="submit"><i class="ti ti-logout"></i><span>Odjava</span></button>
+                </form>
+              </div>
             </nav>
           </div>
         </header>

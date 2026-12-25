@@ -1,7 +1,7 @@
 /* Animacije dashboarda: padajući meni, mobilni meni, prozor, prelazi između strana. */
 (function () {
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var mobile = function () { return window.matchMedia('(max-width: 820px)').matches; };
+  var mobile = function () { return true; }; /* podmeni je uvek u toku sadržaja (ne lebdi) */
 
   /* Meni "Sadržaj": animirano otvaranje i zatvaranje */
   function ddOpen(d) {
