@@ -273,3 +273,80 @@ dialog#edit-dialog.closing::backdrop { animation: bd-out .16s ease forwards; }
   .top nav > :nth-child(5) { --i: 3; } .top nav > :nth-child(6) { --i: 4; } .top nav > :nth-child(7) { --i: 5; }
   .top nav > :nth-child(8) { --i: 6; }
 }
+
+/* ---------- Redizajn, faza 1: tokeni i zajedničke komponente ---------- */
+:root {
+  --g-dark: #194D2B; --g: #347A40; --g-light: #8DBB55; --amber: #FFC107; --orange: #F59E0B;
+  --bg: #FAF4E8; --card: #FFFCF7; --line-2: #E8DECC; --text: #20251F; --muted-2: #6B7280;
+  --shadow: 0 1px 2px rgba(32,37,31,.04), 0 6px 18px rgba(32,37,31,.06);
+}
+.ui-progress { height: 10px; border-radius: 999px; background: #E8DECC; overflow: hidden; }
+.ui-progress > span { display: block; height: 100%; border-radius: 999px; background: var(--g-dark); transition: width .4s ease; }
+.ui-bar { display: grid; grid-template-columns: minmax(70px, auto) 1fr auto; gap: 12px; align-items: center; font-size: 14px; }
+.ui-bar-label { font-weight: 600; }
+.ui-bar-text { color: var(--muted-2); font-variant-numeric: tabular-nums; }
+
+.ui-stat { display: flex; gap: 14px; align-items: center; background: var(--card); border: 1px solid var(--line-2); border-radius: 18px; padding: 16px 18px; box-shadow: var(--shadow); position: relative; }
+.ui-stat-ico { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 22px; background: #E3F1DC; color: var(--g-dark); flex-shrink: 0; }
+.tone-gold .ui-stat-ico { background: #FFF1C9; color: #8A5A00; }
+.tone-orange .ui-stat-ico { background: #FDE6C8; color: #B45309; }
+.tone-rose .ui-stat-ico { background: #FCE0E6; color: #BE185D; }
+.tone-blue .ui-stat-ico { background: #DCEBFA; color: #1D5FA8; }
+.ui-stat-body { flex: 1; min-width: 0; }
+.ui-stat-label { font-size: 13px; color: var(--muted-2); font-weight: 600; }
+.ui-stat-value { font-size: 30px; font-weight: 800; line-height: 1.1; }
+.ui-stat-hint { font-size: 13px; color: var(--muted-2); margin-top: 4px; }
+.ui-stat-badge { font-weight: 800; font-size: 14px; padding: 6px 12px; border-radius: 999px; background: var(--amber); color: var(--text); }
+.ui-stat.featured { background: var(--g-dark); border-color: var(--g-dark); color: #fff; }
+.ui-stat.featured .ui-stat-label, .ui-stat.featured .ui-stat-hint { color: #d5e6d3; }
+.ui-stat.featured .ui-stat-ico { background: rgba(255,255,255,.14); color: #fff; }
+.ui-stat.featured .ui-progress { background: rgba(255,255,255,.22); margin-top: 10px; }
+.ui-stat.featured .ui-progress > span { background: var(--amber); }
+
+.ui-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: #EFE6D2; color: #5b5340; }
+.ui-badge.st-spreman, .ui-badge.st-placeno, .ui-badge.st-admin, .ui-badge.st-ja { background: #E3F1DC; color: #1F5E2A; }
+.ui-badge.st-prijavljen, .ui-badge.st-nova { background: #FFF1C9; color: #8A5A00; }
+.ui-badge.st-neplaceno { background: #FCE0E0; color: #A31D1D; }
+
+.ui-acc { background: var(--card); border: 1px solid var(--line-2); border-radius: 16px; margin-bottom: 10px; box-shadow: var(--shadow); }
+.ui-acc > summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; user-select: none; }
+.ui-acc > summary::-webkit-details-marker { display: none; }
+.ui-acc-ico { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: #E3F1DC; color: var(--g-dark); font-size: 20px; flex-shrink: 0; }
+.ui-acc-t { flex: 1; display: flex; flex-direction: column; }
+.ui-acc-t small { color: var(--muted-2); font-size: 13px; }
+.ui-acc .chev { transition: transform .25s ease; }
+.ui-acc[open] .chev { transform: rotate(180deg); }
+.ui-acc-body { padding: 4px 16px 16px; }
+
+.ui-empty { text-align: center; padding: 36px 20px; color: var(--muted-2); }
+.ui-empty i { font-size: 38px; color: var(--g-light); display: block; margin-bottom: 8px; }
+.ui-empty strong { display: block; color: var(--text); font-size: 16px; }
+.ui-empty p { margin-top: 4px; font-size: 14px; }
+
+.ui-ph { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; }
+.ui-ph-ico { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: #E3F1DC; color: var(--g-dark); font-size: 26px; }
+.ui-ph-t { flex: 1; min-width: 200px; }
+.ui-ph-t h1 { margin: 0; font-size: 26px; font-weight: 800; }
+.ui-ph-t p { color: var(--muted-2); font-size: 14px; }
+.ui-ph-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.ui-chart header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
+.ui-chart h2 { margin: 0; font-size: 17px; font-weight: 800; display: flex; gap: 8px; align-items: center; }
+.ui-chart p { color: var(--muted-2); font-size: 13px; }
+
+.skeleton { color: transparent !important; border-radius: 8px; background: linear-gradient(90deg, #efe6d2 25%, #f7f0e0 50%, #efe6d2 75%); background-size: 200% 100%; animation: sk 1.2s linear infinite; }
+@keyframes sk { to { background-position: -200% 0; } }
+
+/* Prozor za potvrdu (data-confirm) */
+dialog.confirm { border: 0; border-radius: 20px; padding: 24px; width: min(92vw, 400px); background: var(--card); color: var(--text); box-shadow: 0 20px 60px rgba(0,0,0,.35); text-align: center; }
+dialog.confirm::backdrop { background: rgba(10,20,12,.5); }
+dialog.confirm[open] { animation: dlg-in .18s ease; }
+dialog.confirm.closing { animation: dlg-out .16s ease forwards; }
+.cf-ico { width: 52px; height: 52px; margin: 0 auto 10px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; background: #FFF1C9; color: #8A5A00; }
+dialog.confirm.danger .cf-ico { background: #FCE0E0; color: #A31D1D; }
+dialog.confirm h2 { font-size: 18px; margin: 0 0 6px; }
+.cf-m { color: var(--muted-2); font-size: 14.5px; }
+.cf-act { display: flex; gap: 10px; justify-content: center; margin-top: 18px; }
+.cf-act .btn { min-width: 110px; }
+.btn.red.solid { background: var(--err); border-color: var(--err); color: #fff; }
+.btn.red.solid:hover { background: #b91c1c; border-color: #b91c1c; }

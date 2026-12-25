@@ -1,0 +1,26 @@
+---
+/** Statistička kartica. `featured` = istaknuta tamnozelena kartica (opciono sa progress barom). */
+interface Props {
+  label: string;
+  value: string | number;
+  icon?: string; // Tabler ime, npr. 'users'
+  tone?: 'green' | 'gold' | 'orange' | 'rose' | 'blue';
+  hint?: string;
+  featured?: boolean;
+  progress?: number | null; // 0–100
+  badge?: string;
+}
+const { label, value, icon, tone = 'green', hint, featured = false, progress = null, badge } = Astro.props;
+const pct = progress === null ? null : Math.max(0, Math.min(100, progress));
+---
+
+<div class={`ui-stat tone-${tone}${featured ? ' featured' : ''}`}>
+  {icon && <span class="ui-stat-ico"><i class={`ti ti-${icon}`} aria-hidden="true"></i></span>}
+  <div class="ui-stat-body">
+    <div class="ui-stat-label">{label}</div>
+    <div class="ui-stat-value">{value}</div>
+    {hint && <div class="ui-stat-hint">{hint}</div>}
+    {pct !== null && <div class="ui-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(pct)}><span style={`width:${pct}%`}></span></div>}
+  </div>
+  {badge && <span class="ui-stat-badge">{badge}</span>}
+</div>

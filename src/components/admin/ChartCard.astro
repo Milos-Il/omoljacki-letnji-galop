@@ -1,0 +1,16 @@
+---
+/** Okvir za grafikon: naslov, opcioni podnaslov, akcije (slot "actions") i sadržaj. */
+interface Props { title: string; subtitle?: string; icon?: string }
+const { title, subtitle, icon } = Astro.props;
+---
+
+<section class="ui-chart card">
+  <header>
+    <div>
+      <h2>{icon && <i class={`ti ti-${icon}`} aria-hidden="true"></i>}{title}</h2>
+      {subtitle && <p>{subtitle}</p>}
+    </div>
+    <div class="ui-chart-actions"><slot name="actions" /></div>
+  </header>
+  <div class="ui-chart-body"><slot /></div>
+</section>

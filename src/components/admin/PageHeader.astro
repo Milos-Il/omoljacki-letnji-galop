@@ -1,0 +1,14 @@
+---
+/** Naslov stranice sa ikonicom, podnaslovom i akcijama (slot). */
+interface Props { title: string; subtitle?: string; icon?: string }
+const { title, subtitle, icon } = Astro.props;
+---
+
+<div class="ui-ph">
+  {icon && <span class="ui-ph-ico"><i class={`ti ti-${icon}`} aria-hidden="true"></i></span>}
+  <div class="ui-ph-t">
+    <h1>{title}</h1>
+    {subtitle && <p>{subtitle}</p>}
+  </div>
+  <div class="ui-ph-actions"><slot /></div>
+</div>

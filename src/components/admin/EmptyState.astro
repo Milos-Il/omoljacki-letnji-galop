@@ -1,0 +1,11 @@
+---
+interface Props { icon?: string; title: string; text?: string }
+const { icon = 'inbox', title, text } = Astro.props;
+---
+
+<div class="ui-empty">
+  <i class={`ti ti-${icon}`} aria-hidden="true"></i>
+  <strong>{title}</strong>
+  {text && <p>{text}</p>}
+  <slot />
+</div>

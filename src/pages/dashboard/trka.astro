@@ -60,7 +60,7 @@ if (db) {
           <div><label>Redosled</label><input name="sort" inputmode="numeric" value={d.sort} style="max-width:70px" /></div>
           <div class="actions">
             <button type="submit" name="action" value="save" class="btn dark sm">Sačuvaj</button>
-            <button type="submit" name="action" value="delete" class="btn red sm" onclick="return confirm('Obrisati ovu trku?')">Obriši</button>
+            <button type="submit" name="action" value="delete" class="btn red sm" data-confirm="Obrisati ovu trku?">Obriši</button>
           </div>
         </form>
       ))
@@ -104,7 +104,7 @@ if (db) {
                 <div><label>Uzrast</label><input name="age" value={v('age')} placeholder={base.age} style="width:100%" /></div>
               </div>
               <button type="submit" class="btn dark sm">Sačuvaj</button>
-              <button type="submit" name="reset" value="1" class="btn sm" onclick="return confirm('Vratiti početne tekstove za ovu trku?')">Vrati početne tekstove</button>
+              <button type="submit" name="reset" value="1" class="btn sm" data-confirm="Vratiti početne tekstove za ovu trku?">Vrati početne tekstove</button>
             </form>
           </details>
         );
@@ -136,7 +136,7 @@ if (db) {
               <button type="button" class="btn dark sm gpx-go">{r ? 'Zameni stazu' : 'Otpremi stazu'}</button>
               <span class="gpx-st" style="font-size:13px"></span>
               {r && (
-                <form method="post" action="/api/admin/staza" style="display:inline" onsubmit="return confirm('Obrisati stazu?')">
+                <form method="post" action="/api/admin/staza" style="display:inline" data-confirm="Obrisati stazu?">
                   <input type="hidden" name="action" value="delete" />
                   <input type="hidden" name="slug" value={d.slug} />
                   <button class="btn red sm" type="submit">Obriši stazu</button>
@@ -163,7 +163,7 @@ if (db) {
           <div><label>Godine do</label><input name="age_to" inputmode="numeric" value={c.age_to} required /></div>
           <div class="actions">
             <button type="submit" name="action" value="save" class="btn dark sm">Sačuvaj</button>
-            <button type="submit" name="action" value="delete" class="btn red sm" onclick="return confirm('Obrisati ovu kategoriju?')">Obriši</button>
+            <button type="submit" name="action" value="delete" class="btn red sm" data-confirm="Obrisati ovu kategoriju?">Obriši</button>
           </div>
         </form>
       ))

@@ -95,7 +95,7 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
     <strong style="font-size:14px">Označene: <span id="sel-n">0</span></strong>
     <button type="submit" name="op" value="ready" class="btn dark sm">Označi kao Spreman</button>
     <button type="submit" name="op" value="pending" class="btn sm">Vrati u Prijavljen</button>
-    <button type="submit" name="op" value="delete" class="btn red sm" onclick="return confirm('Obrisati sve označene prijave?')">Obriši označene</button>
+    <button type="submit" name="op" value="delete" class="btn red sm" data-confirm="Obrisati sve označene prijave?">Obriši označene</button>
   </form>
 
   <div class="tbl-wrap">
@@ -133,7 +133,7 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
                 </td>
                 <td style="display:flex;gap:6px;align-items:center">
                   <a href={`/dashboard/prijava/${r.id}`} class="btn sm js-edit">Izmeni</a>
-                  <form method="post" action="/api/admin/registration" onsubmit="return confirm('Obrisati ovu prijavu?')">
+                  <form method="post" action="/api/admin/registration" data-confirm="Obrisati ovu prijavu?">
                     <input type="hidden" name="id" value={r.id} />
                     <input type="hidden" name="action" value="delete" />
                     <input type="hidden" name="back" value={back} />

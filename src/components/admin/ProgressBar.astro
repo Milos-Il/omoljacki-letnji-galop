@@ -1,0 +1,14 @@
+---
+/** Horizontalni progress bar. */
+interface Props { value: number; max?: number; color?: string; label?: string; text?: string }
+const { value, max = 100, color = 'var(--g-dark)', label, text } = Astro.props;
+const pct = max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
+---
+
+<div class="ui-bar">
+  {label && <span class="ui-bar-label">{label}</span>}
+  <div class="ui-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(pct)} aria-label={label}>
+    <span style={`width:${pct}%;background:${color}`}></span>
+  </div>
+  <span class="ui-bar-text">{text ?? `${Math.round(pct)}%`}</span>
+</div>

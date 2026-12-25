@@ -31,7 +31,7 @@ const users: any[] = db ? (await db.prepare('SELECT id, username, must_change, c
             <div><button type="submit" class="btn dark sm">Promeni lozinku</button></div>
           </form>
           {u.id !== me?.id && (
-            <form method="post" action="/api/admin/korisnik" onsubmit="return confirm('Obrisati ovog korisnika?')">
+            <form method="post" action="/api/admin/korisnik" data-confirm="Obrisati ovog korisnika?">
               <input type="hidden" name="id" value={u.id} />
               <input type="hidden" name="action" value="delete" />
               <button type="submit" class="btn red sm">Obriši</button>

@@ -46,7 +46,7 @@ const year = new Date().getFullYear() - 1;
           <div class="actions">
             <a class={`btn sm ${a.id === album?.id ? 'gold' : ''}`} href={`/dashboard/galerija?album=${a.id}`}>Fotografije ({a.n})</a>
             <button class="btn dark sm" name="action" value="save">Sačuvaj</button>
-            <button class="btn red sm" name="action" value="delete" onclick="return confirm('Obrisati album i sve njegove fotografije?')">Obriši</button>
+            <button class="btn red sm" name="action" value="delete" data-confirm="Obrisati album i sve njegove fotografije?">Obriši</button>
           </div>
         </form>
       ))
@@ -101,7 +101,7 @@ const year = new Date().getFullYear() - 1;
                 </div>
                 <div class="actions">
                   <button class="btn dark sm" name="action" value="save">Sačuvaj</button>
-                  <button class="btn red sm" name="action" value="delete" onclick="return confirm('Obrisati fotografiju?')">Obriši</button>
+                  <button class="btn red sm" name="action" value="delete" data-confirm="Obrisati fotografiju?">Obriši</button>
                 </div>
               </form>
             );

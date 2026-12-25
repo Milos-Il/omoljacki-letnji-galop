@@ -5,7 +5,7 @@
 
   /* Meni "Sadržaj": animirano otvaranje i zatvaranje */
   function ddOpen(d) {
-    var m = d.querySelector('.dd-menu');
+    var m = d.querySelector('.dd-menu, .ui-acc-body');
     d.__closing = false;
     if (m && m.__a) m.__a.cancel();
     d.setAttribute('open', '');
@@ -21,7 +21,7 @@
   }
   function ddClose(d) {
     if (!d.hasAttribute('open') || d.__closing) return;
-    var m = d.querySelector('.dd-menu');
+    var m = d.querySelector('.dd-menu, .ui-acc-body');
     if (!m || reduce || !m.animate) { d.removeAttribute('open'); return; }
     if (m.__a) m.__a.cancel();
     d.__closing = true;
@@ -34,7 +34,7 @@
     m.__a.oncancel = function () { m.style.overflow = ''; };
   }
   document.addEventListener('click', function (e) {
-    var s = e.target.closest && e.target.closest('details.dd > summary');
+    var s = e.target.closest && e.target.closest('details.dd > summary, details.ui-acc > summary');
     if (s) {
       e.preventDefault();
       var d = s.parentNode;

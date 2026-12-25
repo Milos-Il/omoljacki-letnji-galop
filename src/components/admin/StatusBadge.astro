@@ -1,0 +1,18 @@
+---
+/** Status: boja + ikonica + tekst (nikad samo boja). */
+interface Props { status: 'spreman' | 'prijavljen' | 'placeno' | 'neplaceno' | 'nova' | 'procitana' | 'admin' | 'ja'; label?: string }
+const { status, label } = Astro.props;
+const map = {
+  spreman: ['circle-check', 'Spreman'],
+  prijavljen: ['clock', 'Prijavljen'],
+  placeno: ['check', 'Uplaćeno'],
+  neplaceno: ['alert-triangle', 'Neplaćeno'],
+  nova: ['circle-dot', 'Nova'],
+  procitana: ['mail-opened', 'Pročitana'],
+  admin: ['shield-check', 'Administrator'],
+  ja: ['user-check', 'Ti'],
+} as const;
+const [icon, text] = map[status];
+---
+
+<span class={`ui-badge st-${status}`}><i class={`ti ti-${icon}`} aria-hidden="true"></i>{label ?? text}</span>

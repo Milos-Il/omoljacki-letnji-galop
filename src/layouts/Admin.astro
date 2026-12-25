@@ -50,9 +50,13 @@ const err = Astro.url.searchParams.get('err');
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title} | Dashboard</title>
     <link rel="stylesheet" href="/css/cselect.css?v=3" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css" />
     <script is:inline src="/js/cselect.js?v=2" defer></script>
-    <script is:inline src="/js/adminfx.js?v=2" defer></script>
+    <script is:inline src="/js/adminfx.js?v=3" defer></script>
+    <script is:inline src="/js/adminui.js?v=1" defer></script>
   </head>
   <body class={bare ? '' : 'has-side'}>
     {
