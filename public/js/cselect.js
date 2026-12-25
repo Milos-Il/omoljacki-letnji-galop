@@ -78,7 +78,14 @@
         }
         list.appendChild(li);
       });
+      var fade = document.createElement('li');
+      fade.className = 'cs-fade'; fade.setAttribute('aria-hidden', 'true'); fade.setAttribute('role', 'presentation');
+      list.appendChild(fade);
     }
+    function fadeUpd() {
+      list.classList.toggle('cs-more', list.scrollTop + list.clientHeight < list.scrollHeight - 4);
+    }
+    list.addEventListener('scroll', fadeUpd);
     function setActive(i, scroll) {
       state.active = i;
       state.rows.forEach(function (r, k) { r.classList.toggle('cs-act', k === i); });
@@ -109,6 +116,7 @@
       (select.closest('dialog') || document.body).appendChild(list);
       list.hidden = false;
       pos();
+      fadeUpd();
       wrap.classList.add('cs-open');
       btn.setAttribute('aria-expanded', 'true');
       var cur = state.rows.findIndex(function (r) { return r.__opt.selected; });
