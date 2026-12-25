@@ -1,3 +1,7 @@
+import { shirtSizes } from './content';
+import { raceColor } from './palette';
+import { toLocal } from './util';
+
 /** Prijave sa filterima iz URL-a (isto se koristi za tabelu i za izvoz u CSV). */
 export async function listRegistrations(db: any, p: URLSearchParams): Promise<any[]> {
   const where: string[] = [];
@@ -30,7 +34,75 @@ export async function listRegistrations(db: any, p: URLSearchParams): Promise<an
     args.push(status);
   }
 
-  const sql = `SELECT r.*, d.bib_pad FROM registrations r LEFT JOIN distances d ON d.id = r.distance_id ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ${dist ? 'ORDER BY r.bib IS NULL, r.bib, r.id' : 'ORDER BY r.created_at DESC, r.id DESC'}`;
+  const paid = p.get('paid');
+  if (paid === '1') where.push('paid_at IS NOT NULL');
+  if (paid === '0') where.push('paid_at IS NULL');
+
+  const sql = `SELECT r.*, d.bib_pad, d.fee FROM registrations r LEFT JOIN distances d ON d.id = r.distance_id ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ${dist ? 'ORDER BY r.bib IS NULL, r.bib, r.id' : 'ORDER BY r.created_at DESC, r.id DESC'}`;
   const res = await db.prepare(sql).bind(...args).all();
   return res.results as any[];
+}
+
+const ago = (utc: string) => {
+  const m = Math.max(0, Math.floor((Date.now() - new Date(utc.replace(' ', 'T') + 'Z').getTime()) / 60000));
+  if (m < 1) return 'upravo sada';
+  if (m < 60) return `pre ${m} min`;
+  if (m < 1440) return `pre ${Math.floor(m / 60)} h`;
+  const d = Math.floor(m / 1440);
+  return `pre ${d} ${d % 10 === 1 && d % 100 !== 11 ? 'dan' : 'dana'}`;
+};
+
+/** Svi podaci za Pregled prijava. Sve se računa iz stvarnih prijava, ništa nije unapred upisano. */
+export async function getOverview(db: any) {
+  const regs = (await db.prepare('SELECT first_name, last_name, distance_id, distance_name, gender, status, shirt, created_at, paid_at, paid_amount FROM registrations').all()).results as any[];
+  const dists = (await db.prepare('SELECT id, name, fee FROM distances ORDER BY sort, id').all()).results as any[];
+  const ev = await db.prepare('SELECT race_date FROM event WHERE id = 1').first();
+  const sizes = await shirtSizes(db);
+
+  const races = dists.map((d, i) => {
+    const mine = regs.filter((r) => r.distance_id === d.id);
+    return { name: d.name as string, color: raceColor(i), total: mine.length, ready: mine.filter((r) => r.status === 'spreman').length };
+  });
+
+  const days: Record<string, number> = {};
+  for (const r of regs) {
+    const day = toLocal(r.created_at).slice(0, 10);
+    if (day) days[day] = (days[day] ?? 0) + 1;
+  }
+
+  // Veličine redom sa liste, pa zatečene koje više nisu na listi.
+  const count = (s: string) => regs.filter((r) => r.shirt === s).length;
+  const old = [...new Set(regs.map((r) => r.shirt).filter((s) => s && !sizes.includes(s)))] as string[];
+  const shirts = [...sizes, ...old].map((size) => ({ size, n: count(size) }));
+
+  const fee = new Map(dists.map((d) => [d.id, d.fee as number | null]));
+  const paid = regs.filter((r) => r.paid_at);
+  const unpaid = regs.filter((r) => !r.paid_at && fee.get(r.distance_id) !== 0); // kotizacija 0 = besplatna trka
+  const name = (r: any) => `${r.first_name} ${r.last_name}`;
+  const activity = [
+    ...regs.map((r) => ({ kind: 'reg' as const, at: r.created_at as string, text: `${name(r)} (${r.distance_name})` })),
+    ...paid.map((r) => ({ kind: 'pay' as const, at: r.paid_at as string, text: name(r) })),
+  ]
+    .sort((a, b) => (a.at < b.at ? 1 : -1))
+    .slice(0, 5)
+    .map((a) => ({ ...a, ago: ago(a.at) }));
+
+  return {
+    total: regs.length,
+    ready: regs.filter((r) => r.status === 'spreman').length,
+    male: regs.filter((r) => r.gender === 'M').length,
+    races,
+    days,
+    today: toLocal(new Date().toISOString().slice(0, 19)).slice(0, 10),
+    shirts,
+    noShirt: regs.filter((r) => !r.shirt).length,
+    raceDate: (ev?.race_date ?? null) as string | null,
+    activity,
+    money: {
+      paid: paid.reduce((s, r) => s + (r.paid_amount ?? fee.get(r.distance_id) ?? 0), 0),
+      expected: unpaid.reduce((s, r) => s + (fee.get(r.distance_id) ?? 0), 0),
+      unpaid: unpaid.length,
+      noFee: dists.filter((d) => d.fee == null).map((d) => d.name as string),
+    },
+  };
 }

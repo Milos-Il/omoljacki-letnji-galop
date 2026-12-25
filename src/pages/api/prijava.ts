@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { int, str } from '../../lib/util';
 import { assignBib } from '../../lib/bib';
+import { shirtSizes } from '../../lib/content';
 
 export const POST: APIRoute = async ({ request, locals, redirect, cookies, url }) => {
   const db = (locals as any).runtime?.env?.DB;
@@ -25,6 +26,9 @@ export const POST: APIRoute = async ({ request, locals, redirect, cookies, url }
   if (!firstName || !lastName || (gender !== 'M' && gender !== 'Z') || distanceId == null) return fail('invalid');
   if (age == null || age < 3 || age > 99) return fail('age');
   if (!/^\+?[0-9][0-9 /().-]{5,23}$/.test(phone)) return fail('phone');
+  const sizes = await shirtSizes(db);
+  const shirt = str(fd, 'shirt', 20);
+  if (sizes.length && !sizes.includes(shirt)) return fail('shirt');
   if (str(fd, 'consent') !== 'on') return fail('consent');
 
   const dist = await db.prepare('SELECT id, name, fee FROM distances WHERE id = ?').bind(distanceId).first();
@@ -45,10 +49,10 @@ export const POST: APIRoute = async ({ request, locals, redirect, cookies, url }
 
   const ins = await db
     .prepare(
-      `INSERT INTO registrations (first_name, last_name, distance_id, distance_name, age, gender, phone, category, consent, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 'prijavljen')`,
+      `INSERT INTO registrations (first_name, last_name, distance_id, distance_name, age, gender, phone, category, shirt, consent, status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'prijavljen')`,
     )
-    .bind(firstName, lastName, dist.id, dist.name, age, gender, phone, cat?.name ?? null)
+    .bind(firstName, lastName, dist.id, dist.name, age, gender, phone, cat?.name ?? null, sizes.length ? shirt : null)
     .run();
 
   await assignBib(db, ins.meta.last_row_id, dist.id);

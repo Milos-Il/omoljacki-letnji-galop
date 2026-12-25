@@ -24,6 +24,21 @@ export function formatDbDate(s: string): string {
   return m ? `${m[3]}.${m[2]}.${m[1]}.` : '';
 }
 
+/** SQLite datetime (UTC) -> lokalno vreme trke: '2026-12-22 14:08' */
+const LOCAL = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Belgrade', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+export function toLocal(s: string | null): string {
+  const d = new Date(String(s ?? '').replace(' ', 'T') + 'Z');
+  return isNaN(d.getTime()) ? '' : LOCAL.format(d);
+}
+/** SQLite datetime (UTC) -> '22.12.2026. 14:08' */
+export function formatLocal(s: string | null): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(toLocal(s));
+  return m ? `${m[3]}.${m[2]}.${m[1]}. ${m[4]}` : '';
+}
+/** 42000 -> '42.000 RSD' */
+export const rsd = (n: number) => `${String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.')} RSD`;
+export const pct1 = (n: number, of: number) => `${(of ? (n / of) * 100 : 0).toFixed(1).replace('.0', '').replace('.', ',')}%`;
+
 export const genderLabel = (g: string) => (g === 'M' ? 'M' : 'Ž');
 export const statusLabel = (s: string) => (s === 'spreman' ? 'Spreman' : 'Prijavljen');
 

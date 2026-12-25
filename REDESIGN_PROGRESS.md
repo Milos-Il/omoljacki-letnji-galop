@@ -1,6 +1,6 @@
 # Redizajn administratorskog panela – evidencija rada
 
-Ažurirano: 2026-12-26 (faza 2 završena, čeka korisnikov test i odobrenje za fazu 3). Opšti kontekst projekta: `PROJECT_CONTEXT.md`.
+Ažurirano: 2026-12-26 (faza 3 završena, čeka korisnikov test i odobrenje za fazu 4). Opšti kontekst projekta: `PROJECT_CONTEXT.md`.
 Ne upisivati lozinke, tokene, secrets ni lične podatke takmičara.
 
 ## 1. Cilj
@@ -43,19 +43,19 @@ Referentne slike su bile priložene u razgovoru i **nisu u repozitorijumu**; ako
 **Zajedničko:** toast, potvrda brisanja, loading/skeleton, prazna stanja, greške, validacija, upozorenje o nesačuvanim izmenama, sprečavanje višestrukog slanja, kontrast/pristupačnost/tastatura/focus, status nikad samo bojom.
 
 ## 6. Odluke korisnika o predlozima koji traže bazu (2026-12-25)
-**Status uplate i veličina majice su budući zadaci:** posebno se razmatraju u odgovarajućoj fazi, pre bilo kakve izmene baze. Veličina majice traži i polje u javnoj formi, a javni sajt se trenutno ne menja.
+**Status uplate i veličina majice: odobreno i urađeno 2026-12-26 (faza 3).**
 - **Status uplate** (`paid` kolona + dugme „Označi kao uplaćeno" u izmeni prijave + finansijski pregled): **DA**.
 - **Veličina majice** (polje u prijavi + statistika): **DA**.
 - **Odgovor na poruku preko `mailto:`**: **NE**.
 - Ostalo (uloge korisnika, email takmičara, arhiviranje, audit log, naslovna fotografija albuma): nije odobreno – ne implementirati bez pitanja. Promene baze ići samo u svojoj fazi, uz izričito „da".
-Podaci koji već postoje: `created_at`, `status`, `gender`, `distance`, `fee`, `race_date`, `messages.is_read`, albumi/fotografije. Ne postoje: email, majica, uplata (do odobrene izmene), audit log.
+Podaci koji već postoje: `created_at`, `status`, `gender`, `distance`, `fee`, `race_date`, `messages.is_read`, albumi/fotografije. Od faze 3 postoje i `shirt`, `paid_at`, `paid_amount`. Ne postoje: email, audit log.
 
 ## 7. Faze
 | # | Faza | Stanje |
 |---|---|---|
 | 1 | Globalni theme, CSS promenljive, zajedničke komponente | **završeno** |
-| 2 | Desktop sidebar, mobilna navigacija, globalni layout | **završeno**, čeka test korisnika (odeljak 8a) |
-| 3 | Pregled prijava, statistike, grafikoni | nije početo |
+| 2 | Desktop sidebar, mobilna navigacija, globalni layout | **završeno** (odeljak 8a) |
+| 3 | Pregled prijava, statistike, grafikoni, uplata i majice | **završeno**, čeka test korisnika (odeljak 8b) |
 | 4 | Trka | nije početo |
 | 5 | Univerzalni editor sadržaja + sve stranice Sadržaja | nije početo |
 | 6 | Galerija | nije početo |
@@ -94,6 +94,17 @@ Usput: kad server odbije podatke, sadržaj strane se ne zamenjuje, pa uneti poda
 - **Testirano lokalno (Chromium):** navigacija, meni i donja traka; ponovo 22/22 funkcionalne provere; 16 strana × 7 širina bez preliva; javni sajt nepromenjen (26 poređenja). Nije testirano: pravi telefon, Safari, Firefox.
 - **Zlatni logo:** korisnik ga šalje kasnije, kad se budu detaljno uređivale stranice prema slikama. Do tada crni logo na zlatnom krugu.
 
+## 8b. Faza 3 – šta je urađeno
+- **Baza (samo dodavanje, bez izmene postojećih podataka):** `registrations.shirt`, `paid_at` (prazno = nije plaćeno), `paid_amount` (kotizacija u trenutku evidentiranja, pa kasnija promena cene ne menja već uplaćeno). Kolone se dodaju same pri prvom otvaranju.
+- **Majice:** lista `signup_shirts` u Sadržaj → Prijava i uplata; obavezan padajući meni na `/prijava`, provera i na serveru. Prazna lista = polje se ne prikazuje. Zatečena veličina ostaje uz prijavu i kad se skloni sa liste.
+- **Uplata je odvojena od statusa „Spreman"** (nijedno ne menja drugo). Menja se klikom na oznaku, grupno i u prozoru za izmenu; poništavanje traži potvrdu. Kotizacija 0 = besplatna trka, ne računa se u neplaćene.
+- **Pregled:** `Overview.astro`, `Donut.astro`, `getOverview()` u `lib/admin.ts`, `public/js/adminpregled.js` (linijski grafikon i odbrojavanje, sopstveni SVG). Aktivnosti se izvode iz `created_at` i `paid_at`; promene statusa se ne beleže, pa se ne prikazuju.
+- **Boje trka** u `palette.ts` su blago pomerene u odnosu na slike: svetlozelena i narandžasta sa slika su daltonistima izgledale isto.
+- **Lista:** tabela od 1411 px, ispod toga kartice (isti HTML). Novi filter „Uplata"; CSV ima 4 nove kolone na kraju.
+- **Rešeno iz odeljka 11:** obaveštenje se vidi iznad prozora za izmenu; upozorenje o zauzetom broju se odmah vidi i na zasebnoj strani.
+- **Javni sajt:** izmenjene samo `/prijava` (majica) i `/privatnost` (podrazumevani tekst pominje majicu i uplatu). Ako je odeljak „Koje podatke prikupljamo" ranije menjan u panelu, korisnik ga dopunjava ručno.
+- **Testirano lokalno:** nadogradnja stare baze čuva sve prijave; 11/11 novih i 22/22 ranijih provera; širine 360–1920 px. Nije testirano: pravi telefon, Safari, Firefox.
+
 ## 9. Rezultati testiranja faze 1
 Lokalna kopija (Wrangler + lokalna D1, izmišljeni podaci), Chromium. Produkcija nije korišćena za testove.
 - Lokalni `npm run build`: prolazi.
@@ -110,13 +121,11 @@ Lokalna kopija (Wrangler + lokalna D1, izmišljeni podaci), Chromium. Produkcija
 
 ## 11. Poznati problemi (postojali i pre redizajna)
 - „Označi kao pročitano" sačuva, ali se poruka i broj u meniju osveže tek posle učitavanja strane (faza 7).
-- Toast se prikazuje iza zatamnjenja kad je otvoren prozor za izmenu prijave (faza 3).
-- `/dashboard/prijava/<id>` otvoren direktno (ne u prozoru): kod zauzetog startnog broja piše „Sačuvano.", a upozorenje se vidi tek posle osvežavanja (faza 3).
 - `adminfx.js` menja `HTMLDialogElement.prototype.close` za sve prozore (animacija, do 320 ms).
 - Grane `backup-before-redesign` i `new-branch` se ne diraju.
 
 ## 12. Sledeći konkretan zadatak
-Sačekati da korisnik testira fazu 2 i odobri **fazu 3** (Pregled prijava: statistike, grafikoni kao sopstveni SVG, odbrojavanje, kartice takmičara na telefonu, `StatusBadge`). Pre početka pitati za status uplate i veličinu majice, jer traže izmenu baze. Stavke sa slika bez postojeće rute (Trkači, Statistika, Uplate, Mejlovi, Postavke) se ne dodaju.
+Sačekati da korisnik testira fazu 3 i odobri **fazu 4** (Trka: osnovni podaci sa jasnim statusom prijava, distance i kategorije kao tabele/kartice, opisi u `Accordion`, GPX staze). Stavke sa slika bez postojeće rute (Trkači, Statistika, Uplate, Mejlovi, Postavke) se ne dodaju.
 
 Lokalno testiranje: `npm install`, `ADMIN_INITIAL_PASSWORD=…` u `.dev.vars`, `npm run build`, `npx wrangler dev --local` (pravi praznu lokalnu bazu).
-Poslednji commit sa kodom redizajna: „Redesign phase 2…" (vidi `git log`).
+Poslednji commit sa kodom redizajna: „Redesign phase 3…" (vidi `git log`).

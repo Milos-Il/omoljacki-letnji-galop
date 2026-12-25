@@ -1,11 +1,12 @@
 ---
 import Admin from '../../../layouts/Admin.astro';
-import { fmtBib } from '../../../lib/util';
+import { shirtSizes } from '../../../lib/content';
+import { fmtBib, formatLocal, rsd } from '../../../lib/util';
 
 const db = (Astro.locals as any).runtime?.env?.DB;
 const id = Number(Astro.params.id);
 if (!db || !Number.isInteger(id)) return Astro.rewrite('/404');
-const r: any = await db.prepare('SELECT r.*, d.bib_pad FROM registrations r LEFT JOIN distances d ON d.id = r.distance_id WHERE r.id = ?').bind(id).first();
+const r: any = await db.prepare('SELECT r.*, d.bib_pad, d.fee FROM registrations r LEFT JOIN distances d ON d.id = r.distance_id WHERE r.id = ?').bind(id).first();
 if (!r) return Astro.rewrite('/404');
 const conflictRaw = Astro.url.searchParams.get('conflict');
 const conflictBib = conflictRaw && /^\d{1,7}$/.test(conflictRaw) ? Number(conflictRaw) : null;
@@ -16,6 +17,9 @@ const holder: any = conflictBib !== null
       .bind(r.distance_id, conflictBib, id)
       .first()
   : null;
+const sizes = await shirtSizes(db);
+if (r.shirt && !sizes.includes(r.shirt)) sizes.push(r.shirt);
+const amount: number | null = r.paid_amount ?? r.fee;
 const distances = (await db.prepare('SELECT id, name FROM distances ORDER BY sort, id').all()).results as any[];
 ---
 
@@ -74,7 +78,22 @@ const distances = (await db.prepare('SELECT id, name FROM distances ORDER BY sor
             <option value="spreman" selected={r.status === 'spreman'}>Spreman</option>
           </select>
         </div>
+        <div>
+          <label>Veličina majice</label>
+          <select name="shirt" style="width:100%">
+            <option value="">Nije uneta</option>
+            {sizes.map((s) => <option value={s} selected={s === r.shirt}>{s}</option>)}
+          </select>
+        </div>
+        <div>
+          <label>Uplata kotizacije</label>
+          <select name="paid" style="width:100%">
+            <option value="0" selected={!r.paid_at}>Nije uplaćeno</option>
+            <option value="1" selected={!!r.paid_at}>Uplaćeno</option>
+          </select>
+        </div>
       </div>
+      {r.paid_at && <p style="font-size:13px;color:var(--muted);margin:10px 0 0">Uplata evidentirana {formatLocal(r.paid_at)}{amount != null && `, iznos ${rsd(amount)}`}.</p>}
       <p style="font-size:13px;color:var(--muted);margin:10px 0">Kategorija se ponovo računa prema godinama pri čuvanju. Trenutna: {r.category ?? '—'}.</p>
       <button type="submit" class="btn gold">Sačuvaj</button>
     </form>

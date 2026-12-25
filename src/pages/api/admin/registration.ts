@@ -1,6 +1,11 @@
 import type { APIRoute } from 'astro';
 import { int, safeBack, str } from '../../../lib/util';
 import { assignBib } from '../../../lib/bib';
+import { shirtSizes } from '../../../lib/content';
+
+// Uplata je odvojena od statusa „Spreman“. Iznos je kotizacija u trenutku evidentiranja; već plaćene se ne diraju.
+const PAY = "UPDATE registrations SET paid_at = datetime('now'), paid_amount = (SELECT fee FROM distances d WHERE d.id = registrations.distance_id) WHERE paid_at IS NULL AND id";
+const UNPAY = 'UPDATE registrations SET paid_at = NULL, paid_amount = NULL WHERE id';
 
 export const POST: APIRoute = async ({ request, locals, redirect }) => {
   const db = (locals as any).runtime?.env?.DB;
@@ -17,6 +22,8 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
     const marks = ids.map(() => '?').join(',');
     if (op === 'ready') await db.prepare(`UPDATE registrations SET status = 'spreman' WHERE id IN (${marks})`).bind(...ids).run();
     else if (op === 'pending') await db.prepare(`UPDATE registrations SET status = 'prijavljen' WHERE id IN (${marks})`).bind(...ids).run();
+    else if (op === 'paid') await db.prepare(`${PAY} IN (${marks})`).bind(...ids).run();
+    else if (op === 'unpaid') await db.prepare(`${UNPAY} IN (${marks})`).bind(...ids).run();
     else if (op === 'delete') await db.prepare(`DELETE FROM registrations WHERE id IN (${marks})`).bind(...ids).run();
     return redirect(back, 303);
   }
@@ -58,6 +65,8 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
       .prepare("UPDATE registrations SET status = CASE status WHEN 'spreman' THEN 'prijavljen' ELSE 'spreman' END WHERE id = ?")
       .bind(id)
       .run();
+  } else if (action === 'pay') {
+    await db.prepare(`${str(fd, 'to', 1) === '1' ? PAY : UNPAY} = ?`).bind(id).run();
   } else if (action === 'delete') {
     await db.prepare('DELETE FROM registrations WHERE id = ?').bind(id).run();
   } else if (action === 'save') {
@@ -80,9 +89,16 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
       .bind(age, age)
       .first();
 
-    const cur: any = await db.prepare('SELECT distance_id, bib FROM registrations WHERE id = ?').bind(id).first();
+    const cur: any = await db.prepare('SELECT distance_id, bib, shirt FROM registrations WHERE id = ?').bind(id).first();
     if (!cur) return edit('err=invalid');
     const moved = cur.distance_id !== dist.id; // druga trka = novi broj iz te trke
+
+    // Veličina majice: sa liste, prazna, ili zatečena (i kad je u međuvremenu sklonjena sa liste).
+    let shirt: string | null = cur.shirt;
+    if (fd.has('shirt')) {
+      shirt = str(fd, 'shirt', 20) || null;
+      if (shirt && shirt !== cur.shirt && !(await shirtSizes(db)).includes(shirt)) return edit('err=shirt');
+    }
 
     // Startni broj: prazno polje = bez broja (broj se oslobađa za sledeću prijavu).
     const bibRaw = str(fd, 'bib', 7);
@@ -103,11 +119,13 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
 
     await db
       .prepare(
-        'UPDATE registrations SET first_name = ?, last_name = ?, distance_id = ?, distance_name = ?, age = ?, gender = ?, phone = ?, category = ?, status = ?, bib = ? WHERE id = ?',
+        'UPDATE registrations SET first_name = ?, last_name = ?, distance_id = ?, distance_name = ?, age = ?, gender = ?, phone = ?, category = ?, shirt = ?, status = ?, bib = ? WHERE id = ?',
       )
-      .bind(firstName, lastName, dist.id, dist.name, age, gender, phone, cat?.name ?? null, status, moved ? null : bib, id)
+      .bind(firstName, lastName, dist.id, dist.name, age, gender, phone, cat?.name ?? null, shirt, status, moved ? null : bib, id)
       .run();
     if (moved) await assignBib(db, id, dist.id);
+    const paid = str(fd, 'paid', 1);
+    if (paid) await db.prepare(`${paid === '1' ? PAY : UNPAY} = ?`).bind(id).run();
     if (conflict) return edit(`conflict=${bibRaw}`);
     return redirect('/dashboard?msg=saved', 303);
   }

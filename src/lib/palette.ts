@@ -1,3 +1,3 @@
 /** Boje po distanci: ista boja za istu trku u svim grafikonima panela. */
-export const RACE_COLORS = ['#194D2B', '#8DBB55', '#F59E0B', '#D6CBB0', '#347A40', '#E4640F', '#6B8E23', '#B8860B'];
+export const RACE_COLORS = ['#194D2B', '#6BA13F', '#FFB81C', '#A8946B', '#1D5FA8', '#E4640F', '#7B5EA7', '#0F8A83']; // susedne boje su proverene i za daltoniste
 export const raceColor = (i: number) => RACE_COLORS[((i % RACE_COLORS.length) + RACE_COLORS.length) % RACE_COLORS.length];

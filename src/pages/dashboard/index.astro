@@ -1,63 +1,50 @@
 ---
 import PageHeader from '../../components/admin/PageHeader.astro';
 import Admin from '../../layouts/Admin.astro';
-import { listRegistrations } from '../../lib/admin';
-import { fmtBib, formatDbDate, genderLabel, statusLabel } from '../../lib/util';
+import Overview from '../../components/admin/Overview.astro';
+import EmptyState from '../../components/admin/EmptyState.astro';
+import { getOverview, listRegistrations } from '../../lib/admin';
+import { fmtBib, formatLocal, genderLabel, statusLabel } from '../../lib/util';
 
 const db = (Astro.locals as any).runtime?.env?.DB;
 const params = Astro.url.searchParams;
 const back = Astro.url.pathname + Astro.url.search;
 
 let rows: any[] = [];
-let all: any[] = [];
+let o: Awaited<ReturnType<typeof getOverview>> | null = null;
 let distances: any[] = [];
 let categories: any[] = [];
-let perDistance: any[] = [];
 
 if (db) {
   rows = await listRegistrations(db, params);
-  all = (await db.prepare('SELECT status, gender FROM registrations').all()).results;
+  o = await getOverview(db);
   distances = (await db.prepare('SELECT id, name FROM distances ORDER BY sort, id').all()).results;
   categories = (await db.prepare('SELECT name FROM categories ORDER BY age_from').all()).results;
-  perDistance = (
-    await db
-      .prepare(
-        "SELECT distance_name AS name, COUNT(*) AS n, SUM(status = 'spreman') AS ready FROM registrations GROUP BY distance_name ORDER BY n DESC",
-      )
-      .all()
-  ).results;
 }
 
-const total = all.length;
-const ready = all.filter((r) => r.status === 'spreman').length;
-const male = all.filter((r) => r.gender === 'M').length;
+const total = o?.total ?? 0;
 const exportUrl = '/api/admin/export' + Astro.url.search;
 const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
 ---
 
 <Admin title="Pregled prijava" active="prijave">
-  <PageHeader title="Pregled prijava" subtitle="Statistika i lista takmičara" icon="clipboard-list" />
+  <PageHeader title="Pregled prijava" subtitle="Statistika i lista takmičara" icon="clipboard-list">
+    {o?.raceDate ? (
+      <div class="ov-cd" id="cd" data-date={o.raceDate} role="timer" aria-label="Do početka trke">
+        <i class="ti ti-calendar-event" aria-hidden="true"></i><span class="t">Do početka<br />trke</span>
+        {['dana', 'sati', 'min', 'sek'].map((u) => <span class="u"><b>00</b>{u}</span>)}
+      </div>
+    ) : (
+      <a href="/dashboard/trka" class="btn"><i class="ti ti-calendar-event" aria-hidden="true"></i>Unesi datum trke</a>
+    )}
+  </PageHeader>
 
   {!db && <div class="msg err">Baza nije povezana. Prijave će se videti kada se poveže D1 baza.</div>}
 
-  <div class="stats">
-    <div class="stat"><div class="n">{total}</div><div class="l">Ukupno</div></div>
-    <div class="stat"><div class="n">{total - ready}</div><div class="l">Prijavljeni</div></div>
-    <div class="stat"><div class="n">{ready}</div><div class="l">Spremni</div></div>
-    <div class="stat"><div class="n">{male} / {total - male}</div><div class="l">Muški / ženski</div></div>
-  </div>
+  <div id="overview">{o && <Overview o={o} />}</div>
 
-  {
-    perDistance.length > 0 && (
-      <div class="stats" style="margin-top:12px">
-        {perDistance.map((d) => (
-          <div class="stat"><div class="n">{d.n}</div><div class="l">{d.name} ({d.ready ?? 0} spremnih)</div></div>
-        ))}
-      </div>
-    )
-  }
-
-  <h2>Svi trkači</h2>
+  <section class="card reg-card">
+  <h2>Svi takmičari ({total})</h2>
   <form method="get" class="filters" id="filters" autocomplete="off">
     <input type="search" name="q" placeholder="Pretraži ime, prezime ili telefon" value={params.get('q') ?? ''} style="min-width:240px" />
     <select name="distance">
@@ -73,14 +60,19 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
       <option value="">Sve kategorije</option>
       {categories.map((c) => <option value={c.name} selected={params.get('category') === c.name}>{c.name}</option>)}
     </select>
+    <select name="paid">
+      <option value="">Sve uplate</option>
+      <option value="1" selected={params.get('paid') === '1'}>Uplaćeno</option>
+      <option value="0" selected={params.get('paid') === '0'}>Nije uplaćeno</option>
+    </select>
     <div class="seg" role="group" aria-label="Status">
       <input type="hidden" name="status" value={params.get('status') ?? ''} />
       <button type="button" data-v="" class={!params.get('status') ? 'on' : ''}>Svi</button>
       <button type="button" data-v="prijavljen" class={params.get('status') === 'prijavljen' ? 'on' : ''}>Prijavljeni</button>
       <button type="button" data-v="spreman" class={params.get('status') === 'spreman' ? 'on' : ''}>Spremni</button>
     </div>
-    <a href="/dashboard" class="btn" id="filters-reset" hidden={![...params.keys()].some((k) => ['q','distance','gender','category','status'].includes(k) && params.get(k))}>Poništi</a>
-    <a href={exportUrl} class="btn gold" id="export-link">Izvezi u Excel (CSV)</a>
+    <a href="/dashboard" class="btn" id="filters-reset" hidden={![...params.keys()].some((k) => ['q','distance','gender','category','status','paid'].includes(k) && params.get(k))}>Poništi</a>
+    <a href={exportUrl} class="btn gold" id="export-link"><i class="ti ti-download" aria-hidden="true"></i>Izvoz (Excel)</a>
     <noscript><button type="submit" class="btn dark">Filtriraj</button></noscript>
   </form>
 
@@ -90,56 +82,67 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
   </dialog>
 
   <div id="results">
-  <form method="post" action="/api/admin/registration" id="bulk" class="filters" style="margin-top:14px">
+  <form method="post" action="/api/admin/registration" id="bulk" class="filters bulk">
     <input type="hidden" name="action" value="bulk" />
     <input type="hidden" name="back" value={back} />
-    <strong style="font-size:14px">Označene: <span id="sel-n">0</span></strong>
+    <strong>Označeno: <span id="sel-n">0</span></strong>
     <button type="submit" name="op" value="ready" class="btn dark sm">Označi kao Spreman</button>
     <button type="submit" name="op" value="pending" class="btn sm">Vrati u Prijavljen</button>
+    <button type="submit" name="op" value="paid" class="btn dark sm">Uplaćeno</button>
+    <button type="submit" name="op" value="unpaid" class="btn sm" data-confirm="Poništiti uplatu za sve označene prijave?" data-confirm-if="input.sel:checked">Poništi uplatu</button>
     <button type="submit" name="op" value="delete" class="btn red sm" data-confirm="Obrisati sve označene prijave?" data-confirm-if="input.sel:checked">Obriši označene</button>
   </form>
 
   <div class="tbl-wrap">
     {
       rows.length === 0 ? (
-        <div class="empty">Nema prijava za izabrane filtere.</div>
+        <EmptyState icon="user-search" title={total ? 'Nema prijava za izabrane filtere' : 'Još nema prijava'} />
       ) : (
-        <table>
+        <table class="regs">
           <thead>
             <tr>
-              <th><input type="checkbox" id="sel-all" aria-label="Označi sve" /></th><th>#</th><th>Startni br.</th><th>Ime i prezime</th><th>Trka</th><th>Godine</th><th>Pol</th><th>Kategorija</th>
-              <th>Telefon</th><th>Prijavljen</th><th>Status</th><th></th>
+              <th><label class="all"><input type="checkbox" id="sel-all" aria-label="Označi sve" /><span>Označi sve</span></label></th>
+              <th>Br.</th><th>Takmičar</th><th>Trka</th><th>Pol i godine</th><th>Kategorija</th><th>Majica</th><th>Status</th><th>Uplata</th><th>Prijava</th><th><span class="sr">Akcije</span></th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr>
-                <td><input type="checkbox" name="ids" value={r.id} form="bulk" class="sel" /></td>
-                <td>{r.id}</td>
-                <td><strong>{r.bib != null ? fmtBib(r.bib, r.bib_pad) : '—'}</strong></td>
-                <td>{r.first_name} {r.last_name}</td>
-                <td>{r.distance_name}</td>
-                <td>{r.age}</td>
-                <td>{genderLabel(r.gender)}</td>
-                <td>{r.category ?? '—'}</td>
-                <td><a href={`tel:${r.phone.replace(/\s/g, '')}`}>{r.phone}</a></td>
-                <td>{formatDbDate(r.created_at)}</td>
-                <td>
+                <td class="c-sel"><input type="checkbox" name="ids" value={r.id} form="bulk" class="sel" aria-label={`Označi: ${r.first_name} ${r.last_name}`} /></td>
+                <td class="c-bib"><strong title="Startni broj">{r.bib != null ? fmtBib(r.bib, r.bib_pad) : '—'}</strong></td>
+                <td class="c-name"><strong>{r.first_name} {r.last_name}</strong><a href={`tel:${r.phone.replace(/\s/g, '')}`}>{r.phone}</a></td>
+                <td class="c-race">{r.distance_name}</td>
+                <td class="c-info">{genderLabel(r.gender)}, {r.age} god.</td>
+                <td class="c-info">{r.category ?? '—'}</td>
+                <td class="c-info"><i class="ti ti-shirt only-m" aria-hidden="true"></i> {r.shirt ?? '—'}</td>
+                <td class="c-st">
                   <form method="post" action="/api/admin/registration">
                     <input type="hidden" name="id" value={r.id} />
                     <input type="hidden" name="action" value="toggle" />
                     <input type="hidden" name="back" value={back} />
-                    <button type="submit" class={`badge ${r.status}`} title="Klikni da promeniš status">{statusLabel(r.status)}</button>
+                    <button type="submit" class={`badge ${r.status}`} title="Klikni da promeniš status"><i class={`ti ti-${r.status === 'spreman' ? 'circle-check' : 'clock'}`} aria-hidden="true"></i>{statusLabel(r.status)}</button>
                   </form>
                 </td>
-                <td style="display:flex;gap:6px;align-items:center">
-                  <a href={`/dashboard/prijava/${r.id}`} class="btn sm js-edit">Izmeni</a>
-                  <form method="post" action="/api/admin/registration" data-confirm="Obrisati ovu prijavu?">
+                <td class="c-pay">
+                  <form method="post" action="/api/admin/registration" data-confirm={r.paid_at ? `Poništiti uplatu: ${r.first_name} ${r.last_name}?` : undefined}>
                     <input type="hidden" name="id" value={r.id} />
-                    <input type="hidden" name="action" value="delete" />
+                    <input type="hidden" name="action" value="pay" />
+                    <input type="hidden" name="to" value={r.paid_at ? '0' : '1'} />
                     <input type="hidden" name="back" value={back} />
-                    <button type="submit" class="btn red sm">Obriši</button>
+                    <button type="submit" class={`badge ${r.paid_at ? 'placeno' : 'neplaceno'}`} title={r.paid_at ? `Uplaćeno ${formatLocal(r.paid_at)}` : 'Klikni da evidentiraš uplatu'}><i class={`ti ti-${r.paid_at ? 'check' : 'alert-triangle'}`} aria-hidden="true"></i>{r.paid_at ? 'Uplaćeno' : 'Nije uplaćeno'}</button>
                   </form>
+                </td>
+                <td class="c-date">{formatLocal(r.created_at)}<small>#{r.id}</small></td>
+                <td class="c-act">
+                  <div>
+                    <a href={`/dashboard/prijava/${r.id}`} class="btn dark sm ico js-edit" aria-label={`Izmeni: ${r.first_name} ${r.last_name}`} title="Izmeni"><i class="ti ti-pencil" aria-hidden="true"></i><span>Izmeni</span></a>
+                    <form method="post" action="/api/admin/registration" data-confirm={`Obrisati prijavu: ${r.first_name} ${r.last_name}?`}>
+                      <input type="hidden" name="id" value={r.id} />
+                      <input type="hidden" name="action" value="delete" />
+                      <input type="hidden" name="back" value={back} />
+                      <button type="submit" class="btn red sm ico" aria-label={`Obriši: ${r.first_name} ${r.last_name}`} title="Obriši"><i class="ti ti-trash" aria-hidden="true"></i><span>Obriši</span></button>
+                    </form>
+                  </div>
                 </td>
               </tr>
             ))}
@@ -148,18 +151,22 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
       )
     }
   </div>
-  <p style="margin-top:10px;font-size:13px;color:var(--muted)">Prikazano {rows.length} od {total}. Klikom na status prebacuješ između „Prijavljen“ i „Spreman“.</p>
+  <p style="margin-top:10px;font-size:13px;color:var(--muted)">Prikazano {rows.length} od {total}. Klikom na oznaku menjaš status ili uplatu. Uplata i „Spreman“ su odvojeni.</p>
   </div>
+  </section>
 </Admin>
 
+<script is:inline src="/js/adminpregled.js?v=1" defer data-keep></script>
+
 <script is:inline>
+  if (window.adminPregled) window.adminPregled();
   (function () {
     var timer, seq = 0;
     function bindResults() {
       var all = document.getElementById('sel-all'), n = document.getElementById('sel-n'), bulk = document.getElementById('bulk');
       if (!bulk) return;
       var boxes = function () { return Array.prototype.slice.call(document.querySelectorAll('input.sel')); };
-      function count() { n.textContent = boxes().filter(function (b) { return b.checked; }).length; }
+      function count() { var k = boxes().filter(function (b) { return b.checked; }).length; n.textContent = k; bulk.classList.toggle('has', k > 0); }
       if (all) all.addEventListener('change', function () { boxes().forEach(function (b) { b.checked = all.checked; }); count(); });
       boxes().forEach(function (b) { b.addEventListener('change', count); });
       bulk.addEventListener('submit', function (e) {
@@ -169,7 +176,7 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
     bindResults();
 
     var form = document.getElementById('filters');
-    window.__regsRefresh = function () { if (window.__regsRefreshImpl) window.__regsRefreshImpl(); };
+    window.__regsRefresh = function () { if (window.__regsRefreshImpl) window.__regsRefreshImpl(true); };
     if (!form || !window.fetch) return;
     var results = document.getElementById('results');
 
@@ -178,7 +185,7 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
       new FormData(form).forEach(function (v, k) { if (v !== '') p.append(k, v); });
       return p.toString();
     }
-    async function refresh() {
+    async function refresh(withStats) {
       var q = query(), my = ++seq;
       results.classList.add('loading');
       try {
@@ -189,6 +196,10 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
         var nr = doc.getElementById('results');
         if (!nr) throw new Error('x');
         results.innerHTML = nr.innerHTML;
+        if (withStats === true) { // posle izmene prijave osvežavaju se i statistike
+          document.getElementById('overview').innerHTML = doc.getElementById('overview').innerHTML;
+          window.adminPregled();
+        }
         history.replaceState(null, '', '/dashboard' + (q ? '?' + q : ''));
         document.getElementById('export-link').href = '/api/admin/export' + (q ? '?' + q : '');
         document.getElementById('filters-reset').hidden = !q;
@@ -204,7 +215,7 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
 
     form.addEventListener('submit', function (e) { e.preventDefault(); refresh(); });
     form.querySelector('input[name="q"]').addEventListener('input', later);
-    form.querySelectorAll('select').forEach(function (s) { s.addEventListener('change', refresh); });
+    form.querySelectorAll('select').forEach(function (s) { s.addEventListener('change', function () { refresh(); }); });
     form.querySelectorAll('.seg button').forEach(function (b) {
       b.addEventListener('click', function () {
         form.querySelector('input[name="status"]').value = b.getAttribute('data-v');

@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { listRegistrations } from '../../../lib/admin';
-import { fmtBib, formatDbDate, genderLabel, statusLabel } from '../../../lib/util';
+import { fmtBib, formatDbDate, formatLocal, genderLabel, statusLabel } from '../../../lib/util';
 
 // Sprečava izvršavanje formula kada se CSV otvori u Excel-u.
 const cell = (v: unknown) => {
@@ -14,7 +14,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
   if (!db) return new Response('Baza nije povezana', { status: 503 });
 
   const rows = await listRegistrations(db, url.searchParams);
-  const header = ['Startni broj', 'Ime', 'Prezime', 'Trka', 'Godine', 'Pol', 'Kategorija', 'Telefon', 'Status', 'Prijavljen'];
+  const header = ['Startni broj', 'Ime', 'Prezime', 'Trka', 'Godine', 'Pol', 'Kategorija', 'Telefon', 'Status', 'Prijavljen', 'Veličina majice', 'Uplata', 'Uplaćen iznos (RSD)', 'Datum uplate'];
   const lines = [header.map(cell).join(';')];
   for (const r of rows) {
     lines.push(
@@ -29,6 +29,10 @@ export const GET: APIRoute = async ({ url, locals }) => {
         r.phone,
         statusLabel(r.status),
         formatDbDate(r.created_at),
+        r.shirt ?? '',
+        r.paid_at ? 'Uplaćeno' : 'Nije uplaćeno',
+        r.paid_at ? (r.paid_amount ?? r.fee ?? '') : '',
+        r.paid_at ? formatLocal(r.paid_at).slice(0, 11) : '',
       ]
         .map(cell)
         .join(';'),

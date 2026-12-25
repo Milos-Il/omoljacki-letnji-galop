@@ -30,6 +30,13 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL, body TEXT NOT NULL, is_read INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
 ];
 
+// Veličina majice i uplata. paid_at je prazno dok kotizacija nije plaćena; paid_amount pamti kotizaciju u trenutku uplate.
+const PAY_SHIRT = [
+  'ALTER TABLE registrations ADD COLUMN shirt TEXT',
+  'ALTER TABLE registrations ADD COLUMN paid_at TEXT',
+  'ALTER TABLE registrations ADD COLUMN paid_amount INTEGER',
+];
+
 const DEFAULT_CATEGORIES: [string, number, number][] = [
   ['Do 12', 3, 12],
   ['13–17', 13, 17],
@@ -55,8 +62,8 @@ export function ensure(db: any, initialPassword?: string): Promise<void> {
 async function init(db: any, initialPassword?: string) {
   await db.batch(SCHEMA.map((s) => db.prepare(s)));
 
-  // Startni brojevi (dodato kasnije): kolone se dodaju samo ako ne postoje.
-  for (const sql of ['ALTER TABLE distances ADD COLUMN bib_start INTEGER', 'ALTER TABLE registrations ADD COLUMN bib INTEGER', 'ALTER TABLE distances ADD COLUMN bib_pad INTEGER NOT NULL DEFAULT 0']) {
+  // Kolone dodate kasnije (startni brojevi, majica, uplata) dodaju se samo ako ne postoje.
+  for (const sql of ['ALTER TABLE distances ADD COLUMN bib_start INTEGER', 'ALTER TABLE registrations ADD COLUMN bib INTEGER', 'ALTER TABLE distances ADD COLUMN bib_pad INTEGER NOT NULL DEFAULT 0', ...PAY_SHIRT]) {
     try {
       await db.prepare(sql).run();
     } catch {

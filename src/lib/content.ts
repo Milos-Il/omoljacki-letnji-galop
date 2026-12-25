@@ -33,3 +33,18 @@ export async function loadContent(db: any): Promise<Content> {
     img: (key) => (imgs[key] ? `/slika/${key}?v=${encodeURIComponent(imgs[key])}` : (fieldByKey.get(key)?.def ?? '')),
   };
 }
+
+/** Veličine majica iz Sadržaj → Prijava i uplata (za rute koje ne učitavaju ceo sadržaj). Bez praznih i duplih. */
+export const cleanSizes = (rows: Record<string, string>[]): string[] => [...new Set(rows.map((r) => String(r?.size ?? '').trim().slice(0, 20)).filter(Boolean))];
+
+export async function shirtSizes(db: any): Promise<string[]> {
+  const def = fieldByKey.get('signup_shirts')?.defList ?? [];
+  const row = db ? await db.prepare("SELECT value FROM content WHERE key = 'signup_shirts'").first() : null;
+  if (!row) return cleanSizes(def);
+  try {
+    const v = JSON.parse(row.value);
+    return cleanSizes(Array.isArray(v) ? v : def);
+  } catch {
+    return cleanSizes(def);
+  }
+}

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import { htmlText } from '../lib/util';
+import { cleanSizes } from '../lib/content';
 
 const state = Astro.locals.state;
 const { c, img } = Astro.locals;
@@ -9,6 +10,7 @@ const { c, img } = Astro.locals;
 const open = state.registrationOpen && state.live;
 const ok = Astro.url.searchParams.get('ok');
 const err = Astro.url.searchParams.get('err');
+const sizes = cleanSizes(Astro.locals.lst('signup_shirts'));
 const preselect = Astro.url.searchParams.get('trka');
 
 let reg: { n: string; d: string; f: number | null } | null = null;
@@ -27,6 +29,7 @@ const errors: Record<string, string> = {
   phone: 'Broj telefona nije ispravan.',
   age: 'Unesi godine između 3 i 99.',
   distance: 'Izabrana trka ne postoji.',
+  shirt: 'Izaberi veličinu majice.',
   consent: 'Za prijavu je potrebna saglasnost.',
   duplicate: 'Ovaj trkač je već prijavljen na ovu trku.',
   db: 'Došlo je do greške. Pokušaj ponovo ili nam se javi.',
@@ -106,6 +109,16 @@ const errors: Record<string, string> = {
               </div>
             </div>
           </div>
+
+          {sizes.length > 0 && (
+            <div class="field">
+              <label for="shirt">Veličina majice</label>
+              <select id="shirt" name="shirt" required>
+                <option value="">Izaberi veličinu</option>
+                {sizes.map((s) => <option value={s}>{s}</option>)}
+              </select>
+            </div>
+          )}
 
           <div class="field">
             <label for="phone">Broj telefona</label>

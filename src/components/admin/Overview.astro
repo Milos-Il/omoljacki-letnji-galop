@@ -1,0 +1,80 @@
+---
+/** Statistike i grafikoni na strani Pregled prijava. Podaci: getOverview() iz lib/admin.ts. */
+import ChartCard from './ChartCard.astro';
+import Donut from './Donut.astro';
+import EmptyState from './EmptyState.astro';
+import ProgressBar from './ProgressBar.astro';
+import StatCard from './StatCard.astro';
+import { pct1, rsd } from '../../lib/util';
+interface Props { o: Awaited<ReturnType<typeof import('../../lib/admin').getOverview>> }
+const { o } = Astro.props;
+const female = o.total - o.male;
+---
+
+<div class="ov">
+  <div class="ov-stats">
+    <StatCard label="Ukupno takmičara" value={o.total} icon="users-group" featured progress={o.total ? (o.ready / o.total) * 100 : 0} badge={pct1(o.ready, o.total)} hint={`${o.ready} spremnih od ${o.total}`} />
+    <StatCard label="Spremni" value={o.ready} icon="circle-check" />
+    <StatCard label="Prijavljeni" value={o.total - o.ready} icon="clock" tone="gold" />
+    <StatCard label="Muškarci" value={o.male} icon="gender-male" tone="blue" />
+    <StatCard label="Žene" value={female} icon="gender-female" tone="rose" />
+  </div>
+
+  <div class="ov-row two">
+    <ChartCard title="Raspodela po trkama">
+      {o.total ? <Donut items={o.races.map((r) => ({ name: r.name, n: r.total, color: r.color }))} unit="takmičara" /> : <EmptyState icon="chart-donut" title="Još nema prijava" text="Raspodela se prikazuje od prve prijave." />}
+    </ChartCard>
+    <ChartCard title="Dinamika prijava" subtitle="Ukupan broj prijava po danu">
+      <select slot="actions" id="dyn-period" aria-label="Period" autocomplete="off">
+        <option value="7">Poslednjih 7 dana</option>
+        <option value="30">Poslednjih 30 dana</option>
+        <option value="0">Sve prijave</option>
+      </select>
+      {o.total ? <div class="ui-line" id="dyn" data-days={JSON.stringify(o.days)} data-today={o.today}></div> : <EmptyState icon="chart-line" title="Još nema prijava" text="Grafikon počinje od prve prijave." />}
+    </ChartCard>
+  </div>
+
+  <div class="ov-row three">
+    <ChartCard title="Spremnost po trkama">
+      <div class="ov-bars">
+        {o.races.map((r) => <ProgressBar label={r.name} value={r.ready} max={r.total} color={r.color} text={`${r.ready} / ${r.total} · ${pct1(r.ready, r.total)}`} />)}
+        {o.races.length === 0 && <EmptyState icon="run" title="Nema unetih trka" />}
+      </div>
+    </ChartCard>
+    <ChartCard title="Polna struktura">
+      <div class="ov-split" role="img" aria-label={`Muškarci ${o.male}, žene ${female}`}>
+        {o.male > 0 && <span class="m" style={`flex-grow:${o.male}`}></span>}
+        {female > 0 && <span class="z" style={`flex-grow:${female}`}></span>}
+      </div>
+      <div class="ov-split-l">
+        <div><i class="ti ti-gender-male m" aria-hidden="true"></i><span>Muškarci<b>{o.male} ({pct1(o.male, o.total)})</b></span></div>
+        <div><i class="ti ti-gender-female z" aria-hidden="true"></i><span>Žene<b>{female} ({pct1(female, o.total)})</b></span></div>
+      </div>
+    </ChartCard>
+    <ChartCard title="Veličine majica" icon="shirt">
+      <a slot="actions" class="ov-link" href="/dashboard/sadrzaj/prijava">Uredi veličine</a>
+      {o.shirts.length ? <div class="ov-shirts">{o.shirts.map((s) => <div><span>{s.size}</span><b>{s.n}</b></div>)}</div> : <EmptyState icon="shirt" title="Nema unetih veličina" />}
+      {o.noShirt > 0 && <p class="ov-note">Bez unete veličine: {o.noShirt}</p>}
+    </ChartCard>
+  </div>
+
+  <div class="ov-row half">
+    <ChartCard title="Poslednje aktivnosti" icon="bolt">
+      {o.activity.length ? (
+        <ul class="ov-act">
+          {o.activity.map((a) => (
+            <li><i class={`ti ti-${a.kind === 'pay' ? 'cash' : 'user-plus'}`} aria-hidden="true"></i><span><b>{a.kind === 'pay' ? 'Evidentirana uplata' : 'Nova prijava'}</b> – {a.text}</span><time>{a.ago}</time></li>
+          ))}
+        </ul>
+      ) : <EmptyState icon="bolt" title="Još nema aktivnosti" />}
+    </ChartCard>
+    <ChartCard title="Finansijski pregled" icon="coins">
+      <div class="ov-money">
+        <div class="ok"><span>Ukupno uplaćeno</span><b>{rsd(o.money.paid)}</b><i class="ti ti-circle-check" aria-hidden="true"></i></div>
+        <div class="wait"><span>Očekivane uplate</span><b>{rsd(o.money.expected)}</b><i class="ti ti-clock" aria-hidden="true"></i></div>
+        <div class="due"><span>Neplaćene kotizacije</span><b>{o.money.unpaid}</b><i class="ti ti-alert-triangle" aria-hidden="true"></i></div>
+      </div>
+      {o.money.noFee.length > 0 && <p class="ov-note">Iznosi ne uključuju trke bez unete kotizacije: {o.money.noFee.join(', ')}. <a href="/dashboard/trka#distance">Unesi kotizaciju</a></p>}
+    </ChartCard>
+  </div>
+</div>

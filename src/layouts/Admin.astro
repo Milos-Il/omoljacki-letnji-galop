@@ -16,6 +16,7 @@ const errs: Record<string, string> = {
   bib: 'Startni broj mora biti ceo broj (dozvoljene su i vodeće nule).',
   age: 'Godine moraju biti između 3 i 99.',
   phone: 'Broj telefona nije ispravan.',
+  shirt: 'Izaberi veličinu majice sa liste.',
   distance: 'Izabrana trka ne postoji.',
   used: 'Ne može da se obriše: postoje prijave na ovu trku.',
   name: 'Naziv mora biti jedinstven.',
@@ -169,6 +170,9 @@ const err = Astro.url.searchParams.get('err');
         var toastEl = document.getElementById('toast'), timer;
           if (!toastEl) return;
         function toast(text, kind) {
+          // Otvoren prozor prekriva stranu, pa se obaveštenje prikazuje unutar njega.
+          var open = document.querySelector('dialog[open]:not(.closing):not(.confirm)');
+          (open || document.body).appendChild(toastEl);
           toastEl.textContent = (kind === 'ok' ? '✓ ' : '! ') + text;
           toastEl.className = 'toast ' + kind;
           toastEl.hidden = false;
@@ -181,7 +185,7 @@ const err = Astro.url.searchParams.get('err');
           else toast(msgs[m] || 'Sačuvano.', 'ok');
         };
         // Obrasci se šalju u pozadini: dugme prikazuje kružić, a rezultat dolazi kao obaveštenje.
-        var SWAP = ['add', 'delete', 'toggle', 'bulk', 'password', 'reset', 'bibswap', 'bibmove'];
+        var SWAP = ['add', 'delete', 'toggle', 'bulk', 'password', 'reset', 'bibswap', 'bibmove', 'pay'];
         document.addEventListener('submit', async function (e) {
           var form = e.target, btn = e.submitter;
           if (e.defaultPrevented || !form.matches || form.method.toLowerCase() !== 'post') return;
@@ -204,7 +208,8 @@ const err = Astro.url.searchParams.get('err');
             if (!m && (action === 'delete' || (action === 'bulk' && fd.get('op') === 'delete'))) m = 'deleted';
             // Tek ovde je sigurno da je čuvanje uspelo (vidi data-guard u adminui.js).
             if (!er) form.dispatchEvent(new CustomEvent('admin:saved', { bubbles: true }));
-            if (url.pathname !== location.pathname) { location.href = res.url; return; }
+            // Zauzet startni broj traži odluku, pa se strana učitava sa upozorenjem.
+            if (url.pathname !== location.pathname || url.searchParams.has('conflict')) { location.href = res.url; return; }
             // Kod greške se sadržaj ne zamenjuje, da uneti podaci ostanu u formi.
             if (swap && !er) {
               var html = await res.text();

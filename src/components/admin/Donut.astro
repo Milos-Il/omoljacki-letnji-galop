@@ -1,0 +1,34 @@
+---
+/** Prstenasti grafikon sa legendom (naziv, broj, procenat). SVG se crta na serveru. */
+import { pct1 } from '../../lib/util';
+interface Props { items: { name: string; n: number; color: string }[]; unit: string }
+const { items, unit } = Astro.props;
+const total = items.reduce((s, x) => s + x.n, 0);
+const R = 46, C = 2 * Math.PI * R;
+const shown = items.filter((x) => x.n > 0);
+const gap = shown.length > 1 ? 2 : 0;
+let at = 0;
+const arcs = shown.map((x) => {
+  const len = (x.n / total) * C;
+  const a = { ...x, len: Math.max(1, len - gap), off: -at };
+  at += len;
+  return a;
+});
+---
+
+<div class="ui-donut">
+  <svg viewBox="0 0 120 120" role="img" aria-label={items.map((x) => `${x.name}: ${x.n}`).join(', ')}>
+    <g transform="rotate(-90 60 60)" fill="none" stroke-width="22">
+      {arcs.map((a) => (
+        <circle cx="60" cy="60" r={R} stroke={a.color} stroke-dasharray={`${a.len} ${C - a.len}`} stroke-dashoffset={a.off}><title>{a.name}: {a.n} ({pct1(a.n, total)})</title></circle>
+      ))}
+    </g>
+    <text x="60" y="61" text-anchor="middle" class="ui-donut-n">{total}</text>
+    <text x="60" y="74" text-anchor="middle" class="ui-donut-u">{unit}</text>
+  </svg>
+  <ul>
+    {items.map((x) => (
+      <li><span class="dot" style={`background:${x.color}`}></span><span class="nm">{x.name}</span><span class="v"><b>{x.n}</b> ({pct1(x.n, total)})</span></li>
+    ))}
+  </ul>
+</div>

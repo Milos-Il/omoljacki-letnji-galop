@@ -132,6 +132,7 @@ export const FIELDS: Field[] = [
   { page: 'prijava', key: 'signup_hero_title', label: 'Naslov (novi red = prelom reda)', type: 'textarea', def: 'Prijavi se\nza trku' },
   { page: 'prijava', key: 'signup_hero_text', label: 'Kratak tekst ispod naslova', type: 'textarea', def: 'Popuni podatke za prijavu. Traje manje od minuta.' },
 
+  list('prijava', 'signup_shirts', 'Veličine majica', [{ k: 'size', label: 'Veličina', type: 'text' }], ['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((size) => ({ size })), 'Dodaj veličinu', 'Ponuđene veličine u padajućem meniju na prijavi, ovim redom. Možeš da dodaš i dečije (npr. „Dečija 128“). Ako obrišeš sve, polje se ne prikazuje na prijavi.'),
   { page: 'prijava', key: 'signup_consent', label: 'Tekst saglasnosti uz obrazac (iza njega stoji veza do Politike privatnosti)', type: 'textarea', def: 'Saglasan/saglasna sam sa pravilima trke i obradom mojih ličnih podataka radi organizacije trke. Za maloletne učesnike potvrđujem da sam roditelj ili staratelj i da dajem saglasnost za učešće.' },
   { page: 'prijava', key: 'signup_ok_title', label: 'Poruka posle prijave', type: 'text', def: 'Prijava je primljena.' },
   { page: 'prijava', key: 'signup_ok_text', label: 'Objašnjenje statusa posle prijave', type: 'textarea', def: 'Tvoj status je „Prijavljen“. Kada potvrdimo uplatu kotizacije, status postaje „Spreman“. Javićemo se na broj telefona koji si ostavio.' },
@@ -177,7 +178,7 @@ export const FIELDS: Field[] = [
   { page: 'privatnost', key: 'privacy_org', label: 'Naziv organizatora (koristi se i u Pravilima trke)', type: 'text', def: 'Organizator Omoljačkog letnjeg galopa', hint: 'Unesi pun naziv udruženja ili firme koja organizuje trku. Tekst ispod je predlog: pre objave ga proveri sa pravnikom.' },
   list('privatnost', 'privacy_sections', 'Odeljci', [{ k: 'title', label: 'Naslov', type: 'text' }, { k: 'text', label: 'Tekst (novi red = nov pasus)', type: 'textarea' }], [
     { title: 'Ko obrađuje podatke', text: 'Rukovalac podacima je {organizator}, Omoljica, Pančevo. Kontakt za sva pitanja o podacima: {email}.' },
-    { title: 'Koje podatke prikupljamo', text: 'Pri prijavi: ime i prezime, godine, pol, broj telefona, izabrana trka i vreme prijave. Preko kontakt obrasca: ime, e-adresa i sadržaj poruke.' },
+    { title: 'Koje podatke prikupljamo', text: 'Pri prijavi: ime i prezime, godine, pol, broj telefona, veličina majice, izabrana trka i vreme prijave. Uz prijavu vodimo i evidenciju o uplati kotizacije. Preko kontakt obrasca: ime, e-adresa i sadržaj poruke.' },
     { title: 'Zašto ih koristimo', text: 'Podatke koristimo samo za organizaciju trke: evidenciju prijava, razvrstavanje po kategorijama, potvrdu uplate kotizacije, javljanje učesnicima u vezi sa trkom i objavu rezultata.' },
     { title: 'Pravni osnov', text: 'Podatke obrađujemo na osnovu tvoje saglasnosti, koju daješ pri prijavi. Za maloletne učesnike saglasnost daje roditelj ili staratelj.' },
     { title: 'Ko ima pristup', text: 'Podacima pristupaju samo ovlašćena lica organizatora. Ne prodajemo ih i ne objavljujemo spisak prijavljenih sa brojevima telefona. Sajt i baza podataka rade na infrastrukturi kompanije Cloudflare. U rezultatima trke mogu biti objavljeni ime, prezime, distanca i ostvareno vreme.' },
