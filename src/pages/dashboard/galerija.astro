@@ -1,4 +1,5 @@
 ---
+import PageHeader from '../../components/admin/PageHeader.astro';
 import Admin from '../../layouts/Admin.astro';
 
 const db = (Astro.locals as any).runtime?.env?.DB;
@@ -32,7 +33,7 @@ const year = new Date().getFullYear() - 1;
 ---
 
 <Admin title="Galerija" active="galerija">
-  <h1>Galerija</h1>
+  <PageHeader title="Galerija" subtitle="Upravljanje albumima i fotografijama" icon="photo" />
 
   <div class="card">
     <h2 style="margin-top:0">Albumi</h2>

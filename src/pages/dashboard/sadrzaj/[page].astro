@@ -1,4 +1,5 @@
 ---
+import PageHeader from '../../../components/admin/PageHeader.astro';
 import Admin from '../../../layouts/Admin.astro';
 import ListRow from '../../../components/ListRow.astro';
 import { FIELDS, PAGES } from '../../../data/fields';
@@ -24,9 +25,11 @@ const pageUrl = ({ pocetna: '/', partneri: '/postani-partner', opste: '/kontakt'
 ---
 
 <Admin title={`Sadržaj: ${PAGES[page]}`} active="sadrzaj">
-  <h1>Sadržaj: {PAGES[page]}</h1>
+  <PageHeader title={`Sadržaj – ${PAGES[page]}`} subtitle="Uređivanje sadržaja stranice" icon="file-text">
+    <a href={pageUrl} target="_blank" rel="noopener" class="btn"><i class="ti ti-eye" aria-hidden="true"></i>Pregled sajta</a>
+  </PageHeader>
   <p style="margin-bottom:18px;color:var(--muted)">
-    Izmene se odmah vide na sajtu (<a href={pageUrl} target="_blank" rel="noopener">otvori stranicu ↗</a>). Prazno polje znači da se koristi početni tekst.
+    Izmene se odmah vide na sajtu. Prazno polje znači da se koristi početni tekst.
   </p>
 
   <div class="card">

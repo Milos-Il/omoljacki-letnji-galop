@@ -1,6 +1,6 @@
 # Redizajn administratorskog panela – evidencija rada
 
-Ažurirano: 2026-12-25 (faza 1 završena, čeka korisnikov test i odobrenje za fazu 2). Opšti kontekst projekta: `PROJECT_CONTEXT.md`.
+Ažurirano: 2026-12-26 (faza 2 završena, čeka korisnikov test i odobrenje za fazu 3). Opšti kontekst projekta: `PROJECT_CONTEXT.md`.
 Ne upisivati lozinke, tokene, secrets ni lične podatke takmičara.
 
 ## 1. Cilj
@@ -53,8 +53,8 @@ Podaci koji već postoje: `created_at`, `status`, `gender`, `distance`, `fee`, `
 ## 7. Faze
 | # | Faza | Stanje |
 |---|---|---|
-| 1 | Globalni theme, CSS promenljive, zajedničke komponente | **završeno**, čeka test korisnika |
-| 2 | Desktop sidebar, mobilna navigacija, globalni layout | nije početo |
+| 1 | Globalni theme, CSS promenljive, zajedničke komponente | **završeno** |
+| 2 | Desktop sidebar, mobilna navigacija, globalni layout | **završeno**, čeka test korisnika (odeljak 8a) |
 | 3 | Pregled prijava, statistike, grafikoni | nije početo |
 | 4 | Trka | nije početo |
 | 5 | Univerzalni editor sadržaja + sve stranice Sadržaja | nije početo |
@@ -84,6 +84,16 @@ Usput: kad server odbije podatke, sadržaj strane se ne zamenjuje, pa uneti poda
 
 **Izmenjeni fajlovi:** `src/styles/admin.css`, `src/layouts/Admin.astro`, `public/js/adminui.js`, `src/pages/dashboard/{index,trka,galerija}.astro`, `src/pages/dashboard/sadrzaj/[page].astro`.
 
+## 8a. Faza 2 – šta je urađeno
+- **Desktop (od 821 px):** sidebar uz levu ivicu, pune visine: logo, naziv, sve postojeće stavke, Sajt, Odjava i trkači na dnu (`public/img/panel-trkaci.svg`, sopstveni crtež). Trkači se prikazuju samo kad ima mesta (kriju se uz otvoren podmeni ili na niskom ekranu). Sadržaj koristi punu širinu, najviše 1720 px.
+- **Telefon i tablet (do 820 px):** zaglavlje sa logom i hamburgerom, ceo meni u panelu zdesna, donja traka Prijave / Trka / Sadržaj / Poruke sa brojem nepročitanih. Safe-area, zaključan skrol i vraćanje fokusa kad se meni zatvori.
+- **Zaglavlja strana:** `PageHeader` (ikonica, naslov, podnaslov) na svih 6 vrsta strana; u Sadržaju dugme „Pregled sajta".
+- Podmeni „Sadržaj" se više ne zatvara klikom bilo gde na strani. Pri promeni strane bledi samo sadržaj, meni ostaje miran.
+- Logo i naziv i na strani za prijavu. Navigacioni CSS je sada u jednom bloku u `admin.css` (tri stara sloja uklonjena).
+- **Fajlovi:** `Admin.astro`, `admin.css`, `adminfx.js`, `panel-trkaci.svg`, zaglavlja u `index`, `trka`, `galerija`, `poruke`, `korisnici`, `sadrzaj/[page]`.
+- **Testirano lokalno (Chromium):** navigacija, meni i donja traka; ponovo 22/22 funkcionalne provere; 16 strana × 7 širina bez preliva; javni sajt nepromenjen (26 poređenja). Nije testirano: pravi telefon, Safari, Firefox.
+- **Zlatni logo:** korisnik ga šalje kasnije, kad se budu detaljno uređivale stranice prema slikama. Do tada crni logo na zlatnom krugu.
+
 ## 9. Rezultati testiranja faze 1
 Lokalna kopija (Wrangler + lokalna D1, izmišljeni podaci), Chromium. Produkcija nije korišćena za testove.
 - Lokalni `npm run build`: prolazi.
@@ -106,7 +116,7 @@ Lokalna kopija (Wrangler + lokalna D1, izmišljeni podaci), Chromium. Produkcija
 - Grane `backup-before-redesign` i `new-branch` se ne diraju.
 
 ## 12. Sledeći konkretan zadatak
-Sačekati da korisnik testira fazu 1 i odobri **fazu 2** (desktop sidebar sa logom, nazivom i siluetama trkača; mobilni header i donja navigacija; korišćenje cele širine). Tražiti originalni zlatni logo. Stavke sa slika bez postojeće rute (Trkači, Statistika, Uplate, Mejlovi, Postavke) se ne dodaju.
+Sačekati da korisnik testira fazu 2 i odobri **fazu 3** (Pregled prijava: statistike, grafikoni kao sopstveni SVG, odbrojavanje, kartice takmičara na telefonu, `StatusBadge`). Pre početka pitati za status uplate i veličinu majice, jer traže izmenu baze. Stavke sa slika bez postojeće rute (Trkači, Statistika, Uplate, Mejlovi, Postavke) se ne dodaju.
 
-Lokalno testiranje: `npm install`, `npm run build`, `npx wrangler dev --local` (pravi praznu lokalnu bazu).
-Poslednji commit sa kodom redizajna: „Redesign phase 1: cream/green theme…" (vidi `git log`).
+Lokalno testiranje: `npm install`, `ADMIN_INITIAL_PASSWORD=…` u `.dev.vars`, `npm run build`, `npx wrangler dev --local` (pravi praznu lokalnu bazu).
+Poslednji commit sa kodom redizajna: „Redesign phase 2…" (vidi `git log`).

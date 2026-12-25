@@ -1,4 +1,5 @@
 ---
+import PageHeader from '../../components/admin/PageHeader.astro';
 import Admin from '../../layouts/Admin.astro';
 import { formatDbDate } from '../../lib/util';
 
@@ -7,7 +8,7 @@ const messages: any[] = db ? (await db.prepare('SELECT * FROM messages ORDER BY 
 ---
 
 <Admin title="Poruke" active="poruke">
-  <h1>Poruke</h1>
+  <PageHeader title="Poruke" subtitle="Poruke i upiti posetilaca sajta" icon="message-circle" />
   {!db && <div class="msg err">Baza nije povezana.</div>}
   {db && messages.length === 0 && <div class="msg">Još nema poruka sa kontakt forme.</div>}
   {

@@ -1,4 +1,5 @@
 ---
+import PageHeader from '../../components/admin/PageHeader.astro';
 import Admin from '../../layouts/Admin.astro';
 import { listRegistrations } from '../../lib/admin';
 import { fmtBib, formatDbDate, genderLabel, statusLabel } from '../../lib/util';
@@ -34,8 +35,8 @@ const exportUrl = '/api/admin/export' + Astro.url.search;
 const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
 ---
 
-<Admin title="Prijave" active="prijave">
-  <h1>Prijave</h1>
+<Admin title="Pregled prijava" active="prijave">
+  <PageHeader title="Pregled prijava" subtitle="Statistika i lista takmičara" icon="clipboard-list" />
 
   {!db && <div class="msg err">Baza nije povezana. Prijave će se videti kada se poveže D1 baza.</div>}
 

@@ -1,4 +1,5 @@
 ---
+import PageHeader from '../../components/admin/PageHeader.astro';
 import Admin from '../../layouts/Admin.astro';
 import { formatDbDate } from '../../lib/util';
 
@@ -8,7 +9,7 @@ const users: any[] = db ? (await db.prepare('SELECT id, username, must_change, c
 ---
 
 <Admin title="Korisnici" active="korisnici">
-  <h1>Korisnici dashboarda</h1>
+  <PageHeader title="Korisnici" subtitle="Upravljanje pristupom i korisnicima panela" icon="users" />
   <p style="margin-bottom:18px;color:var(--muted)">Svako ko ovde ima nalog može da uđe na <code>/dashboard</code>. Prijavljen si kao <strong>{me?.username}</strong>.</p>
 
   <div class="card">

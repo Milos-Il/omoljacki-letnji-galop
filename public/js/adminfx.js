@@ -1,7 +1,7 @@
 /* Animacije dashboarda: padajući meni, mobilni meni, prozor, prelazi između strana. */
 (function () {
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var mobile = function () { return true; }; /* podmeni je uvek u toku sadržaja (ne lebdi) */
+  var mobile = function () { return true; }; /* podmeni je uvek u toku sadržaja (ne lebdi, pa se ne zatvara klikom sa strane) */
 
   /* Meni "Sadržaj": animirano otvaranje i zatvaranje */
   function ddOpen(d) {
@@ -41,10 +41,6 @@
       if (d.hasAttribute('open') && !d.__closing) ddClose(d); else ddOpen(d);
       return;
     }
-    document.querySelectorAll('details.dd[open]').forEach(function (d) { if (!d.contains(e.target)) ddClose(d); });
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') document.querySelectorAll('details.dd[open]').forEach(ddClose);
   });
 
   /* Prozori: animirano zatvaranje (dugme, klik van prozora, Escape) */
