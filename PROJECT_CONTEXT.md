@@ -136,7 +136,7 @@ Prijava: `/dashboard/login`. Navigacija: Prijave, Trka, Sadržaj (podmeni), Gale
 Tabele: `event` (jedan red, id=1: name, race_date, registration_open) · `distances` (slug, name, label, distance, cutoff, fee, sort, bib_start, bib_pad) · `categories` (name, age_from, age_to) · `registrations` (first_name, last_name, distance_id, distance_name, age, gender `M|Z`, phone, category, consent, status `prijavljen|spreman`, created_at, bib) · `settings` (key/value; `session_secret`) · `admin_users` (username NOCASE unique, password_hash, ver, must_change, created_at) · `content` (key/value; liste kao JSON) · `site_images` (key, base64 data) · `routes` (distance_id, gpx, points, km, gain, loss, lo, hi) · `albums` (year, title) · `photos` (album_id, thumb, full – base64, w, h) · `photo_races` · `messages` (name, email, body, is_read, created_at).
 Indeksi: `idx_reg_bib` (jedinstven, parcijalni), `idx_photos_album`.
 **Ne postoje:** polje za email takmičara, veličinu majice, status uplate, uloge korisnika, istorija promena (audit log), arhiviranje poruka.
-Početno punjenje (samo pri prvom pokretanju): podrazumevane trke iz `site.ts`, kategorije, događaj, korisnik sa početnom lozinkom.
+Početno punjenje (samo pri prvom pokretanju): podrazumevane trke iz `site.ts`, kategorije, događaj, korisnik `admin` ako postoji secret `ADMIN_INITIAL_PASSWORD`.
 Napomena: slike i fotografije su u D1 kao base64 (limit reda 2 MB); za veći broj fotografija planirano je prelaženje na R2 (nije urađeno).
 
 ### Autentifikacija i bezbednost [P]
@@ -145,7 +145,8 @@ Napomena: slike i fotografije su u D1 kao base64 (limit reda 2 MB); za veći bro
 - Neuspešan login ima kašnjenje 500 ms. **Nema rate-limit-a ni zaključavanja naloga.**
 - Panel i `/api/admin` odgovaraju `noindex` i `no-store`. Svi nalozi imaju iste privilegije (nema uloga). Autorizacija se proverava u middleware-u (ne samo skrivanjem dugmadi).
 - Lični podaci (imena, telefoni) se nikada ne prikazuju javno.
-- Nema promenljivih okruženja za lozinke ni drugih secrets-a. Jedini binding je `DB`.
+- Nalog sa početnom lozinkom (`must_change = 1`) je zaključan na `/dashboard/nova-lozinka` dok je ne promeni.
+- Opcioni secret `ADMIN_INITIAL_PASSWORD` (samo za prvi nalog u praznoj bazi). Jedini binding je `DB`.
 
 ---
 

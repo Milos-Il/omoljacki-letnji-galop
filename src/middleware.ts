@@ -19,7 +19,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   if (db) {
     try {
-      await ensure(db);
+      await ensure(db, env.ADMIN_INITIAL_PASSWORD);
     } catch (e) {
       console.error('DB init failed', e);
     }
@@ -29,9 +29,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
     try {
       const token = await verifyToken(await getSecret(db), context.cookies.get('adm')?.value);
       if (token) {
-        const u = await db.prepare('SELECT id, username, ver FROM admin_users WHERE id = ?').bind(token.uid).first();
+        const u = await db.prepare('SELECT id, username, ver, must_change FROM admin_users WHERE id = ?').bind(token.uid).first();
         if (u && u.ver === token.ver) {
-          context.locals.admin = { id: u.id, username: u.username };
+          context.locals.admin = { id: u.id, username: u.username, mustChange: u.must_change === 1 };
           context.locals.isAdmin = true;
           const c = await db.prepare('SELECT COUNT(*) AS n FROM admin_users WHERE must_change = 1').first();
           context.locals.isDefaultCreds = (c?.n ?? 0) > 0;
@@ -44,6 +44,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   if (isAdminArea && !isLogin && !context.locals.isAdmin) {
     return isApi ? new Response('Unauthorized', { status: 401 }) : context.redirect('/dashboard/login');
+  }
+
+  // Dok ima početnu lozinku, nalog može samo da je promeni ili da se odjavi (korisnik.ts dodatno proverava akciju).
+  if (isAdminArea && !isLogin && context.locals.admin?.mustChange) {
+    const allowed = path === '/dashboard/nova-lozinka' || path === '/api/admin/korisnik' || path === '/api/admin/logout';
+    if (!allowed) return isApi ? new Response('Password change required', { status: 403 }) : context.redirect('/dashboard/nova-lozinka');
   }
 
   if (!isAdminArea && !isApi && !isMedia) {

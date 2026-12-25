@@ -42,9 +42,9 @@ const DEFAULT_CATEGORIES: [string, number, number][] = [
 let ready: Promise<void> | null = null;
 
 /** Pravi tabele (ako ne postoje) i puni početne podatke samo pri prvom pokretanju. */
-export function ensure(db: any): Promise<void> {
+export function ensure(db: any, initialPassword?: string): Promise<void> {
   if (!ready) {
-    ready = init(db).catch((e) => {
+    ready = init(db, initialPassword).catch((e) => {
       ready = null;
       throw e;
     });
@@ -52,7 +52,7 @@ export function ensure(db: any): Promise<void> {
   return ready;
 }
 
-async function init(db: any) {
+async function init(db: any, initialPassword?: string) {
   await db.batch(SCHEMA.map((s) => db.prepare(s)));
 
   // Startni brojevi (dodato kasnije): kolone se dodaju samo ako ne postoje.
@@ -71,12 +71,15 @@ async function init(db: any) {
   const rnd = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, '0')).join('');
   await db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('session_secret', ?)").bind(rnd).run();
 
-  // Prvi korisnik: admin / admin (mora se promeniti). Pravi se samo dok nema nijednog korisnika.
+  // Prvi korisnik (admin) pravi se samo u praznoj bazi, sa lozinkom iz Cloudflare secret-a ADMIN_INITIAL_PASSWORD.
+  // U kodu namerno nema podrazumevane lozinke, jer je repozitorijum javan. Pri prvoj prijavi mora da se promeni.
   const users = await db.prepare('SELECT COUNT(*) AS n FROM admin_users').first();
   if (!users || users.n === 0) {
-    await db
+    if (!initialPassword || initialPassword.length < 10) {
+      console.warn('Nema korisnika panela: podesi secret ADMIN_INITIAL_PASSWORD (najmanje 10 znakova).');
+    } else await db
       .prepare("INSERT OR IGNORE INTO admin_users (username, password_hash, must_change) VALUES ('admin', ?, 1)")
-      .bind(await hashPassword('admin'))
+      .bind(await hashPassword(initialPassword))
       .run();
   }
 

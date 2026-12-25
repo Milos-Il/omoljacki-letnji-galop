@@ -1,0 +1,40 @@
+---
+import Admin from '../../layouts/Admin.astro';
+
+const me = Astro.locals.admin;
+if (!me?.mustChange) return Astro.redirect('/dashboard/korisnici');
+const msgs: Record<string, string> = {
+  current: 'Trenutna lozinka nije tačna.',
+  short: 'Nova lozinka mora imati najmanje 6 znakova.',
+  same: 'Nova lozinka mora da se razlikuje od početne.',
+};
+const err = Astro.url.searchParams.get('err');
+---
+
+<Admin title="Nova lozinka" bare>
+  <div class="login">
+    <h1>Postavi svoju lozinku</h1>
+    <p style="font-size:14px;color:var(--muted)">Nalog <strong>{me.username}</strong> još ima početnu lozinku. Panel se otključava čim je promeniš.</p>
+    {err && <div class="msg err" style="margin:14px 0 0">{msgs[err] ?? 'Proveri unete podatke.'}</div>}
+    <form method="post" action="/api/admin/korisnik" class="f" id="np-form">
+      <input type="hidden" name="action" value="password" />
+      <input type="hidden" name="id" value={me.id} />
+      <label for="np-cur">Trenutna lozinka</label>
+      <input id="np-cur" name="current" type="password" autocomplete="current-password" required autofocus />
+      <label for="np-new">Nova lozinka (najmanje 6 znakova)</label>
+      <input id="np-new" name="password" type="password" autocomplete="new-password" minlength="6" maxlength="100" required />
+      <label for="np-rep">Ponovi novu lozinku</label>
+      <input id="np-rep" type="password" autocomplete="new-password" maxlength="100" required />
+      <button type="submit" class="btn gold">Sačuvaj i uđi u panel</button>
+    </form>
+    <form method="post" action="/api/admin/logout"><button type="submit" class="btn">Odjavi se</button></form>
+  </div>
+</Admin>
+
+<script is:inline>
+  (function () {
+    var a = document.getElementById('np-new'), b = document.getElementById('np-rep');
+    function check() { b.setCustomValidity(a.value === b.value ? '' : 'Lozinke nisu iste.'); }
+    a.addEventListener('input', check); b.addEventListener('input', check);
+  })();
+</script>

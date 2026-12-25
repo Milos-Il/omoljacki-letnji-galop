@@ -92,13 +92,11 @@ Lokalna kopija (Wrangler + lokalna D1, izmišljeni podaci), Chromium. Produkcija
 - Javni sajt: 13 strana × 2 širine pre/posle, isti HTML i CSS i isti izgled (osim šuma iscrtavanja od 3 piksela na `/kontakt`, koji postoji i u staroj verziji). `admin.css` se ne učitava na javnim stranama.
 - **Nije testirano:** pravi telefon, Safari/iPhone, Firefox, otpremanje slika u Sadržaju, izgled `ui-*` komponenti na stranicama.
 
-## 10. Prioritetan bezbednosni zadatak (čeka odobrenje)
-Repo je javan, a početna lozinka panela stoji u kodu i u `README.md`. Autentifikacija nije menjana.
-1. **Odmah, korisnik:** promeniti početnu lozinku (Dashboard → Korisnici).
-2. **Predlog koda:** dok nalog ima `must_change = 1`, middleware pušta samo stranu za promenu lozinke (kolona već postoji, bez izmene baze).
-3. **Predlog koda:** za novu, praznu bazu početna lozinka iz Cloudflare secret-a umesto iz koda; ukloniti je iz `README.md` i trake upozorenja.
-4. **Predlog:** ograničenje broja neuspešnih prijava (Turnstile ili brojač; brojač traži bazu) i minimum od 10 znakova za lozinku.
-5. **Opciono:** repo prebaciti u privatni.
+## 10. Bezbednost: početna lozinka (odobreno i urađeno 2026-12-26)
+- Nalog sa `must_change = 1` može samo da promeni lozinku (`/dashboard/nova-lozinka`) ili da se odjavi; sve ostale strane i API rute panela su mu zatvorene (`middleware.ts` + `korisnik.ts`). Bez izmene baze.
+- U kodu više nema početne lozinke. Za novu, praznu bazu čita se secret `ADMIN_INITIAL_PASSWORD` (vidi `README.md`). Postojeća baza i nalozi se ne menjaju i secret im ne treba.
+- **Ostaje na korisniku:** promeniti lozinku na sajtu ako je još početna (stara vrednost je i dalje vidljiva u Git istoriji). Opciono: repo prebaciti u privatni.
+- **Čeka odobrenje:** ograničenje broja neuspešnih prijava (Turnstile ili brojač; brojač traži bazu).
 
 ## 11. Poznati problemi (postojali i pre redizajna)
 - „Označi kao pročitano" sačuva, ali se poruka i broj u meniju osveže tek posle učitavanja strane (faza 7).

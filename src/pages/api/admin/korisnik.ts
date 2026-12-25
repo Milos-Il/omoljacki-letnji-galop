@@ -6,12 +6,15 @@ import { int, str } from '../../../lib/util';
 export const POST: APIRoute = async ({ request, locals, cookies, redirect, url }) => {
   const db = (locals as any).runtime?.env?.DB;
   const me = locals.admin;
-  const back = (q: string) => redirect(`/dashboard/korisnici?${q}`, 303);
+  const back = (q: string) => redirect(`/dashboard/${me?.mustChange && q.startsWith('err=') ? 'nova-lozinka' : 'korisnici'}?${q}`, 303);
   if (!db || !me) return back('err=db');
 
   const fd = await request.formData();
   const action = str(fd, 'action', 10);
   const id = int(fd, 'id');
+
+  // Sa početnom lozinkom je dozvoljeno samo da promeniš sopstvenu.
+  if (me.mustChange && !(action === 'password' && id === me.id)) return back('err=invalid');
 
   if (action === 'add') {
     const username = str(fd, 'username', 30).toLowerCase();
@@ -35,6 +38,7 @@ export const POST: APIRoute = async ({ request, locals, cookies, redirect, url }
 
     // Za sopstvenu lozinku traži se trenutna.
     if (id === me.id && !(await checkPassword(str(fd, 'current', 100), target.password_hash))) return back('err=current');
+    if (me.mustChange && (await checkPassword(password, target.password_hash))) return back('err=same');
 
     const ver = target.ver + 1;
     await db

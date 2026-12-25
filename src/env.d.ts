@@ -2,6 +2,7 @@
 
 type Runtime = import('@astrojs/cloudflare').Runtime<{
   DB?: any;
+  ADMIN_INITIAL_PASSWORD?: string; // samo za prvi nalog u praznoj bazi
 }>;
 
 declare namespace App {
@@ -12,6 +13,6 @@ declare namespace App {
     lst: (key: string) => Record<string, string>[];
     isAdmin: boolean;
     isDefaultCreds: boolean; // true dok neki korisnik još ima početnu lozinku
-    admin: { id: number; username: string } | null;
+    admin: { id: number; username: string; mustChange: boolean } | null; // mustChange: panel je zaključan dok ne promeni početnu lozinku
   }
 }

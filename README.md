@@ -34,9 +34,11 @@ Bez baze (lokalno) sajt koristi podatke iz `src/data/site.ts`, a dashboard prika
 
 ### Korisnici dashboarda
 
-Korisnici su u bazi (tabela `admin_users`, lozinke su PBKDF2 hash). Pri prvom pokretanju pravi se `admin` / `admin`
-i dashboard prikazuje upozorenje dok se lozinka ne promeni (Dashboard → Korisnici). Tamo se dodaju i brišu ostali korisnici.
-Ne postoje promenljive okruženja za lozinke.
+Korisnici su u bazi (tabela `admin_users`, lozinke su PBKDF2 hash). Dodaju se i brišu u Dashboard → Korisnici.
+
+Samo za novu, praznu bazu: pre prvog otvaranja podesiti Cloudflare secret `ADMIN_INITIAL_PASSWORD` (najmanje 10 znakova).
+Tada se pravi korisnik `admin` sa tom lozinkom. Pri prvoj prijavi panel traži novu lozinku i ne pušta dalje dok se ne promeni,
+a secret posle toga može da se obriše. Lozinka se nikad ne upisuje u kod. Lokalno: ista promenljiva u `.dev.vars`.
 
 ### Galerija
 

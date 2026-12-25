@@ -23,6 +23,7 @@ const errs: Record<string, string> = {
   short: 'Lozinka mora imati najmanje 6 znakova.',
   taken: 'To korisničko ime već postoji.',
   current: 'Trenutna lozinka nije tačna.',
+  same: 'Nova lozinka mora da se razlikuje od početne.',
   self: 'Ne možeš obrisati sopstveni nalog.',
   last: 'Mora ostati bar jedan korisnik.',
   file: 'Fotografija nije prihvaćena (samo JPEG, ograničena veličina).',
@@ -104,7 +105,7 @@ const err = Astro.url.searchParams.get('err');
       {
         !bare && Astro.locals.isDefaultCreds && (
           <div class="warn">
-            <strong>Upozorenje:</strong> neki korisnik još ima početnu lozinku (admin / admin). Pre otvaranja prijava promeni je u{' '}
+            <strong>Upozorenje:</strong> neki korisnik još ima početnu lozinku. Promeni je ili obriši taj nalog u{' '}
             <a href="/dashboard/korisnici">Korisnici</a>.
           </div>
         )
