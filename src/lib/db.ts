@@ -1,6 +1,7 @@
 import { races as defaultRaces, site } from '../data/site';
 import type { Race } from '../data/site';
 import { hashPassword } from './auth';
+import { VERSIONS, saveVersions } from './images';
 import { rsd } from './util';
 
 export type State = {
@@ -83,6 +84,8 @@ async function init(db: any, initialPassword?: string) {
     .prepare('CREATE UNIQUE INDEX IF NOT EXISTS idx_reg_bib ON registrations (distance_id, bib) WHERE bib IS NOT NULL')
     .run();
 
+  if (!(await db.prepare('SELECT 1 FROM content WHERE key = ?').bind(VERSIONS).first())) await saveVersions(db);
+
   // Tajni ključ za potpisivanje sesija (generiše se jednom).
   const rnd = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, '0')).join('');
   await db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('session_secret', ?)").bind(rnd).run();
@@ -132,9 +135,13 @@ function fallbackState(): State {
 export async function getState(db: any): Promise<State> {
   if (!db) return fallbackState();
   try {
-    const ev = await db.prepare('SELECT name, race_date, registration_open FROM event WHERE id = 1').first();
-    const ds = await db.prepare('SELECT * FROM distances ORDER BY sort, id').all();
-    const cnt = await db.prepare('SELECT COUNT(*) AS n FROM registrations').first();
+    // Jedan odlazak do baze umesto tri
+    const [e, ds, n] = await db.batch([
+      db.prepare('SELECT name, race_date, registration_open FROM event WHERE id = 1'),
+      db.prepare('SELECT * FROM distances ORDER BY sort, id'),
+      db.prepare('SELECT COUNT(*) AS n FROM registrations'),
+    ]);
+    const ev = e.results[0], cnt = n.results[0];
     const allRaces: Race[] = (ds.results as any[]).map((d) => ({
       id: d.id,
       slug: d.slug,
@@ -143,6 +150,7 @@ export async function getState(db: any): Promise<State> {
       distance: d.distance,
       cutoff: d.cutoff,
       fee: d.fee == null ? null : d.fee === 0 ? 'Besplatno' : rsd(d.fee),
+      amount: d.fee,
       visible: d.visible !== 0,
     }));
     const races = allRaces.filter((r) => r.visible);

@@ -1,4 +1,5 @@
 ---
+import Icon from '../components/Icon.astro';
 import Base from '../layouts/Base.astro';
 import IconRow from '../components/IconRow.astro';
 import PageHero from '../components/PageHero.astro';
@@ -9,7 +10,7 @@ const benefits = lst('partners_benefits') as any[];
 const email = c('site_email');
 ---
 
-<Base title="Postani partner" description="Postani sponzor ili partner Omoljačkog letnjeg galopa.">
+<Base seo="partners">
   <PageHero crumb="Postani partner" title={htmlText(c('partners_hero_title'))} text={c('partners_hero_text')} bg={img('partners_hero_img')} />
 
   <section class="section">
@@ -20,20 +21,20 @@ const email = c('site_email');
           <h2 class="display h2">{c('partners_title')}</h2>
           <p class="gap" set:html={htmlText(c('partners_text'))} />
         </div>
-        <img class="brush" src={img('partners_photo_img')} alt={c('partners_photo_alt')} width="1000" height="600" loading="lazy" decoding="async" />
+        <img class="brush" src={img('partners_photo_img')} srcset={Astro.locals.srcset(img('partners_photo_img'))} sizes="(min-width: 900px) 600px, 100vw" alt={c('partners_photo_alt')} width="1000" height="600" loading="lazy" decoding="async" />
       </div>
       {benefits.length > 0 && <div class="gold-icons"><IconRow items={benefits} fallback="star" /></div>}
     </div>
   </section>
 
   <section class="pack last">
-    <div class="pack-img"><img src={img('partners_cta_img')} alt={c('partners_cta_alt')} width="1200" height="800" loading="lazy" decoding="async" /></div>
+    <div class="pack-img"><img src={img('partners_cta_img')} srcset={Astro.locals.srcset(img('partners_cta_img'))} sizes="(min-width: 900px) 600px, 100vw" alt={c('partners_cta_alt')} width="1200" height="800" loading="lazy" decoding="async" /></div>
     <div class="pack-in">
       <h2 class="display h2">{c('partners_cta_title')}</h2>
       {c('partners_cta_text') && <p class="pack-t">{c('partners_cta_text')}</p>}
       <div class="pack-c">
-        <a href="/kontakt#povratne-informacije" class="btn btn-gold">{c('partners_cta_btn')}<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
-        {email && <a href={`mailto:${email}`} class="pack-m"><i class="ti ti-mail" aria-hidden="true"></i>{email}</a>}
+        <a href="/kontakt#povratne-informacije" class="btn btn-gold">{c('partners_cta_btn')}<Icon name="arrow-right" /></a>
+        {email && <a href={`mailto:${email}`} class="pack-m"><Icon name="mail" />{email}</a>}
       </div>
     </div>
   </section>

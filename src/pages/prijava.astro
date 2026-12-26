@@ -1,4 +1,5 @@
 ---
+import Icon from '../components/Icon.astro';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import { cleanSizes } from '../lib/content';
@@ -45,7 +46,7 @@ const picked =
   state.races.find((r) => String(r.id) === old.distance_id) ?? state.races.find((r) => r.slug === want) ?? (state.races.length === 1 ? state.races[0] : undefined);
 ---
 
-<Base title="Prijava" description="Prijavi se za Omoljački letnji galop.">
+<Base seo="signup" noindex={!!(ok || err)}>
   <PageHero crumb="Prijava" title={htmlText(c('signup_hero_title'))} text={c('signup_hero_text')} bg={img('signup_hero_img')} />
 
   <section class="section signup">
@@ -154,15 +155,15 @@ const picked =
                 <div class="sum" id="sum" aria-live="polite">
                   <b class="display" data-s="big">{picked?.big ?? c('signup_sum_empty')}</b>
                   <span data-s="label">{picked?.label}</span>
-                  <p hidden={!picked}><i class="ti ti-coins" aria-hidden="true"></i><span class="sr">Kotizacija: </span><strong data-s="fee">{picked?.fee ?? 'Uskoro'}</strong></p>
+                  <p hidden={!picked}><Icon name="coins" /><span class="sr">Kotizacija: </span><strong data-s="fee">{picked?.fee ?? 'Uskoro'}</strong></p>
                 </div>
                 {pack.length > 0 && (
                   <>
                     <h3>{c('signup_incl_title')}</h3>
-                    <ul>{pack.map((p) => <li><i class={`ti ti-${p.icon || 'check'}`} aria-hidden="true"></i>{p.title}</li>)}</ul>
+                    <ul>{pack.map((p) => <li><Icon name={p.icon || 'check'} />{p.title}</li>)}</ul>
                   </>
                 )}
-                {c('signup_sum_note') && <p class="sum-n"><i class="ti ti-info-circle" aria-hidden="true"></i>{c('signup_sum_note')}</p>}
+                {c('signup_sum_note') && <p class="sum-n"><Icon name="info-circle" />{c('signup_sum_note')}</p>}
               </aside>
 
               <div class="su-b">
@@ -171,7 +172,7 @@ const picked =
                   <span>{c('signup_consent')} <a href="/pravila" target="_blank" rel="noopener">Pravila trke</a> · <a href="/privatnost" target="_blank" rel="noopener">Politika privatnosti</a></span>
                 </label>
                 {bad.has('consent') && <p class="ferr">{error}</p>}
-                <button type="submit" class="btn btn-gold">{c('signup_btn')}<i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+                <button type="submit" class="btn btn-gold">{c('signup_btn')}<Icon name="arrow-right" /></button>
               </div>
             </fieldset>
           </form>
@@ -185,11 +186,11 @@ const picked =
       <div class="container">
         <div class="eyebrow">{c('signup_steps_eyebrow')}</div>
         <h2 class="display h2">{c('signup_steps_title')}</h2>
-        <ol>{steps.map((s) => <li><i class={`ti ti-${s.icon || 'circle-check'}`} aria-hidden="true"></i><div><b>{s.title}</b>{s.text && <span>{s.text}</span>}</div></li>)}</ol>
+        <ol>{steps.map((s) => <li><Icon name={s.icon || 'circle-check'} /><div><b>{s.title}</b>{s.text && <span>{s.text}</span>}</div></li>)}</ol>
       </div>
     </section>
   )}
-  {c('signup_photo_show') === '1' && <img class="scene" src={img('signup_photo_img')} alt="" loading="lazy" decoding="async" />}
+  {c('signup_photo_show') === '1' && <img class="scene" src={img('signup_photo_img')} srcset={Astro.locals.srcset(img('signup_photo_img'))} sizes="100vw" alt="" loading="lazy" decoding="async" />}
 </Base>
 
 <script>

@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 /** Pravila trke i Politika privatnosti: isti izgled, tekst se prikazuje u celini, tačno kako je u panelu. */
 import PageHero from './PageHero.astro';
 import { slugify } from '../lib/db';
@@ -28,10 +29,10 @@ const sections = lst(`${page}_sections`).map((s, i) => {
   <div class="container">
     <nav class="toc" aria-label={c('rules_index_title')}>
       <details open>
-        <summary>{c('rules_index_title')}<i class="ti ti-chevron-down" aria-hidden="true"></i></summary>
+        <summary>{c('rules_index_title')}<Icon name="chevron-down" /></summary>
         <ol>{sections.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}</ol>
       </details>
-      <a href="/prijava" class="go"><i class="ti ti-arrow-left" aria-hidden="true"></i>{c('rules_back_btn')}</a>
+      <a href="/prijava" class="go"><Icon name="arrow-left" />{c('rules_back_btn')}</a>
     </nav>
     <article>
       {sections.map((s) => (
@@ -40,9 +41,9 @@ const sections = lst(`${page}_sections`).map((s, i) => {
           {s.paras.map((p) => <p set:html={fill(p)} />)}
         </section>
       ))}
-      <a href="/prijava" class="btn btn-gold"><i class="ti ti-arrow-left" aria-hidden="true"></i>{c('rules_back_btn')}</a>
+      <a href="/prijava" class="btn btn-gold"><Icon name="arrow-left" />{c('rules_back_btn')}</a>
     </article>
-    <img class="brush tall" src={img(`${page}_photo_img`)} alt="" width="600" height="1000" loading="lazy" decoding="async" />
+    <img class="brush tall" src={img(`${page}_photo_img`)} srcset={Astro.locals.srcset(img(`${page}_photo_img`))} sizes="(min-width: 900px) 600px, 100vw" alt="" width="600" height="1000" loading="lazy" decoding="async" />
   </div>
 </section>
 

@@ -1,4 +1,5 @@
 ---
+import Icon from '../components/Icon.astro';
 import Base from '../layouts/Base.astro';
 import Countdown from '../components/Countdown.astro';
 import CtaBand from '../components/CtaBand.astro';
@@ -15,16 +16,16 @@ const pack = lst('home_pack');
 const awards = lst('home_awards_list');
 ---
 
-<Base>
+<Base seo="home" event>
   <section class={`hero hero-home${on('home_hero_right') ? ' right' : ''}`}>
-    <img class="hero-bg" src={img('home_hero_img')} alt="" fetchpriority="high" decoding="async" />
+    <img class="hero-bg" src={img('home_hero_img')} srcset={Astro.locals.srcset(img('home_hero_img'))} sizes="100vw" alt="" fetchpriority="high" decoding="async" />
     <div class="container">
       <div class="hero-in">
         <h1 class="display hero-title-xl" set:html={htmlText(c('home_hero_title'))} />
         <p class="lead">{c('home_hero_lead')}</p>
         <div class="hero-meta">
-          <span><i class="ti ti-calendar" aria-hidden="true"></i>{formatRaceDate(state.raceDate)}</span>
-          {c('site_location') && <span><i class="ti ti-map-pin" aria-hidden="true"></i>{c('site_location')}</span>}
+          <span><Icon name="calendar" />{formatRaceDate(state.raceDate)}</span>
+          {c('site_location') && <span><Icon name="map-pin" />{c('site_location')}</span>}
         </div>
         <div class="hero-cta">
           <RegisterButton />
@@ -43,10 +44,10 @@ const awards = lst('home_awards_list');
         <h2 class="display h2">{c('home_about_title')}</h2>
         <p class="strong">{c('home_about_strong')}</p>
         <p>{c('home_about_body')}</p>
-        <a href="/o-nama" class="go">{c('home_about_btn')}<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+        <a href="/o-nama" class="go">{c('home_about_btn')}<Icon name="arrow-right" /></a>
         {on('home_runners_show') && state.count > 0 && <p class="runners"><b class="display">{state.count}</b>{c('home_runners_label')}</p>}
       </div>
-      <img class="brush" src={img('home_about_img')} alt={c('home_about_alt')} width="1000" height="600" loading="lazy" decoding="async" />
+      <img class="brush" src={img('home_about_img')} srcset={Astro.locals.srcset(img('home_about_img'))} sizes="(min-width: 900px) 600px, 100vw" alt={c('home_about_alt')} width="1000" height="600" loading="lazy" decoding="async" />
     </div>
   </section>
 
@@ -74,20 +75,20 @@ const awards = lst('home_awards_list');
             })}
           </ul></div>
         )}
-        <a href="/postani-partner" class="go">{c('home_sponsors_btn')}<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+        <a href="/postani-partner" class="go">{c('home_sponsors_btn')}<Icon name="arrow-right" /></a>
       </div>
     </section>
   )}
 
   {on('home_pack_show') && pack.length > 0 && (
     <section class="pack" id="startni-paket">
-      <div class="pack-img"><img src={img('home_pack_img')} alt={c('home_pack_alt')} width="1200" height="800" loading="lazy" decoding="async" /></div>
+      <div class="pack-img"><img src={img('home_pack_img')} srcset={Astro.locals.srcset(img('home_pack_img'))} sizes="(min-width: 900px) 600px, 100vw" alt={c('home_pack_alt')} width="1200" height="800" loading="lazy" decoding="async" /></div>
       <div class="pack-in">
         <div class="eyebrow">{c('home_pack_eyebrow')}</div>
         <h2 class="display h2">{c('home_pack_title')}</h2>
         <ul>
           {pack.map((p) => (
-            <li><i class={`ti ti-${p.icon || 'check'}`} aria-hidden="true"></i><div><h3>{p.title}</h3>{p.text && <p>{p.text}</p>}</div></li>
+            <li><Icon name={p.icon || 'check'} /><div><h3>{p.title}</h3>{p.text && <p>{p.text}</p>}</div></li>
           ))}
         </ul>
       </div>
@@ -102,11 +103,11 @@ const awards = lst('home_awards_list');
           <h2 class="display h2">{c('home_awards_title')}</h2>
           <p>{c('home_awards_text')}</p>
           {awards.length > 0 && (
-            <ul class="trio">{awards.map((a) => <li><i class={`ti ti-${a.icon || 'trophy'}`} aria-hidden="true"></i>{a.title}</li>)}</ul>
+            <ul class="trio">{awards.map((a) => <li><Icon name={a.icon || 'trophy'} />{a.title}</li>)}</ul>
           )}
-          <a href="/nagrade" class="go">{c('home_awards_btn')}<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+          <a href="/nagrade" class="go">{c('home_awards_btn')}<Icon name="arrow-right" /></a>
         </div>
-        <img class="brush" src={img('home_awards_img')} alt={c('home_awards_alt')} width="1200" height="800" loading="lazy" decoding="async" />
+        <img class="brush" src={img('home_awards_img')} srcset={Astro.locals.srcset(img('home_awards_img'))} sizes="(min-width: 900px) 600px, 100vw" alt={c('home_awards_alt')} width="1200" height="800" loading="lazy" decoding="async" />
       </div>
     </section>
   )}

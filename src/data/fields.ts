@@ -383,6 +383,30 @@ export const FIELDS: Field[] = [
   { page: 'opste', key: 'site_tagline', label: 'Rečenica u dnu stranice', type: 'text', blank: true, def: 'Svaka trka je priča.' },
 ];
 
+// ---- Google i deljenje, po strani. {trke} = nazivi prikazanih trka, {datum} = datum trke.
+const SEO: [page: string, key: string, title: string, desc: string][] = [
+  ['pocetna', 'home', '', 'Omoljački letnji galop u Omoljici kod Pančeva. Trke: {trke}. Datum: {datum}. Pogledaj trke i prijavi se.'],
+  ['o-nama', 'about', 'O nama', 'Priča o Omoljačkom letnjem galopu: ko smo, kako smo počeli i ko stoji iza trke.'],
+  ['trke', 'races', 'Trke', 'Trke Omoljačkog letnjeg galopa: {trke}. Kotizacije, vremenski limiti i satnica dana trke.'],
+  ['nagrade', 'awards', 'Nagrade', 'Nagrade na Omoljačkom letnjem galopu: pehari, nagrade po kategorijama i medalja za sve.'],
+  ['rezultati', 'results', 'Rezultati', 'Rezultati Omoljačkog letnjeg galopa po izdanjima, distancama i kategorijama.'],
+  ['galerija', 'gallery', 'Galerija', 'Fotografije sa prethodnih izdanja Omoljačkog letnjeg galopa.'],
+  ['kontakt', 'contact', 'Kontakt', 'Kontaktiraj organizatore Omoljačkog letnjeg galopa i pogledaj česta pitanja.'],
+  ['prijava', 'signup', 'Prijava', 'Prijavi se za Omoljački letnji galop: {trke}. Datum: {datum}.'],
+  ['partneri', 'partners', 'Postani partner', 'Postani sponzor ili partner Omoljačkog letnjeg galopa.'],
+  ['pravila', 'rules', 'Pravila trke', 'Pravila Omoljačkog letnjeg galopa.'],
+  ['privatnost', 'privacy', 'Politika privatnosti', 'Kako Omoljački letnji galop obrađuje lične podatke učesnika.'],
+];
+FIELDS.push(
+  ...SEO.flatMap(([page, key, title, desc]): Field[] => [
+    { page, key: `seo_${key}_title`, label: 'Naslov u Google-u', type: 'text', def: title, blank: !title, hint: title ? 'Iza njega se sam dodaje naziv sajta.' : 'Prazno = „Naziv trke“ iz odeljka Trka.' },
+    { page, key: `seo_${key}_desc`, label: 'Opis u Google-u i pri deljenju', type: 'textarea', def: desc, hint: 'Najbolje do 160 znakova. {trke} i {datum} se zamenjuju stvarnim podacima.' },
+    { page, key: `seo_${key}_img`, label: 'Slika pri deljenju ove stranice', type: 'image', def: '/img/deljenje.jpg', hint: 'Horizontalna, najbolje 1200 × 630. Bez nje važi zajednička slika iz „Opšte“.' },
+  ]),
+  { page: 'opste', key: 'seo_img', label: 'Zajednička slika pri deljenju (Facebook, Instagram, Viber)', type: 'image', def: '/img/deljenje.jpg', hint: 'Horizontalna, najbolje 1200 × 630.' },
+  { page: 'opste', key: 'seo_index', label: 'Dozvoli Google-u da prikazuje sajt', type: 'toggle', def: '1', hint: 'Isključi dok traje testiranje, da se probni podaci ne pojave u pretrazi. Sajt i dalje radi normalno.' },
+);
+
 /** Fotografija jedne trke: race_<slug>_img. Vraća slug ili null. */
 export const raceImageSlug = (key: string): string | null => /^race_([a-z0-9-]+)_img$/.exec(key)?.[1] ?? null;
 

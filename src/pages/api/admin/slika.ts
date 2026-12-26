@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { fieldByKey, imageKeys, raceImageSlug, FIELDS } from '../../../data/fields';
+import { SMALL, saveVersions } from '../../../lib/images';
 import { str } from '../../../lib/util';
 
 const MAX = 1_300_000; // bajtova; D1 ograničava red na 2 MB (base64 je ~33% veći)
@@ -28,6 +29,7 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
     if (!jpeg && !png) return json({ ok: false, error: 'file' }, 400);
     const k = 'sp_' + [...crypto.getRandomValues(new Uint8Array(8))].map((x) => x.toString(16).padStart(2, '0')).join('');
     await db.prepare("INSERT INTO site_images (key, data, updated_at) VALUES (?, ?, datetime('now'))").bind(k, b64(buf)).run();
+    await saveVersions(db);
     return json({ ok: true, key: k });
   }
   const slug = raceImageSlug(key);
@@ -42,17 +44,24 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
     const jpeg = h[0] === 0xff && h[1] === 0xd8 && h[2] === 0xff;
     const png = h[0] === 0x89 && h[1] === 0x50 && h[2] === 0x4e && h[3] === 0x47;
     if (fieldByKey.get(key)?.png ? !png : !jpeg) return json({ ok: false, error: 'file' }, 400);
-    await db
-      .prepare(
-        "INSERT INTO site_images (key, data, updated_at) VALUES (?, ?, datetime('now')) ON CONFLICT(key) DO UPDATE SET data = excluded.data, updated_at = datetime('now')",
-      )
-      .bind(key, b64(buf))
-      .run();
+    // Mala verzija za telefone (pravi je pregledač u panelu). Bez nje se briše stara, da ne ostane pogrešna slika.
+    const sf = fd.get('small');
+    const sb = sf instanceof File && sf.size > 0 && sf.size <= 700_000 ? await sf.arrayBuffer() : null;
+    const sh = sb && new Uint8Array(sb, 0, 3);
+    const put = "INSERT INTO site_images (key, data, updated_at) VALUES (?, ?, datetime('now')) ON CONFLICT(key) DO UPDATE SET data = excluded.data, updated_at = datetime('now')";
+    await db.batch([
+      db.prepare(put).bind(key, b64(buf)),
+      sh && sh[0] === 0xff && sh[1] === 0xd8 && sh[2] === 0xff
+        ? db.prepare(put).bind(key + SMALL, b64(sb!))
+        : db.prepare('DELETE FROM site_images WHERE key = ?').bind(key + SMALL),
+    ]);
+    await saveVersions(db);
     return json({ ok: true });
   }
 
   if (action === 'reset') {
-    await db.prepare('DELETE FROM site_images WHERE key = ?').bind(key).run();
+    await db.prepare('DELETE FROM site_images WHERE key IN (?, ?)').bind(key, key + SMALL).run();
+    await saveVersions(db);
     if (race) return redirect('/dashboard/trka?msg=saved#opisi', 303);
     const page = FIELDS.find((f) => f.key === key)!.page;
     return redirect(`/dashboard/sadrzaj/${page}?msg=saved`, 303);

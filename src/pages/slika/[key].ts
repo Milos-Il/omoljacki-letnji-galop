@@ -1,10 +1,12 @@
 import type { APIRoute } from 'astro';
 import { imageKeys, raceImageSlug } from '../../data/fields';
+import { SMALL } from '../../lib/images';
 
 export const GET: APIRoute = async ({ params, locals }) => {
   const db = (locals as any).runtime?.env?.DB;
   const key = params.key ?? '';
-  if (!db || !(imageKeys.has(key) || raceImageSlug(key) || /^sp_[a-f0-9]{16}$/.test(key))) return new Response('Not found', { status: 404 });
+  const base = key.endsWith(SMALL) ? key.slice(0, -SMALL.length) : key;
+  if (!db || !(imageKeys.has(base) || raceImageSlug(base) || /^sp_[a-f0-9]{16}$/.test(key))) return new Response('Not found', { status: 404 });
   const row = await db.prepare('SELECT data FROM site_images WHERE key = ?').bind(key).first();
   if (!row) return new Response('Not found', { status: 404 });
   const bin = atob(row.data);

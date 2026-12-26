@@ -26,7 +26,7 @@
     var box = el.closest('.rimg'), key = box.getAttribute('data-key'), go = box.querySelector('.rimg-go'), st = box.querySelector('.rimg-st');
     go.classList.add('busy'); go.disabled = true; st.textContent = 'Otpremam…';
     try {
-      var fd = new FormData(); fd.append('action', 'upload'); fd.append('key', key); fd.append('file', await window.adminImage(el.files[0]), 'i');
+      var fd = new FormData(); fd.append('action', 'upload'); fd.append('key', key); fd.append('file', await window.adminImage(el.files[0]), 'i'); fd.append('small', await window.adminSmall(el.files[0]), 's');
       if (!(await (await send(box, fd)).json()).ok) throw new Error('x');
       show(box, '/slika/' + key + '?v=' + Date.now(), true); st.textContent = 'Sačuvano, slika je na sajtu.'; window.adminToast('Slika je sačuvana.', 'ok');
     } catch (x) { st.textContent = 'Nije uspelo. Probaj drugu sliku (JPEG, PNG ili WebP).'; window.adminToast('Slika nije sačuvana.', 'err'); }

@@ -20,8 +20,8 @@ Glavni plan je korisnikov prompt „Главни промпт — редизај
 | 3 | Trke i stranica trke | Završena, odobrena |
 | 4 | Prijava, uplata, kontakt | Završena, odobrena |
 | 5 | O nama, nagrade, galerija, rezultati | Završena, odobrena |
-| 6 | Partneri, pravila, privatnost, 404 | Završena, čeka korisnikov test |
-| 7 | SEO, performanse, pristupačnost, završna provera | Čeka odobrenje |
+| 6 | Partneri, pravila, privatnost, 404 | Završena, odobrena |
+| 7 | SEO, performanse, pristupačnost, završna provera | Završena, čeka korisnikov test |
 | 8 | Posebna funkcionalna unapređenja | Nije automatski odobrena |
 
 ## 3. Faza 1 – urađeno
@@ -127,13 +127,25 @@ Svih 268 polja iz `fields.ts` se prikazuje na sajtu. Fiksno u kodu ostaju samo k
 ### Testirano lokalno (Chromium, probna baza)
 4 strane × 13 širina, axe, svaka veza iz sadržaja, isti naslovi odeljaka, HTML u tekstu, prazna e-pošta, statusi 404, **sve veze i slike na celom sajtu (99 adresa)**, polja u panelu; svi raniji testovi. **Nije testirano:** Safari, Firefox, pravi telefon.
 
+## 3f. Faza 7 – urađeno
+- **SEO po strani:** grupa „Google i deljenje“ na svakoj strani u Sadržaju (`seo_<strana>_title`, `_desc`, `_img`), zajednička slika `seo_img` i prekidač `seo_index` u Opšte. `{trke}` i `{datum}` se zamenjuju stvarnim podacima (`src/lib/seo.ts`). Redosled slike: strana (trka i album imaju svoju) → zajednička → `public/img/deljenje.jpg`.
+- `sitemap.xml` (javne strane, vidljive trke, albumi sa fotografijama), `robots.txt` (ne pominje panel, nije zaštita). Kad je `seo_index` isključen: `noindex` svuda, prazan sitemap. Potvrda i greška obrasca, sakrivena trka i 404 su uvek `noindex`.
+- **Podaci o događaju** (`SportsEvent`) na Početnoj i strani trke, samo iz unetih podataka: nema ih bez datuma i mesta ni posle trke; cena samo ako je uneta.
+- **Font i ikonice su na sajtu:** Manrope u `public/fonts` (OFL), ikonice u `src/lib/icons.ts` (Tabler, MIT) preko `<Icon name>`. Ikonica izabrana u panelu koje nema u spisku učitava se pojedinačno sa jsDelivr-a. Javne strane nemaju spoljnih zahteva osim mape staze. Panel je ostao na Tabler fontu.
+- **Manje slike:** pregledač uz veliku pravi i verziju širine 1000 px (`<ključ>__m` u `site_images`), nudi se kroz `srcset`. Slike postavljene pre ove faze rade, ali nemaju manju verziju dok se ne postave ponovo.
+- **Baza (bez izmene šeme):** verzije slika su u jednom redu `_slike` tabele `content`, pa javne strane ne čitaju tabelu sa slikama; stanje događaja ide u jednom paketu. Red se sam napravi ako ne postoji. Ko ručno menja `site_images`, mora da obriše i red `_slike`. Javni HTML se ne kešira.
+- `public/_headers`: keš za `/_astro`, `/fonts`, `/img`. Zaštitna zaglavlja za javne strane u `middleware.ts`.
+
+### Testirano lokalno (Chromium, probna baza)
+14 strana × 7 širina, axe na 2 širine, naslovi/opisi/slike, događaj (bez datuma, posle trke, zatvorene prijave, bez cene, zimsko vreme, sakrivena trka, HTML u nazivu), sve adrese iz sitemap-a, spoljni zahtevi, mala i velika verzija slike, vraćanje na početno, pregled u panelu, stara baza, pravni tekst nepromenjen; svi testovi faza 1–6 i panela. **Nije testirano:** Safari, Firefox, pravi telefon, stvarni prikaz u Google pretrazi i pri deljenju na mrežama.
+
 ## 4. Poznato, rešava se u svojoj fazi
 - Odbrojavanje u panelu (Pregled prijava) i dalje računa po satu računara na kom je otvoren; javno je ispravljeno.
 - GPX za 5 km u produkciji je probni (Mančester). Korisnik ga namerno ostavlja dok traje testiranje; ne uklanjati.
 - Početni odgovor u čestim pitanjima „Kada admin otvori prijave…“ je tekst iz koda; korisnik ga menja u panelu.
 - `cselect.js` i `cselect.css` sada koristi samo panel.
-- Opisi za Google i dalje pominju fiksne distance (faza 7).
+- Fotografije se čuvaju u D1. Za veliku galeriju kasnije razmotriti R2 (traži izmenu Cloudflare podešavanja i odobrenje).
 - Grane van `main` padaju u Cloudflare build-u i ostave crvenu oznaku na commit-u; na sajt to ne utiče.
 
 ## 5. Sledeće
-Faza 7: SEO polja (naslov, opis, slika za deljenje), `sitemap.xml`, `robots.txt`, podaci o događaju za Google, veličine slika, broj upita ka bazi, završna provera svih strana. Čeka se odobrenje.
+Redizajn (faze 1–7) je završen. Faza 8 nije automatski odobrena: svaka funkcija (pravi rezultati, mejl, Turnstile i ostalo) traži poseban dogovor.

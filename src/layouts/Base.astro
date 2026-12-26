@@ -3,18 +3,34 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
+import { fillSeo, eventData } from '../lib/seo';
+import { siteOrigin } from '../lib/util';
+
 interface Props {
+  seo?: string; // polja seo_<seo>_title, _desc i _img iz panela
   title?: string;
   description?: string;
+  image?: string; // slika za deljenje, npr. fotografija trke
   noindex?: boolean;
+  event?: boolean | string; // podaci o događaju za Google; slug = samo ta trka
 }
-const {
-  title,
-  noindex = false,
-  description = 'Omoljački letnji galop: trka u Omoljici kod Pančeva. Trke na 5 km, 10 km, polumaraton i dečija trka.',
-} = Astro.props;
-const brand = Astro.locals.c('site_brand').replace(/\s+/g, ' ');
-const fullTitle = title ? `${title} | ${brand}` : Astro.locals.state.eventName;
+const { c, img, state } = Astro.locals;
+const { seo, event, image } = Astro.props;
+const own = (k: string) => (seo ? c(`seo_${seo}_${k}`) : '');
+const brand = c('site_brand').replace(/\s+/g, ' ');
+const title = own('title') || Astro.props.title;
+const fullTitle = seo === 'home' ? title || state.eventName : title ? `${title} | ${brand}` : brand;
+const description = fillSeo(own('desc') || Astro.props.description || c('seo_home_desc'), state);
+const noindex = Astro.props.noindex || c('seo_index') !== '1';
+
+const origin = siteOrigin(Astro.url);
+const canonical = origin + (Astro.url.pathname.replace(/\/+$/, '') || '/');
+// Slika: fotografija strane ili trke, pa slika strane iz panela, pa zajednička. SVG se preskače jer ga mreže ne prikazuju.
+const pic = [image, seo && img(`seo_${seo}_img`), img('seo_img')].find((u) => u && !u.endsWith('.svg')) || '/img/deljenje.jpg';
+const ogImage = origin + pic;
+
+const org = c('privacy_org') === 'Organizator Omoljačkog letnjeg galopa' ? brand : c('privacy_org');
+const ld = event ? eventData({ state, c, origin, image: ogImage, description, org }, typeof event === 'string' ? event : undefined) : null;
 ---
 
 <!doctype html>
@@ -23,22 +39,20 @@ const fullTitle = title ? `${title} | ${brand}` : Astro.locals.state.eventName;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta name="theme-color" content="#082E3A" />
-    <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={brand} />
+    <meta property="og:locale" content="sr_RS" />
+    <meta property="og:title" content={title || state.eventName} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css"
-    />
+    <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/manrope-latin-ext.woff2" as="font" type="font/woff2" crossorigin />
+    {ld && <script is:inline type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />}
     <title>{fullTitle}</title>
   </head>
   <body>

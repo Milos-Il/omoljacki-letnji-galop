@@ -55,6 +55,9 @@ export function raceInstant(iso: string | null): number | null {
   return wall - off(wall - off(wall)); // dva koraka zbog letnjeg i zimskog računanja
 }
 
+/** Adresa sajta za Google i deljenje: uvek https, osim na lokalnom računaru. */
+export const siteOrigin = (url: URL): string => (/^(localhost|127\.|\[::1\])/.test(url.hostname) ? url.origin : `https://${url.host}`);
+
 /** Adresa iz panela: dozvoljene su strane sajta (/trke), #odeljak, http(s), mailto i tel. Sve ostalo (npr. javascript:) vraća prazno. */
 export function safeHref(v: string): string {
   const s = v.trim();

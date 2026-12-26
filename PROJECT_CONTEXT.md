@@ -41,7 +41,7 @@ Dokument ne sadrži lozinke, tokene ni lične podatke. Početni nalog panela i n
 - **Astro 5** (`output: 'server'`, SSR) + **@astrojs/cloudflare ^12**; **Wrangler ^4** (dev zavisnost). Nema drugih runtime biblioteka.
 - **Cloudflare Workers** (sa statičkim „assets" bindingom) + **Cloudflare D1** (SQLite). **R2 se ne koristi.**
 - Čist CSS (`src/styles/global.css` javni sajt, `src/styles/admin.css` panel); vanilla JS u `public/js/`.
-- Spoljašnji resursi: Tabler Icons (jsDelivr CDN), Google Fonts (Archivo na sajtu, Manrope u panelu), Leaflet 1.9.4 (cdnjs, mapa staze), OpenStreetMap pločice.
+- Spoljašnji resursi: na javnom sajtu samo mapa staze (font i ikonice su u projektu, retka ikonica se učitava sa jsDelivr-a); u panelu Tabler Icons (jsDelivr) i Google Fonts (Manrope); Leaflet 1.9.4 (cdnjs, mapa staze), OpenStreetMap pločice.
 
 ### Komande [P]
 `npm install` · `npm run dev` · `npm run build` · `npm run preview` (`package.json`). Nema test skripte ni linta.
@@ -190,7 +190,7 @@ Hronologija (commit-ovi, 2026-12-18 → 25): skelet Astro sajta → Wrangler/Wor
 Nema Turnstile-a ni ograničenja na javnim formama; sve fotografije u D1; nema emaila (ni polja ni slanja); lozinka mora da se promeni ručno; pravni tekstovi nisu pravno proveravani; rezultati testiranja redizajna: (vidi `REDESIGN_PROGRESS.md`).
 
 ### Planirano (po dogovoru, tek posle redizajna/završetka) [K]
-Domen (`.rs` se kupuje kod RNIDS registrara i usmerava na Cloudflare DNS; Cloudflare Registrar ne prodaje `.rs`) + automatski mejl pri prijavi (preporuka: Resend; obavezno polje email, politika privatnosti se menja), Turnstile, štampana startna lista po trci, otpremanje rezultata (CSV) + javna pretraga, OG slika i sitemap, rezervna kopija baze, eventualno R2 za fotografije, prave fotografije/tekstovi, opciono zaobljenije kartice.
+Domen (`.rs` se kupuje kod RNIDS registrara i usmerava na Cloudflare DNS; Cloudflare Registrar ne prodaje `.rs`) + automatski mejl pri prijavi (preporuka: Resend; obavezno polje email, politika privatnosti se menja), Turnstile, štampana startna lista po trci, otpremanje rezultata (CSV) + javna pretraga, rezervna kopija baze, eventualno R2 za fotografije, prave fotografije/tekstovi, opciono zaobljenije kartice.
 
 ---
 

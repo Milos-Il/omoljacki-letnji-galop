@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 interface Props {
   label?: string;
   small?: boolean;
@@ -16,11 +17,11 @@ const open = state?.registrationOpen ?? false;
   open ? (
     <a href={race ? `/prijava?trka=${encodeURIComponent(race)}` : '/prijava'} class={cls}>
       {label}
-      {!small && <i class="ti ti-arrow-right" aria-hidden="true" />}
+      {!small && <Icon name="arrow-right" />}
     </a>
   ) : (
     <span class={`${cls} is-disabled`} aria-disabled="true" title={c('btn_signup_closed')}>
-      <i class="ti ti-lock" aria-hidden="true" />
+      <Icon name="lock" />
       {label}
     </span>
   )

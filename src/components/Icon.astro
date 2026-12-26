@@ -1,0 +1,10 @@
+---
+/** Ikonica (Tabler). Česte su ugrađene u stranicu, a ređe izabrane u panelu učitavaju se pojedinačno. */
+import { ICONS } from '../lib/icons';
+interface Props { name: string }
+const n = /^[a-z0-9-]+$/.test(Astro.props.name) ? Astro.props.name : 'point';
+const file = n.endsWith('-filled') ? `filled/${n.slice(0, -7)}` : `outline/${n}`;
+---
+{ICONS[n]
+  ? <svg class={`ti ti-${n}`} viewBox="0 0 24 24" aria-hidden="true" set:html={ICONS[n]} />
+  : <i class={`ti ti-${n} ext`} aria-hidden="true" style={`--i:url(https://cdn.jsdelivr.net/npm/@tabler/icons@3/icons/${file}.svg)`}></i>}

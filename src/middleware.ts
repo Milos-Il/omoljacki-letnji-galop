@@ -65,8 +65,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   if (route === '/404' || (!isAdminArea && !isApi && !isMedia)) {
-    context.locals.state = await getState(db);
-    const content = await loadContent(db);
+    const [state, content] = await Promise.all([getState(db), loadContent(db)]);
+    context.locals.state = state;
+    context.locals.srcset = content.srcset;
     context.locals.c = content.c;
     context.locals.img = content.img;
     context.locals.lst = content.lst;
@@ -82,6 +83,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
     headers.set('X-Frame-Options', 'DENY');
     headers.set('X-Content-Type-Options', 'nosniff');
     headers.set('Referrer-Policy', 'same-origin');
+    return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+  }
+  // Javne strane: osnovna zaštita. SAMEORIGIN jer panel prikazuje pravu stranu u pregledu sadržaja.
+  if ((res.headers.get('Content-Type') ?? '').startsWith('text/html')) {
+    const headers = new Headers(res.headers);
+    headers.set('X-Frame-Options', 'SAMEORIGIN');
+    headers.set('X-Content-Type-Options', 'nosniff');
+    headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
     return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
   }
   return res;

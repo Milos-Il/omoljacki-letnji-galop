@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 /** Ikonica, naslov i kratak tekst: u redu na računaru, spisak na telefonu. */
 interface Props { items: { icon?: string; title: string; text?: string }[]; fallback?: string; dl?: boolean }
 const { items, fallback = 'check', dl = false } = Astro.props;
@@ -7,7 +8,7 @@ const { items, fallback = 'check', dl = false } = Astro.props;
   <ul>
     {items.map((i) => (
       <li>
-        <i class={`ti ti-${i.icon || fallback}`} aria-hidden="true"></i>
+        <Icon name={i.icon || fallback} />
         <div>{dl && i.text && <span class="sr">{i.text}: </span>}<b>{i.title}</b>{i.text && <span aria-hidden={dl ? 'true' : undefined}>{i.text}</span>}</div>
       </li>
     ))}

@@ -1,4 +1,5 @@
 ---
+import Icon from '../components/Icon.astro';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import { htmlText, safeHref } from '../lib/util';
@@ -8,7 +9,7 @@ const editions = lst('results_editions').map((e) => ({ ...e, href: safeHref(e.li
 const any = editions.some((e) => e.href);
 ---
 
-<Base title="Rezultati" description="Rezultati Omoljačkog letnjeg galopa po izdanjima, distancama i kategorijama.">
+<Base seo="results">
   <PageHero crumb="Rezultati" title={htmlText(c('results_hero_title'))} text={c('results_hero_text')} bg={img('results_hero_img')} />
 
   <section class="section">
@@ -29,7 +30,7 @@ const any = editions.some((e) => e.href);
       )}
       {!any ? (
         <div class="blank">
-          <i class="ti ti-trophy" aria-hidden="true"></i>
+          <Icon name="trophy" />
           <h2 class="display h3">{c('results_empty_title')}</h2>
           {c('results_note') && <p>{c('results_note')}</p>}
         </div>

@@ -38,6 +38,7 @@ export type Race = {
   distance: string;
   cutoff: string;
   fee: string | null; // null = "Uskoro"
+  amount?: number | null; // kotizacija u dinarima
   visible?: boolean; // false = sakrivena sa sajta
 };
 

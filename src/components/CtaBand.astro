@@ -6,7 +6,8 @@ interface Props { title: string; image?: string; race?: string }
 const { title, image = '', race } = Astro.props;
 const photo = image.startsWith('/slika/');
 ---
-<section class={`cta-gold${photo ? ' photo' : ''}`} style={photo ? `background-image:url(${image})` : undefined}>
+<section class={`cta-gold${photo ? ' photo' : ''}`}>
+  {photo && <img class="hero-bg" src={image} srcset={Astro.locals.srcset(image)} sizes="100vw" alt="" loading="lazy" decoding="async" />}
   <div class="container"><h2 class="display">{title}</h2><RegisterButton dark={!photo} race={race} /></div>
   <Trail />
 </section>

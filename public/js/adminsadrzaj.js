@@ -175,9 +175,9 @@
   });
 
   /* ---- Slike ---- */
-  async function send(fields, blob) {
+  async function send(fields, blob, small) {
     var fd = new FormData(); for (var k in fields) fd.append(k, fields[k]);
-    fd.append('file', blob, 'i');
+    fd.append('file', blob, 'i'); if (small) fd.append('small', small, 's');
     var j = await (await fetch('/api/admin/slika', { method: 'POST', body: fd })).json();
     if (!j.ok) throw new Error('x');
     return j;
@@ -203,7 +203,7 @@
       go.classList.add('busy'); go.disabled = true; st.textContent = 'Otpremam…';
       try {
         var blob = await window.adminImage(f, cf.hasAttribute('data-png'));
-        await send({ action: 'upload', key: cf.getAttribute('data-key') }, blob);
+        await send({ action: 'upload', key: cf.getAttribute('data-key') }, blob, cf.hasAttribute('data-png') ? null : await window.adminSmall(f));
         cf.querySelector('.img-prev').style.backgroundImage = 'url("/slika/' + cf.getAttribute('data-key') + '?v=' + Date.now() + '")';
         cf.classList.add('changed'); st.textContent = 'Sačuvano, slika je na sajtu.'; window.adminToast('Slika je sačuvana.', 'ok'); refresh();
       } catch (x) { st.textContent = 'Nije uspelo. Probaj drugu sliku (JPEG, PNG ili WebP).'; window.adminToast('Slika nije sačuvana.', 'err'); }

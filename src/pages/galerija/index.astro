@@ -1,4 +1,5 @@
 ---
+import Icon from '../../components/Icon.astro';
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import { countPhotos, htmlText } from '../../lib/util';
@@ -29,13 +30,13 @@ const year = years.includes(want) ? want : null;
 const shown = year ? albums.filter((a) => a.year === year) : albums;
 ---
 
-<Base title="Galerija" description="Fotografije sa prethodnih izdanja Omoljačkog letnjeg galopa.">
+<Base seo="gallery">
   <PageHero crumb="Galerija" title={htmlText(c('gallery_hero_title'))} text={c('gallery_hero_text')} bg={img('gallery_hero_img')} />
 
   <section class="section" id="albumi">
     <div class="container">
       {albums.length === 0 ? (
-        <div class="blank"><i class="ti ti-photo" aria-hidden="true"></i><h2 class="display h3">{c('gallery_empty_title')}</h2>{c('gallery_empty_text') && <p>{c('gallery_empty_text')}</p>}</div>
+        <div class="blank"><Icon name="photo" /><h2 class="display h3">{c('gallery_empty_title')}</h2>{c('gallery_empty_text') && <p>{c('gallery_empty_text')}</p>}</div>
       ) : (
         <>
           <div class="gal-h">
@@ -52,7 +53,7 @@ const shown = year ? albums.filter((a) => a.year === year) : albums;
               <li><a href={`/galerija/${a.id}`}>
                 <img class="brush" src={`/foto/${a.cover}/t`} alt="" loading="lazy" decoding="async" />
                 <h3 class="display">{a.title} {String(a.title).includes(a.year) ? '' : a.year}</h3>
-                <p><i class="ti ti-photo" aria-hidden="true"></i>{countPhotos(a.n)}<i class="ti ti-arrow-right" aria-hidden="true"></i></p>
+                <p><Icon name="photo" />{countPhotos(a.n)}<Icon name="arrow-right" /></p>
               </a></li>
             ))}
           </ul>

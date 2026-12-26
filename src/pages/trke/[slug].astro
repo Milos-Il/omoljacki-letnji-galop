@@ -1,4 +1,5 @@
 ---
+import Icon from '../../components/Icon.astro';
 import Base from '../../layouts/Base.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import IconRow from '../../components/IconRow.astro';
@@ -64,7 +65,7 @@ const stats = route && [
 ].filter(Boolean) as { icon: string; v: string; k: string }[];
 ---
 
-<Base title={name} description={d.intro}>
+<Base title={name} description={d.intro} image={img(`race_${race.slug}_img`)} event={race.slug} noindex={hidden}>
   {route && <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />}
   <PageHero crumb={race.big} title={title} text={d.intro} bg={img(`race_${race.slug}_img`) || img('rp_hero_img')} alt={own('alt')}>
     <Fragment slot="crumb"><a href="/trke">Trke</a><span aria-hidden="true">›</span><span>{race.big}</span></Fragment>
@@ -101,8 +102,8 @@ const stats = route && [
           <div class="route">
             <div id="route-map" class="route-map" role="region" aria-label={`Mapa staze: ${name}`} data-gpx={`/staza/${race.slug}.gpx`}></div>
             <div class="route-side">
-              <ul>{stats.map((s) => <li><i class={`ti ti-${s.icon}`} aria-hidden="true"></i><div><b>{s.v}</b><span>{s.k}</span></div></li>)}</ul>
-              <a class="btn btn-gold" href={`/staza/${race.slug}.gpx?dl=1`} download><i class="ti ti-download" aria-hidden="true"></i>Preuzmi GPX</a>
+              <ul>{stats.map((s) => <li><Icon name={s.icon} /><div><b>{s.v}</b><span>{s.k}</span></div></li>)}</ul>
+              <a class="btn btn-gold" href={`/staza/${race.slug}.gpx?dl=1`} download><Icon name="download" />Preuzmi GPX</a>
             </div>
           </div>
           <div id="route-prof" class="route-prof" hidden>
@@ -121,7 +122,7 @@ const stats = route && [
             <h2 class="display h2">{c('rp_route_empty_title')}</h2>
             <p class="gap">{c('rp_route_empty')}</p>
           </div>
-          <img class="brush" src={img('rp_route_img')} alt="" width="1000" height="600" loading="lazy" decoding="async" />
+          <img class="brush" src={img('rp_route_img')} srcset={Astro.locals.srcset(img('rp_route_img'))} sizes="(min-width: 900px) 600px, 100vw" alt="" width="1000" height="600" loading="lazy" decoding="async" />
         </div>
       )}
     </div>

@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import { safeHref } from '../lib/util';
 import RegisterButton from './RegisterButton.astro';
 
@@ -21,7 +22,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
     <div class="header-actions">
       <RegisterButton small />
       <button type="button" class="menu-btn" id="menu-open" aria-label="Otvori meni" aria-expanded="false" aria-controls="mobile-menu">
-        <i class="ti ti-menu-2" aria-hidden="true"></i>
+        <Icon name="menu-2" />
       </button>
     </div>
   </div>
@@ -35,11 +36,11 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
         <img src={img('site_logo_light')} alt="" width="52" height="52" loading="lazy" />
         <span class="display">{brand.map((b) => <span>{b}</span>)}</span>
       </a>
-      <button type="button" class="menu-btn" id="menu-close" aria-label="Zatvori meni"><i class="ti ti-x" aria-hidden="true"></i></button>
+      <button type="button" class="menu-btn" id="menu-close" aria-label="Zatvori meni"><Icon name="x" /></button>
     </div>
     <nav aria-label="Mobilni meni">
       {nav.map((n) => (
-        <a href={n.href} class={isActive(n.href) ? 'active' : ''} aria-current={isActive(n.href) ? 'page' : undefined}><span>{n.label}</span><i class="ti ti-chevron-right" aria-hidden="true"></i></a>
+        <a href={n.href} class={isActive(n.href) ? 'active' : ''} aria-current={isActive(n.href) ? 'page' : undefined}><span>{n.label}</span><Icon name="chevron-right" /></a>
       ))}
     </nav>
     <div class="mm-cta"><RegisterButton /></div>

@@ -9,7 +9,7 @@ const { c, img, lst } = Astro.locals;
 const awards = lst('awards_list') as any[];
 ---
 
-<Base title="Nagrade" description="Nagrade na Omoljačkom letnjem galopu: pehari, nagrade po kategorijama i medalja za sve.">
+<Base seo="awards">
   <PageHero crumb="Nagrade" title={htmlText(c('awards_hero_title'))} text={c('awards_hero_text')} bg={img('awards_hero_img')} />
 
   <section class="section">
@@ -22,7 +22,7 @@ const awards = lst('awards_list') as any[];
 
   {c('awards_medal_show') === '1' && (
     <section class="pack flip">
-      <div class="pack-img"><img src={img('awards_medal_img')} alt={c('awards_medal_alt')} width="1200" height="800" loading="lazy" decoding="async" /></div>
+      <div class="pack-img"><img src={img('awards_medal_img')} srcset={Astro.locals.srcset(img('awards_medal_img'))} sizes="(min-width: 900px) 600px, 100vw" alt={c('awards_medal_alt')} width="1200" height="800" loading="lazy" decoding="async" /></div>
       <div class="pack-in">
         <h2 class="display h2">{c('awards_medal_title')}</h2>
         {c('awards_medal_text') && <p class="pack-t">{c('awards_medal_text')}</p>}

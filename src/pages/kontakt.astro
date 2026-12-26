@@ -1,4 +1,5 @@
 ---
+import Icon from '../components/Icon.astro';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Trail from '../components/Trail.astro';
@@ -18,7 +19,7 @@ const sent = Astro.url.searchParams.get('sent');
 const err = Astro.url.searchParams.get('err');
 ---
 
-<Base title="Kontakt" description="Kontaktirajte organizatore Omoljačkog letnjeg galopa.">
+<Base seo="contact" noindex={!!(sent || err)}>
   <PageHero crumb="Kontakt" title={htmlText(c('contact_hero_title'))} text={c('contact_hero_text')} bg={img('contact_hero_img')} />
 
   <section class="section">
@@ -28,7 +29,7 @@ const err = Astro.url.searchParams.get('err');
           <div class="eyebrow">{c('contact_info_eyebrow')}</div>
           <h2 class="display h2">{c('contact_info_title')}</h2>
           <ul class="reach">
-            {contacts.map((x) => <li><i class={`ti ti-${x.icon}`} aria-hidden="true"></i><div><b>{x.t}</b>{x.href ? <a href={x.href}>{x.v}</a> : <span>{x.v}</span>}</div></li>)}
+            {contacts.map((x) => <li><Icon name={x.icon} /><div><b>{x.t}</b>{x.href ? <a href={x.href}>{x.v}</a> : <span>{x.v}</span>}</div></li>)}
           </ul>
         </div>
       )}
@@ -54,7 +55,7 @@ const err = Astro.url.searchParams.get('err');
             <label for="website">Ne popunjavaj ovo polje</label>
             <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
           </div>
-          <button type="submit" class="btn btn-gold">{c('contact_btn')}<i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+          <button type="submit" class="btn btn-gold">{c('contact_btn')}<Icon name="arrow-right" /></button>
         </form>
       </div>
     </div>
@@ -76,7 +77,7 @@ const err = Astro.url.searchParams.get('err');
     <section class="band flat">
       <div class="container">
         <div><div class="eyebrow">{c('contact_partner_eyebrow')}</div><h2 class="display h2">{c('contact_partner_title')}</h2>{c('contact_partner_text') && <p>{c('contact_partner_text')}</p>}</div>
-        <a href="/postani-partner" class="btn btn-gold">{c('contact_partner_btn')}<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+        <a href="/postani-partner" class="btn btn-gold">{c('contact_partner_btn')}<Icon name="arrow-right" /></a>
       </div>
       <Trail />
     </section>

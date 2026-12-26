@@ -1,4 +1,5 @@
 ---
+import Icon from '../../components/Icon.astro';
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import { slugify } from '../../lib/db';
@@ -9,13 +10,13 @@ const db = (Astro.locals as any).runtime?.env?.DB;
 const id = Number(Astro.params.id);
 if (!db || !Number.isInteger(id)) return Astro.rewrite('/404');
 
-const album: any = await db.prepare('SELECT id, year, title FROM albums WHERE id = ?').bind(id).first();
+const album: any = await db.prepare('SELECT id, year, title, cover_id FROM albums WHERE id = ?').bind(id).first();
 if (!album) return Astro.rewrite('/404');
 
 const photos: any[] = (
   await db
     .prepare(
-      `SELECT p.id, p.w, p.h, COALESCE(GROUP_CONCAT(pr.distance_id), '') AS races
+      `SELECT p.id, COALESCE(GROUP_CONCAT(pr.distance_id), '') AS races
        FROM photos p LEFT JOIN photo_races pr ON pr.photo_id = p.id
        WHERE p.album_id = ? GROUP BY p.id ORDER BY p.id`,
     )
@@ -29,7 +30,7 @@ const name = String(album.title).includes(album.year) ? album.title : `${album.t
 const file = slugify(name);
 ---
 
-<Base title={name} description={`Fotografije: ${name}.`}>
+<Base title={name} description={`${countPhotos(photos.length)} iz albuma ${name}.`} image={photos.length ? `/foto/${photos.some((p) => p.id === album.cover_id) ? album.cover_id : photos[0].id}/f` : undefined}>
   <PageHero crumb={name} title={htmlText(name)} text={countPhotos(photos.length)} bg={img('gallery_hero_img')}>
     <Fragment slot="crumb"><a href="/galerija">Galerija</a><span aria-hidden="true">›</span><span>{name}</span></Fragment>
   </PageHero>
@@ -37,7 +38,7 @@ const file = slugify(name);
   <section class="section">
     <div class="container">
       <div class="gal-h">
-        <a href="/galerija" class="go"><i class="ti ti-arrow-left" aria-hidden="true"></i>{c('gallery_back')}</a>
+        <a href="/galerija" class="go"><Icon name="arrow-left" />{c('gallery_back')}</a>
         {races.length > 0 && (
           <div class="gchips" id="chips" role="group" aria-label="Filter po trci">
             <button type="button" class="gchip on" aria-pressed="true" data-f="">Sve</button>
@@ -50,7 +51,7 @@ const file = slugify(name);
       <div class="photo-grid" id="photos">
         {photos.map((p, i) => (
           <a href={`/foto/${p.id}/f`} class="ph" data-races={p.races} data-file={`${file}-${i + 1}.jpg`}>
-            <img src={`/foto/${p.id}/t`} alt={`${name}, fotografija ${i + 1}`} loading={i < 8 ? undefined : 'lazy'} decoding="async" width={p.w || undefined} height={p.h || undefined} />
+            <img src={`/foto/${p.id}/t`} alt={`${name}, fotografija ${i + 1}`} loading={i < 8 ? undefined : 'lazy'} decoding="async" width="520" height="520" />
           </a>
         ))}
       </div>
@@ -58,11 +59,11 @@ const file = slugify(name);
   </section>
 
   <dialog class="lb" id="lb" aria-label={name}>
-    <button type="button" class="lb-x" aria-label="Zatvori"><i class="ti ti-x" aria-hidden="true"></i></button>
-    <button type="button" class="lb-p" aria-label="Prethodna fotografija"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+    <button type="button" class="lb-x" aria-label="Zatvori"><Icon name="x" /></button>
+    <button type="button" class="lb-p" aria-label="Prethodna fotografija"><Icon name="chevron-left" /></button>
     <img id="lb-img" alt="" />
-    <button type="button" class="lb-n" aria-label="Sledeća fotografija"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
-    <div class="lb-b"><p><b>{name}</b><span id="lb-pos" role="status"></span></p><a id="lb-dl" href="#" download><i class="ti ti-download" aria-hidden="true"></i>{c('gallery_download')}</a></div>
+    <button type="button" class="lb-n" aria-label="Sledeća fotografija"><Icon name="chevron-right" /></button>
+    <div class="lb-b"><p><b>{name}</b><span id="lb-pos" role="status"></span></p><a id="lb-dl" href="#" download><Icon name="download" />{c('gallery_download')}</a></div>
   </dialog>
 </Base>
 

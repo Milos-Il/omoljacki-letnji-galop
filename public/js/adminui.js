@@ -121,6 +121,12 @@
     throw new Error('prevelika');
   };
 
+  /* Ista fotografija širine do 1000 px, za telefone */
+  window.adminSmall = async function (f) {
+    var bmp = await createImageBitmap(f, { imageOrientation: 'from-image' });
+    return window.adminBlob(bmp, Math.min(1, 1000 / bmp.width) * Math.max(bmp.width, bmp.height), 'image/jpeg', 0.74);
+  };
+
   /* ---- Gore desno: zvonce i meni korisnika (data-pop="id") ---- */
   function pop(b, on) { b.setAttribute('aria-expanded', String(on)); document.getElementById(b.getAttribute('data-pop')).hidden = !on; }
   function popOpen() { return document.querySelector('[data-pop][aria-expanded="true"]'); }

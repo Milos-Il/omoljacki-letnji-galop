@@ -10,6 +10,7 @@ declare namespace App {
     state: import('./lib/db').State;
     c: (key: string) => string;
     img: (key: string) => string;
+    srcset: (url: string) => string | undefined;
     lst: (key: string) => Record<string, string>[];
     isAdmin: boolean;
     isDefaultCreds: boolean; // true dok neki korisnik još ima početnu lozinku

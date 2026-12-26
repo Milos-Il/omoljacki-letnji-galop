@@ -1,4 +1,5 @@
 ---
+import Icon from '../components/Icon.astro';
 import Base from '../layouts/Base.astro';
 import IconRow from '../components/IconRow.astro';
 import PageHero from '../components/PageHero.astro';
@@ -11,7 +12,7 @@ const included = lst('races_included') as any[];
 const schedule = lst('schedule_list');
 ---
 
-<Base title="Trke" description="Distance u Omoljici: 5 km, 10 km, polumaraton i dečija trka.">
+<Base seo="races">
   <PageHero crumb={c('races_hero_crumb')} title={htmlText(c('races_hero_title'))} text={c('races_hero_text')} bg={img('races_hero_img')} />
 
   <section class="section">
@@ -39,9 +40,9 @@ const schedule = lst('schedule_list');
       <div>
         <h2 class="display h2">{c('races_cta_title')}</h2>
         <p class="gap">{c('races_cta_text')}</p>
-        <a href="/kontakt" class="btn btn-gold">{c('races_cta_btn')}<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+        <a href="/kontakt" class="btn btn-gold">{c('races_cta_btn')}<Icon name="arrow-right" /></a>
       </div>
-      <img class="brush" src={img('races_cta_img')} alt={c('races_cta_alt')} width="1000" height="600" loading="lazy" decoding="async" />
+      <img class="brush" src={img('races_cta_img')} srcset={Astro.locals.srcset(img('races_cta_img'))} sizes="(min-width: 900px) 600px, 100vw" alt={c('races_cta_alt')} width="1000" height="600" loading="lazy" decoding="async" />
     </div>
   </section>
 </Base>

@@ -80,6 +80,10 @@ export function groupsFor(page: string): { title: string; icon: string; sub: str
     mine.forEach((f) => left.splice(left.indexOf(f), 1));
     return { title: grp.title, icon: grp.icon, sub: grp.sub, fields: mine };
   });
+  // Google i deljenje: isto na svakoj strani, uvek na kraju
+  const seo = left.filter((f) => f.key.startsWith('seo_'));
+  seo.forEach((f) => left.splice(left.indexOf(f), 1));
+  out.push({ title: 'Google i deljenje', icon: 'world-search', sub: 'Naslov, opis i slika za pretragu i mreže', fields: seo });
   if (left.length) out.push({ title: 'Ostalo', icon: 'dots', sub: 'Ostala polja', fields: left });
   return out.filter((x) => x.fields.length);
 }

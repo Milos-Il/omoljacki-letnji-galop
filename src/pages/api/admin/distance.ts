@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { int, str } from '../../../lib/util';
 import { slugify } from '../../../lib/db';
+import { SMALL, saveVersions } from '../../../lib/images';
 import { backfillBibs } from '../../../lib/bib';
 
 export const POST: APIRoute = async ({ request, locals, redirect }) => {
@@ -19,9 +20,10 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
     await db.batch([
       db.prepare('DELETE FROM photo_races WHERE distance_id = ?').bind(id),
       db.prepare('DELETE FROM routes WHERE distance_id = ?').bind(id),
-      db.prepare('DELETE FROM site_images WHERE key = ?').bind(`race_${gone?.slug}_img`),
+      db.prepare('DELETE FROM site_images WHERE key IN (?, ?)').bind(`race_${gone?.slug}_img`, `race_${gone?.slug}_img${SMALL}`),
       db.prepare('DELETE FROM distances WHERE id = ?').bind(id),
     ]);
+    await saveVersions(db);
     return back('msg=deleted');
   }
 
