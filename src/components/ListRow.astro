@@ -45,8 +45,8 @@ const sum = cols[1]?.type === 'text' ? cols.slice(0, 2) : cols.slice(0, 1);
               <img class="limg-prev" src={item[col.k] ? `/slika/${item[col.k]}` : undefined} alt="" hidden={!item[col.k]} />
               <input data-sub={col.k} type="hidden" value={item[col.k] ?? ''} />
               <input type="file" class="limg-file sr" tabindex="-1" aria-hidden="true" accept="image/jpeg,image/png,image/webp" />
-              <button type="button" class="btn dark sm limg-go"><i class="ti ti-upload" aria-hidden="true"></i>Izaberi logo</button>
-              <button type="button" class="btn sm limg-clear" hidden={!item[col.k]}>Ukloni logo</button>
+              <button type="button" class="btn dark sm limg-go"><i class="ti ti-upload" aria-hidden="true"></i>Izaberi sliku</button>
+              <button type="button" class="btn sm limg-clear" hidden={!item[col.k]}>Ukloni sliku</button>
               <span class="limg-st" role="status"></span>
             </div>
           )}

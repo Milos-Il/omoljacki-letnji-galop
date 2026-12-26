@@ -1,30 +1,39 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import { htmlText, safeHref } from '../lib/util';
 
 const { c, img, lst } = Astro.locals;
-const editions = lst('results_editions');
+const editions = lst('results_editions').map((e) => ({ ...e, href: safeHref(e.link ?? '') }) as Record<string, string>);
+const any = editions.some((e) => e.href);
 ---
 
 <Base title="Rezultati" description="Rezultati Omoljačkog letnjeg galopa po izdanjima, distancama i kategorijama.">
-  <PageHero crumb="Rezultati" title="Rezultati" text={c('results_hero_text')} bg={img('results_hero_img')} />
+  <PageHero crumb="Rezultati" title={htmlText(c('results_hero_title'))} text={c('results_hero_text')} bg={img('results_hero_img')} />
 
   <section class="section">
     <div class="container">
-      <div class="eyebrow">{c('results_eyebrow')}</div>
-      <h2 class="display h2" style="margin-bottom:26px">{c('results_title')}</h2>
-      <div class="grid grid-240" style="gap:14px">
-        {editions.map((e) => (
-          <div class="pill" style="justify-content:space-between">
-            <div>
-              <div class="t display" style="font-size:22px">{e.year}</div>
-              <div class="s">{e.label}</div>
-            </div>
-            {e.link ? <a class="s" href={e.link} style="font-weight:600;text-decoration:underline">Rezultati →</a> : <span class="s">Uskoro</span>}
-          </div>
-        ))}
-      </div>
-      {c('results_note') && <p class="note" style="margin-top:18px">{c('results_note')}</p>}
+      {editions.length > 0 && (
+        <>
+          <div class="eyebrow">{c('results_eyebrow')}</div>
+          <h2 class="display h2">{c('results_title')}</h2>
+          <ul class="eds">
+            {editions.map((e) => (
+              <li>
+                <b class="display">{e.year}</b><span>{e.label}</span>
+                {e.href ? <a class="btn btn-gold btn-sm" href={e.href} aria-label={`${c('results_btn')}: ${e.year}`}>{c('results_btn')}</a> : <em>{c('results_soon')}</em>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {!any ? (
+        <div class="blank">
+          <i class="ti ti-trophy" aria-hidden="true"></i>
+          <h2 class="display h3">{c('results_empty_title')}</h2>
+          {c('results_note') && <p>{c('results_note')}</p>}
+        </div>
+      ) : c('results_note') && <p class="note">{c('results_note')}</p>}
     </div>
   </section>
 </Base>

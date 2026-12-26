@@ -73,8 +73,10 @@ export const initials = (name: string) =>
 /** Inicijali korisničkog imena: 'foto.marko' -> 'FM', 'admin' -> 'AD' */
 export const userInitials = (u: string) =>
   (u.split(/[._-]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').padEnd(2, u[1] ?? '')).slice(0, 2).toUpperCase();
-export const TEAM_COLORS: [string, string][] = [['#2F4F2B', '#fff'], ['#B8322A', '#fff'], ['#243C7A', '#fff'], ['#F2A413', '#111']];
 
 /** Startni broj sa vodećim nulama prema širini trke (npr. 7 -> '0007'). */
 export const fmtBib = (bib: number | null | undefined, pad = 0): string =>
   bib == null ? '' : String(bib).padStart(Math.max(0, pad || 0), '0');
+
+/** 1 fotografija, 2 fotografije, 5 fotografija, 21 fotografija, 22 fotografije */
+export const countPhotos = (n: number): string => `${n} fotografij${n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'e' : 'a'}`;

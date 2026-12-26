@@ -18,9 +18,9 @@ Glavni plan je korisnikov prompt „Главни промпт — редизај
 | 1 | Zajednički dizajn sistem, zaglavlje, meni, futer, prekidač za trke | Završena, odobrena |
 | 2 | Početna i birač ikonica | Završena, odobrena |
 | 3 | Trke i stranica trke | Završena, odobrena |
-| 4 | Prijava, uplata, kontakt | Završena, čeka korisnikov test |
-| 5 | O nama, nagrade, galerija, rezultati | Čeka odobrenje |
-| 6 | Partneri, pravila, privatnost, 404 | – |
+| 4 | Prijava, uplata, kontakt | Završena, odobrena |
+| 5 | O nama, nagrade, galerija, rezultati | Završena, čeka korisnikov test |
+| 6 | Partneri, pravila, privatnost, 404 | Čeka odobrenje |
 | 7 | SEO, performanse, pristupačnost, završna provera | – |
 | 8 | Posebna funkcionalna unapređenja | Nije automatski odobrena |
 
@@ -101,6 +101,18 @@ Nova polja: Sadržaj → Prijava i uplata (`signup_race_*`, `signup_data_eyebrow
 ### Testirano lokalno (Chromium, probna baza)
 Obe strane i potvrda × 12 širina, axe, svaka greška posebno, dvostruki klik, duplikat, zamka, broj jednak onom u bazi, drugi posetilac ne vidi broj ni ime, bez JavaScript-a, zatvorene prijave, jedna trka, bez veličina i sa 11 veličina, poruka sa kontakta, polja u panelu; svi raniji testovi. **Nije testirano:** Safari, Firefox, pravi telefon.
 
+## 3d. Faza 5 – urađeno
+- `/o-nama`: priča, brojke sa ikonicama, istorija (vodoravno do 6 stavki od 900 px, inače uspravno; „2024. Prvi galop“ se deli na godinu i naziv), vrednosti sa fotografijom, tim (inicijali ili fotografija), zlatna traka.
+- `/nagrade`: lista sa zlatnim ikonicama, odeljak o medalji sa fotografijom (`.pack.flip`), napomena.
+- `/galerija`: albumi, **filter po godini** (`?godina=2025`, običan link; prikazuje se od dve godine), tačna množina (`countPhotos`). `/galerija/[id]`: filter po trci, uvećan prikaz kao `<dialog>` (tastatura, prevlačenje prstom, fokus se vraća), **preuzimanje** velike verzije pod imenom albuma. Bez izmene baze i servera.
+- `/rezultati`: arhiva izdanja, dugme samo uz izdanje sa vezom, inače „Uskoro“ i prazno stanje. Primer tabele iz makete nije prenet; pravi rezultati su faza 8.
+- U editoru dugme uz sliku u listi sada piše „Izaberi sliku“.
+
+Nova polja: O nama (`about_photo_alt`, `about_stats_show`, `about_history_show`, `about_history_eyebrow`, `about_values_show`, `about_values_img`, `about_values_alt`, `about_team_show`; brojke imaju `icon`, tim `photo`), Nagrade (`awards_empty`, `awards_medal_*`), Rezultati (`results_hero_title`, `results_empty_title`, `results_btn`, `results_soon`; veza izdanja se proverava kao adresa) i nova strana Sadržaj → „Galerija (naslovi)“ (`gallery_*`).
+
+### Testirano lokalno (Chromium, probna baza)
+6 strana × 13 širina, axe, množina, filteri po godini i trci, nepoznata godina, uvećan prikaz (miš, tastatura, prst), preuzimanje, prazan i nepostojeći album, rezultati sa vezom, opasnom vezom i bez izdanja, dugačak sadržaj, stare vrednosti lista bez novih kolona, prekidači, fotografija člana tima; svi raniji testovi. **Nije testirano:** Safari, Firefox, pravi telefon.
+
 ## 4. Poznato, rešava se u svojoj fazi
 - Unutrašnjost strana je stari raspored u novim bojama.
 - Odbrojavanje u panelu (Pregled prijava) i dalje računa po satu računara na kom je otvoren; javno je ispravljeno.
@@ -111,4 +123,4 @@ Obe strane i potvrda × 12 širina, axe, svaka greška posebno, dvostruki klik, 
 - Grane van `main` padaju u Cloudflare build-u i ostave crvenu oznaku na commit-u; na sajt to ne utiče.
 
 ## 5. Sledeće
-Faza 5 (makete `01_O_nama.png`, `05_Nagrade.png`, `07_Galerija_i_albumi.png`, `06_Rezultati.png`). Čeka se odobrenje.
+Faza 6 (makete `10_Postani_partner.png`, `11_Pravila_i_privatnost.png` i stranica 404). Čeka se odobrenje.

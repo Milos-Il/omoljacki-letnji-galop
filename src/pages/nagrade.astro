@@ -1,37 +1,35 @@
 ---
 import Base from '../layouts/Base.astro';
 import CtaBand from '../components/CtaBand.astro';
+import IconRow from '../components/IconRow.astro';
 import PageHero from '../components/PageHero.astro';
 import { htmlText } from '../lib/util';
 
 const { c, img, lst } = Astro.locals;
-const awardsList = lst('awards_list');
+const awards = lst('awards_list') as any[];
 ---
 
 <Base title="Nagrade" description="Nagrade na Omoljačkom letnjem galopu: pehari, nagrade po kategorijama i medalja za sve.">
-  <PageHero
-    crumb="Nagrade"
-    title={htmlText(c('awards_hero_title'))}
-    text={c('awards_hero_text')}
-    bg={img('awards_hero_img')}
-  />
+  <PageHero crumb="Nagrade" title={htmlText(c('awards_hero_title'))} text={c('awards_hero_text')} bg={img('awards_hero_img')} />
 
   <section class="section">
     <div class="container">
       <div class="eyebrow">{c('awards_eyebrow')}</div>
-      <h2 class="display h2" style="margin-bottom:30px">{c('awards_title')}</h2>
-      <div class="grid grid-240">
-        {awardsList.map((a) => (
-          <div class="card">
-            <div class="icon-box"><i class={`ti ti-${a.icon || 'trophy'}`} aria-hidden="true"></i></div>
-            <h3 class="display">{a.title}</h3>
-            <p>{a.text}</p>
-          </div>
-        ))}
-      </div>
-      {c('awards_note') && <p class="note">{c('awards_note')}</p>}
+      <h2 class="display h2">{c('awards_title')}</h2>
+      {awards.length > 0 ? <div class="gold-icons"><IconRow items={awards} fallback="trophy" /></div> : <p class="gap">{c('awards_empty')}</p>}
     </div>
   </section>
 
+  {c('awards_medal_show') === '1' && (
+    <section class="pack flip">
+      <div class="pack-img"><img src={img('awards_medal_img')} alt={c('awards_medal_alt')} width="1200" height="800" loading="lazy" decoding="async" /></div>
+      <div class="pack-in">
+        <h2 class="display h2">{c('awards_medal_title')}</h2>
+        {c('awards_medal_text') && <p class="pack-t">{c('awards_medal_text')}</p>}
+      </div>
+    </section>
+  )}
+
+  {c('awards_note') && <section class="noted"><div class="container"><p>{c('awards_note')}</p></div></section>}
   <CtaBand title={c('home_strip_title')} image={img('home_strip_img')} />
 </Base>

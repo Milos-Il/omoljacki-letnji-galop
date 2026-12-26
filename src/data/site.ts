@@ -72,10 +72,10 @@ export const included = [
 ];
 
 export const stats = [
-  { big: '2024', label: 'Prvo izdanje' },
-  { big: '4.', label: 'Izdanje 2027' },
-  { big: '4', label: 'Distance' },
-  { big: '500+', label: 'Trkača lane' },
+  { big: '2024', label: 'Prvo izdanje', icon: 'calendar' },
+  { big: '4.', label: 'Izdanje 2027', icon: 'trophy' },
+  { big: '4', label: 'Distance', icon: 'route' },
+  { big: '500+', label: 'Trkača lane', icon: 'users-group' },
 ];
 
 export const timeline = [

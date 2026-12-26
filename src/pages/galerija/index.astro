@@ -1,7 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
+import { countPhotos, htmlText } from '../../lib/util';
 
+const { c, img } = Astro.locals;
 const db = (Astro.locals as any).runtime?.env?.DB;
 let albums: any[] = [];
 if (db) {
@@ -20,31 +22,42 @@ if (db) {
     console.error(e);
   }
 }
+// Filter po godini je običan link, pa radi i bez JavaScript-a i može da se podeli. Nepoznata godina prikazuje sve.
+const years: number[] = [...new Set(albums.map((a) => a.year))];
+const want = Number(Astro.url.searchParams.get('godina'));
+const year = years.includes(want) ? want : null;
+const shown = year ? albums.filter((a) => a.year === year) : albums;
 ---
 
 <Base title="Galerija" description="Fotografije sa prethodnih izdanja Omoljačkog letnjeg galopa.">
-  <PageHero crumb="Galerija" title="Galerija" text="Fotografije sa prethodnih izdanja trke, po godinama." />
+  <PageHero crumb="Galerija" title={htmlText(c('gallery_hero_title'))} text={c('gallery_hero_text')} bg={img('gallery_hero_img')} />
 
-  <section class="section">
+  <section class="section" id="albumi">
     <div class="container">
-      {
-        albums.length === 0 ? (
-          <p class="lead-dark">Fotografije stižu uskoro.</p>
-        ) : (
-          <div class="grid grid-280-cards">
-            {albums.map((a) => (
-              <a href={`/galerija/${a.id}`} class="album-card">
-                <img src={`/foto/${a.cover}/t`} alt={a.title} loading="lazy" />
-                <div class="album-info">
-                  <div class="album-year display">{a.year}</div>
-                  <div class="album-title">{a.title}</div>
-                  <div class="album-n">{a.n} {a.n === 1 ? 'fotografija' : 'fotografija'}</div>
-                </div>
-              </a>
-            ))}
+      {albums.length === 0 ? (
+        <div class="blank"><i class="ti ti-photo" aria-hidden="true"></i><h2 class="display h3">{c('gallery_empty_title')}</h2>{c('gallery_empty_text') && <p>{c('gallery_empty_text')}</p>}</div>
+      ) : (
+        <>
+          <div class="gal-h">
+            <h2 class="display h2">{c('gallery_title')}</h2>
+            {years.length > 1 && (
+              <nav class="gchips" aria-label="Filter po godini">
+                <a href="/galerija#albumi" class:list={['gchip', { on: !year }]} aria-current={!year ? 'true' : undefined}>{c('gallery_all')}</a>
+                {years.map((y) => <a href={`/galerija?godina=${y}#albumi`} class:list={['gchip', { on: y === year }]} aria-current={y === year ? 'true' : undefined}>{y}</a>)}
+              </nav>
+            )}
           </div>
-        )
-      }
+          <ul class="albums">
+            {shown.map((a) => (
+              <li><a href={`/galerija/${a.id}`}>
+                <img class="brush" src={`/foto/${a.cover}/t`} alt="" loading="lazy" decoding="async" />
+                <h3 class="display">{a.title} {String(a.title).includes(a.year) ? '' : a.year}</h3>
+                <p><i class="ti ti-photo" aria-hidden="true"></i>{countPhotos(a.n)}<i class="ti ti-arrow-right" aria-hidden="true"></i></p>
+              </a></li>
+            ))}
+          </ul>
+        </>
+      )}
     </div>
   </section>
 </Base>

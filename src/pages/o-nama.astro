@@ -2,106 +2,84 @@
 import Base from '../layouts/Base.astro';
 import CtaBand from '../components/CtaBand.astro';
 import PageHero from '../components/PageHero.astro';
-import { htmlText, initials, TEAM_COLORS } from '../lib/util';
+import Trail from '../components/Trail.astro';
+import { htmlText, initials } from '../lib/util';
 
 const { c, img, lst } = Astro.locals;
+const on = (key: string) => c(key) === '1';
 const stats = lst('about_stats');
-const timeline = lst('about_timeline').map((t, i, a) => ({ ...t, current: i === a.length - 1 }));
+// „2024. Prvi galop“ -> velika godina i naziv; stavka bez godine ostaje samo naziv.
+const history = lst('about_timeline').map((t) => {
+  const m = /^(\d{4})\.?\s*[–-]?\s*(.*)$/.exec(t.year);
+  return { year: m?.[1] ?? '', name: m ? m[2] : t.year, text: t.text };
+});
 const values = lst('about_values');
 const team = lst('about_team');
+const story = ['about_who_p1', 'about_who_p2', 'about_who_p3'].map(c).filter(Boolean);
 ---
 
 <Base title="O nama" description="Priča o Omoljačkom letnjem galopu: ko smo, kako smo počeli i ko stoji iza trke.">
-  <PageHero
-    crumb="O nama"
-    title={htmlText(c('about_hero_title'))}
-    text={c('about_hero_text')}
-    bg={img('about_hero_img')}
-  />
+  <PageHero crumb="O nama" title={htmlText(c('about_hero_title'))} text={c('about_hero_text')} bg={img('about_hero_img')} />
 
   <section class="section">
-    <div class="container grid grid-280">
+    <div class="container split">
       <div>
         <div class="eyebrow">{c('about_who_eyebrow')}</div>
         <h2 class="display h2">{c('about_who_title')}</h2>
-        <p style="font-size:16px;line-height:1.75;font-weight:500;margin:20px 0 14px">{c('about_who_p1')}</p>
-        <p style="font-size:16px;line-height:1.75;color:var(--text);margin-bottom:14px">{c('about_who_p2')}</p>
-        <p style="font-size:16px;line-height:1.75;color:var(--text)">{c('about_who_p3')}</p>
+        <div class="story">{story.map((p) => <p>{p}</p>)}</div>
       </div>
-      <div class="about-photo" style={`height:480px;background-image:url(${img('about_photo_img')})`} role="img" aria-label="Trkači na stazi"></div>
+      <img class="brush" src={img('about_photo_img')} alt={c('about_photo_alt')} width="1000" height="600" loading="lazy" decoding="async" />
     </div>
   </section>
 
-  <section class="section-tight">
-    <div class="container">
-      <div class="stats-band grid grid-150">
-        {stats.map((s) => (
-          <div><div class="n display">{s.big}</div><div class="l">{s.label}</div></div>
-        ))}
-      </div>
-      
-    </div>
-  </section>
+  {on('about_stats_show') && stats.length > 0 && (
+    <section class="figs">
+      <div class="container"><div class="figs-in"><ul>
+        {stats.map((s) => <li>{s.icon && <i class={`ti ti-${s.icon}`} aria-hidden="true"></i>}<b class="display">{s.big}</b><span>{s.label}</span></li>)}
+      </ul></div></div>
+      <Trail left />
+    </section>
+  )}
 
-  <section class="section-tight">
-    <div class="container grid grid-280" style="align-items:start">
-      <div>
-        <div class="eyebrow">Istorija</div>
+  {on('about_history_show') && history.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <div class="eyebrow">{c('about_history_eyebrow')}</div>
         <h2 class="display h2">{c('about_history_title')}</h2>
+        <ol class={`hist${history.length <= 6 ? ' row' : ''}`}>
+          {history.map((t) => <li>{t.year && <b class="display">{t.year}</b>}{t.name && <h3>{t.name}</h3>}{t.text && <p>{t.text}</p>}</li>)}
+        </ol>
       </div>
-      <div>
-        {timeline.map((t) => (
-          <div class="timeline-item">
-            <div class="rail">
-              <div class={`pt${t.current ? ' now' : ''}`}></div>
-              {!t.current && <div class="ln"></div>}
-            </div>
-            <div class="txt">
-              <h3 class="display" style={t.current ? 'color:var(--ora)' : ''}>{t.year}</h3>
-              <p>{t.text}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
+    </section>
+  )}
 
-  <section class="section-tight">
-    <div class="container">
-      <div class="center" style="margin-bottom:32px">
+  {on('about_values_show') && values.length > 0 && (
+    <section class="pack values">
+      <div class="pack-img"><img src={img('about_values_img')} alt={c('about_values_alt')} width="1200" height="800" loading="lazy" decoding="async" /></div>
+      <div class="pack-in">
         <div class="eyebrow">{c('about_values_eyebrow')}</div>
         <h2 class="display h2">{c('about_values_title')}</h2>
+        <ul>{values.map((v) => <li><i class={`ti ti-${v.icon || 'star'}`} aria-hidden="true"></i><div><h3>{v.title}</h3>{v.text && <p>{v.text}</p>}</div></li>)}</ul>
       </div>
-      <div class="grid grid-240">
-        {values.map((v) => (
-          <div class="card">
-            <div class="icon-box"><i class={`ti ti-${v.icon || 'star'}`} aria-hidden="true"></i></div>
-            <h3 class="display">{v.title}</h3>
-            <p>{v.text}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
+    </section>
+  )}
 
-  <section class="section-tight">
-    <div class="container">
-      <div style="margin-bottom:30px">
+  {on('about_team_show') && team.length > 0 && (
+    <section class="section">
+      <div class="container">
         <div class="eyebrow">{c('about_team_eyebrow')}</div>
         <h2 class="display h2">{c('about_team_title')}</h2>
+        <div class="team"><ul>
+          {team.map((m) => (
+            <li>
+              {m.photo ? <img src={`/slika/${m.photo}`} alt="" width="96" height="96" loading="lazy" /> : <span class="ini display" aria-hidden="true">{initials(m.name)}</span>}
+              <div><h3>{m.name}</h3>{m.role && <p>{m.role}</p>}</div>
+            </li>
+          ))}
+        </ul></div>
       </div>
-      <div class="grid grid-190" style="gap:20px">
-        {team.map((m, i) => (
-          <div class="card team-card">
-            <div class="av" style={`background:${TEAM_COLORS[i % 4][0]};color:${TEAM_COLORS[i % 4][1]}`}>{initials(m.name)}</div>
-            <div class="nm display">{m.name}</div>
-            <div class="rl">{m.role}</div>
-          </div>
-        ))}
-      </div>
-      
-    </div>
-  </section>
+    </section>
+  )}
 
   <CtaBand title={c('about_strip_title')} image={img('home_strip_img')} />
 </Base>

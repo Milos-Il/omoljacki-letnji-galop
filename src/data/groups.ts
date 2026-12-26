@@ -34,8 +34,9 @@ const GROUPS: Record<string, Group[]> = {
     g('Poziv na kontakt', 'message', 'Tekst i fotografija pri dnu', 'races_cta'),
     g('Stranica svake trke', 'file-description', 'Zajednički naslovi i poruke', 'rp_'),
   ],
-  nagrade: [hero('awards'), g('Nagrade', 'trophy', 'Naslov, lista i napomena', 'awards')],
-  rezultati: [hero('results', 'Kratak tekst i pozadina'), g('Izdanja', 'history', 'Arhiva rezultata', 'results')],
+  nagrade: [hero('awards'), g('Nagrade', 'trophy', 'Naslov i lista', 'awards_eyebrow', 'awards_title', 'awards_list', 'awards_empty', 'awards_note'), g('Medalja', 'medal', 'Tekst i fotografija', 'awards_medal')],
+  rezultati: [hero('results'), g('Izdanja', 'history', 'Arhiva rezultata', 'results')],
+  galerija: [hero('gallery'), g('Albumi', 'photo', 'Naslovi, filter i poruke', 'gallery')],
   kontakt: [
     hero('contact', 'Kratak tekst i pozadina'),
     g('Kontakt podaci', 'address-book', 'Naslov iznad podataka', 'contact_info'),
