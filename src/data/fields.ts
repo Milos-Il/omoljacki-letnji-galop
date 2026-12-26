@@ -36,6 +36,7 @@ export const PAGES: Record<string, string> = {
   partneri: 'Postani partner',
   pravila: 'Pravila trke',
   privatnost: 'Politika privatnosti',
+  greska: 'Stranica 404',
   opste: 'Opšte (logo, meni, futer)',
 };
 
@@ -293,10 +294,13 @@ export const FIELDS: Field[] = [
 
   // ---- Postani partner
   { page: 'partneri', key: 'partners_hero_img', label: 'Pozadina na vrhu stranice', type: 'image', def: '/img/pejzaz-zalazak.svg' },
+  { page: 'partneri', key: 'partners_hero_title', label: 'Naslov (novi red = prelom reda)', type: 'textarea', def: 'Postani partner' },
   { page: 'partneri', key: 'partners_hero_text', label: 'Kratak tekst ispod naslova', type: 'textarea', def: 'Budi deo priče koja okuplja trkače, porodice i celo selo.' },
   { page: 'partneri', key: 'partners_eyebrow', label: 'Mala oznaka iznad naslova', type: 'text', def: 'Zašto sa nama' },
   { page: 'partneri', key: 'partners_title', label: 'Naslov', type: 'text', def: 'Tvoj brend na stazi, među ljudima.' },
   { page: 'partneri', key: 'partners_text', label: 'Uvodni tekst', type: 'textarea', def: 'Omoljački letnji galop okuplja trkače, porodice i posetioce iz Omoljice, Pančeva i okoline. Partnerstvom podržavaš trku i postaješ vidljiv svima koji dolaze. Rado ćemo se dogovoriti o saradnji po meri tvoje firme.' },
+  { page: 'partneri', key: 'partners_photo_img', label: 'Fotografija pored teksta', type: 'image', def: '/img/pejzaz-dan.svg' },
+  { page: 'partneri', key: 'partners_photo_alt', label: 'Opis fotografije (za čitače ekrana)', type: 'text', def: 'Trkači na stazi kroz polja kod Omoljice', blank: true },
   list('partneri', 'partners_benefits', 'Šta partner dobija', [{ k: 'title', label: 'Naziv', type: 'text' }, { k: 'text', label: 'Opis', type: 'textarea' }, icon], [
     { title: 'Logo na sajtu', text: 'Logo i naziv firme na naslovnoj strani sajta, uz vezu do vašeg sajta po dogovoru.', icon: 'world' },
     { title: 'Prisustvo na dan trke', text: 'Baner na startno-ciljnoj zoni i mesto za štand ili promociju proizvoda.', icon: 'flag' },
@@ -305,9 +309,17 @@ export const FIELDS: Field[] = [
   ], 'Dodaj stavku', 'Prilagodi ono što stvarno nudite.'),
   { page: 'partneri', key: 'partners_cta_title', label: 'Poziv: naslov', type: 'text', def: 'Hoćeš da budeš partner?' },
   { page: 'partneri', key: 'partners_cta_text', label: 'Poziv: tekst', type: 'text', def: 'Javi nam se i dogovorićemo saradnju koja odgovara tebi.' },
+  { page: 'partneri', key: 'partners_cta_btn', label: 'Poziv: dugme', type: 'text', def: 'Kontaktirajte nas' },
+  { page: 'partneri', key: 'partners_cta_img', label: 'Poziv: fotografija', type: 'image', def: '/img/pejzaz-zalazak.svg', hint: 'Prikazuje se na tabletu i računaru.' },
+  { page: 'partneri', key: 'partners_cta_alt', label: 'Poziv: opis fotografije (za čitače ekrana)', type: 'text', def: 'Trkači u zalazak sunca', blank: true },
 
   // ---- Pravila trke
+  { page: 'pravila', key: 'rules_hero_img', label: 'Pozadina na vrhu stranice', type: 'image', def: '/img/pejzaz-zalazak.svg' },
+  { page: 'pravila', key: 'rules_hero_title', label: 'Naslov (novi red = prelom reda)', type: 'textarea', def: 'Pravila trke' },
   { page: 'pravila', key: 'rules_hero_text', label: 'Kratak tekst ispod naslova', type: 'textarea', def: 'Kratak pravilnik trke. Prijavom prihvataš sva pravila navedena ispod.' },
+  { page: 'pravila', key: 'rules_index_title', label: 'Naslov iznad sadržaja', type: 'text', def: 'Sadržaj', hint: 'Koristi se i u Politici privatnosti.' },
+  { page: 'pravila', key: 'rules_back_btn', label: 'Dugme ka prijavi', type: 'text', def: 'Nazad na prijavu', hint: 'Koristi se i u Politici privatnosti.' },
+  { page: 'pravila', key: 'rules_photo_img', label: 'Uspravna fotografija sa strane', type: 'image', def: '/img/pejzaz-dan.svg', hint: 'Prikazuje se samo na širokom ekranu.' },
   list('pravila', 'rules_sections', 'Odeljci pravila', [{ k: 'title', label: 'Naslov', type: 'text' }, { k: 'text', label: 'Tekst (novi red = nov pasus)', type: 'textarea' }], [
     { title: 'Organizator i trka', text: 'Omoljački letnji galop organizuje {organizator}. Trka se održava u Omoljici (Pančevo) na distancama navedenim na stranici Trke. Datum i vreme starta po trkama objavljuju se na sajtu. Pitanja šalji na {email}.' },
     { title: 'Ko može da trči', text: 'Na trku se može prijaviti svako ko je zdrav i spreman za izabranu distancu. Preporučujemo lekarski pregled pre trke. Svako trči na sopstvenu odgovornost.\nMaloletni učesnici trče uz saglasnost roditelja ili staratelja, koja se daje pri prijavi. Na dečijoj trci deca trče uz pratnju odrasle osobe po potrebi.' },
@@ -323,7 +335,10 @@ export const FIELDS: Field[] = [
   ], 'Dodaj odeljak', 'Predlog teksta. Prilagodi ga svojoj trci i proveri sa organizatorom pre objave. Možeš da koristiš {organizator} i {email}.'),
 
   // ---- Politika privatnosti
+  { page: 'privatnost', key: 'privacy_hero_img', label: 'Pozadina na vrhu stranice', type: 'image', def: '/img/pejzaz-zalazak.svg' },
+  { page: 'privatnost', key: 'privacy_hero_title', label: 'Naslov (novi red = prelom reda)', type: 'textarea', def: 'Politika privatnosti' },
   { page: 'privatnost', key: 'privacy_hero_text', label: 'Kratak tekst ispod naslova', type: 'textarea', def: 'Kako čuvamo i koristimo podatke koje nam ostaviš pri prijavi.' },
+  { page: 'privatnost', key: 'privacy_photo_img', label: 'Uspravna fotografija sa strane', type: 'image', def: '/img/pejzaz-dan.svg', hint: 'Prikazuje se samo na širokom ekranu.' },
   { page: 'privatnost', key: 'privacy_org', label: 'Naziv organizatora (koristi se i u Pravilima trke)', type: 'text', def: 'Organizator Omoljačkog letnjeg galopa', hint: 'Unesi pun naziv udruženja ili firme koja organizuje trku. Tekst ispod je predlog: pre objave ga proveri sa pravnikom.' },
   list('privatnost', 'privacy_sections', 'Odeljci', [{ k: 'title', label: 'Naslov', type: 'text' }, { k: 'text', label: 'Tekst (novi red = nov pasus)', type: 'textarea' }], [
     { title: 'Ko obrađuje podatke', text: 'Rukovalac podacima je {organizator}, Omoljica, Pančevo. Kontakt za sva pitanja o podacima: {email}.' },
@@ -334,6 +349,17 @@ export const FIELDS: Field[] = [
     { title: 'Koliko dugo čuvamo podatke', text: 'Podatke čuvamo do završetka trke i obrade rezultata, a najduže godinu dana posle toga, osim ako zakon nalaže drugačije.' },
     { title: 'Tvoja prava', text: 'Imaš pravo da zatražiš uvid u svoje podatke, njihovu ispravku ili brisanje, da povučeš saglasnost i da podneseš pritužbu Povereniku za informacije od javnog značaja i zaštitu podataka o ličnosti (poverenik.rs). Zahtev pošalji na {email}.' },
   ], 'Dodaj odeljak', 'Možeš da koristiš {organizator} i {email}, zamenjuju se automatski.'),
+
+  // ---- Stranica 404 (adresa koja ne postoji)
+  { page: 'greska', key: 'nf_hero_img', label: 'Pozadina na vrhu stranice', type: 'image', def: '/img/pejzaz-zalazak.svg' },
+  { page: 'greska', key: 'nf_hero_title', label: 'Naslov (novi red = prelom reda)', type: 'textarea', def: 'Stranica nije\npronađena' },
+  { page: 'greska', key: 'nf_hero_text', label: 'Kratak tekst ispod naslova', type: 'textarea', def: 'Izgleda da si skrenuo sa staze.' },
+  { page: 'greska', key: 'nf_btn', label: 'Dugme', type: 'text', def: 'Nazad na početnu' },
+  { page: 'greska', key: 'nf_title', label: 'Naslov iznad veza', type: 'text', def: 'Možda tražiš ovo' },
+  { page: 'greska', key: 'nf_races', label: 'Veza: trke', type: 'text', def: 'Trke' },
+  { page: 'greska', key: 'nf_signup', label: 'Veza: prijava za trku', type: 'text', def: 'Prijava za trku' },
+  { page: 'greska', key: 'nf_gallery', label: 'Veza: galerija', type: 'text', def: 'Galerija' },
+  { page: 'greska', key: 'nf_contact', label: 'Veza: kontakt', type: 'text', def: 'Kontakt' },
 
   // ---- Opšte
   { page: 'opste', key: 'site_logo', label: 'Logo za svetlu podlogu (zaglavlje)', type: 'image', png: true, def: '/img/logo-tamni.png', hint: 'Najbolje kvadratan PNG sa providnom pozadinom.' },

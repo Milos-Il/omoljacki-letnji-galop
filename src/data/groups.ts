@@ -55,12 +55,13 @@ const GROUPS: Record<string, Group[]> = {
     g('Poruke o greškama', 'alert-circle', 'Kad prijava ne prođe', 'signup_err'),
   ],
   partneri: [
-    hero('partners', 'Kratak tekst i pozadina'),
-    g('Zašto sa nama', 'heart-handshake', 'Uvod i pogodnosti', 'partners_eyebrow', 'partners_title', 'partners_text', 'partners_benefits'),
-    g('Poziv partnerima', 'message', 'Naslov i tekst pri dnu', 'partners_cta'),
+    hero('partners'),
+    g('Zašto sa nama', 'heart-handshake', 'Uvod, fotografija i pogodnosti', 'partners_eyebrow', 'partners_title', 'partners_text', 'partners_photo', 'partners_benefits'),
+    g('Poziv partnerima', 'message', 'Tekst, dugme i fotografija pri dnu', 'partners_cta'),
   ],
-  pravila: [hero('rules', 'Kratak tekst'), g('Odeljci pravila', 'list-details', 'Naslovi i tekstovi', 'rules')],
-  privatnost: [hero('privacy', 'Kratak tekst'), g('Organizator', 'building', 'Koristi se i u Pravilima trke', 'privacy_org'), g('Odeljci', 'list-details', 'Naslovi i tekstovi', 'privacy')],
+  pravila: [hero('rules'), g('Odeljci pravila', 'list-details', 'Naslovi i tekstovi', 'rules_sections'), g('Sadržaj sa strane', 'layout-sidebar', 'Natpisi i fotografija', 'rules_')],
+  privatnost: [hero('privacy'), g('Organizator', 'building', 'Koristi se i u Pravilima trke', 'privacy_org'), g('Odeljci', 'list-details', 'Naslovi i tekstovi', 'privacy_sections'), g('Fotografija', 'photo', 'Sa strane teksta', 'privacy_photo')],
+  greska: [hero('nf'), g('Dugme i veze', 'link', 'Šta se nudi posetiocu', 'nf_')],
   opste: [
     g('Logo i naziv', 'photo', 'Zaglavlje, futer i meni', 'site_logo', 'site_brand'),
     g('Meni', 'menu-2', 'Stavke i redosled', 'site_nav'),

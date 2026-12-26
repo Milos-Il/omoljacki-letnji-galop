@@ -6,9 +6,11 @@ import Footer from '../components/Footer.astro';
 interface Props {
   title?: string;
   description?: string;
+  noindex?: boolean;
 }
 const {
   title,
+  noindex = false,
   description = 'Omoljački letnji galop: trka u Omoljici kod Pančeva. Trke na 5 km, 10 km, polumaraton i dečija trka.',
 } = Astro.props;
 const brand = Astro.locals.c('site_brand').replace(/\s+/g, ' ');
@@ -21,6 +23,7 @@ const fullTitle = title ? `${title} | ${brand}` : Astro.locals.state.eventName;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#082E3A" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />

@@ -1,13 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import { htmlText } from '../lib/util';
+const { c, img } = Astro.locals;
 ---
 
-<Base title="Stranica nije pronađena">
-  <PageHero crumb="404" title="Stranica nije pronađena" text="Izgleda da si skrenuo sa staze." />
+<Base title="Stranica nije pronađena" noindex>
+  <PageHero crumb="404" title={htmlText(c('nf_hero_title'))} text={c('nf_hero_text')} bg={img('nf_hero_img')}>
+    <a href="/" class="btn btn-gold">{c('nf_btn')}<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+  </PageHero>
   <section class="section">
     <div class="container">
-      <a href="/" class="btn btn-gold">Nazad na početnu</a>
+      <h2 class="display h3">{c('nf_title')}</h2>
+      <ul class="ways">
+        {[['/trke', 'run', 'nf_races'], ['/prijava', 'clipboard-list', 'nf_signup'], ['/galerija', 'photo', 'nf_gallery'], ['/kontakt', 'mail', 'nf_contact']].map(([href, icon, key]) => (
+          <li><a href={href}><i class={`ti ti-${icon}`} aria-hidden="true"></i>{c(key)}<i class="ti ti-arrow-right" aria-hidden="true"></i></a></li>
+        ))}
+      </ul>
     </div>
   </section>
 </Base>

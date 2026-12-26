@@ -1,25 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-import PageHero from '../components/PageHero.astro';
-
-const { c, img, lst } = Astro.locals;
-const fill = (t: string) => t.replaceAll('{organizator}', c('privacy_org')).replaceAll('{email}', c('site_email') || '(adresa je na stranici Kontakt)');
-const sections = lst('rules_sections');
+import LegalPage from '../components/LegalPage.astro';
 ---
 
 <Base title="Pravila trke" description="Pravila Omoljačkog letnjeg galopa.">
-  <PageHero crumb="Pravila trke" title="Pravila trke" text={c('rules_hero_text')} bg={img('home_hero_img')} />
-
-  <section class="section">
-    <div class="container" style="max-width:760px">
-      {
-        sections.map((s, i) => (
-          <div style="margin-bottom:28px">
-            <h2 class="display" style="font-size:22px;margin-bottom:8px">{i + 1}. {s.title}</h2>
-            {fill(s.text).split(/\n+/).map((para) => <p style="font-size:16px;line-height:1.75;color:var(--text);margin-bottom:8px">{para}</p>)}
-          </div>
-        ))
-      }
-    </div>
-  </section>
+  <LegalPage page="rules" crumb="Pravila trke" />
 </Base>

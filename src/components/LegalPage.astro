@@ -1,0 +1,71 @@
+---
+/** Pravila trke i Politika privatnosti: isti izgled, tekst se prikazuje u celini, tačno kako je u panelu. */
+import PageHero from './PageHero.astro';
+import { slugify } from '../lib/db';
+import { htmlText } from '../lib/util';
+
+interface Props { page: 'rules' | 'privacy'; crumb: string }
+const { page, crumb } = Astro.props;
+const { c, img, lst } = Astro.locals;
+
+const email = c('site_email');
+const mail = email ? `<a href="mailto:${htmlText(email).replace(/"/g, '&quot;')}">${htmlText(email)}</a>` : '(adresa je na stranici Kontakt)';
+// Prvo se tekst iz panela zaštiti (htmlText), pa se tek onda ubacuju naziv organizatora i veza ka e-pošti.
+const fill = (t: string) => htmlText(t).split('{organizator}').join(htmlText(c('privacy_org'))).split('{email}').join(mail);
+
+const used = new Set<string>();
+const sections = lst(`${page}_sections`).map((s, i) => {
+  let id = slugify(s.title);
+  while (used.has(id)) id += `-${i + 1}`;
+  used.add(id);
+  return { id, title: `${i + 1}. ${s.title}`, paras: (s.text ?? '').split(/\n+/).filter(Boolean) };
+});
+---
+
+<PageHero crumb={crumb} title={htmlText(c(`${page}_hero_title`))} text={c(`${page}_hero_text`)} bg={img(`${page}_hero_img`)} />
+
+<section class="section legal">
+  <div class="container">
+    <nav class="toc" aria-label={c('rules_index_title')}>
+      <details open>
+        <summary>{c('rules_index_title')}<i class="ti ti-chevron-down" aria-hidden="true"></i></summary>
+        <ol>{sections.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}</ol>
+      </details>
+      <a href="/prijava" class="go"><i class="ti ti-arrow-left" aria-hidden="true"></i>{c('rules_back_btn')}</a>
+    </nav>
+    <article>
+      {sections.map((s) => (
+        <section id={s.id}>
+          <h2 class="display">{s.title}</h2>
+          {s.paras.map((p) => <p set:html={fill(p)} />)}
+        </section>
+      ))}
+      <a href="/prijava" class="btn btn-gold"><i class="ti ti-arrow-left" aria-hidden="true"></i>{c('rules_back_btn')}</a>
+    </article>
+    <img class="brush tall" src={img(`${page}_photo_img`)} alt="" width="600" height="1000" loading="lazy" decoding="async" />
+  </div>
+</section>
+
+<script>
+  // Na telefonu je sadržaj sklopljen; na računaru stoji sa strane i prati odeljak koji se čita.
+  const toc = document.querySelector<HTMLDetailsElement>('.toc details');
+  const wide = window.matchMedia('(min-width: 900px)');
+  if (toc) {
+    const sync = () => { toc.open = wide.matches; };
+    sync();
+    wide.addEventListener('change', sync);
+    toc.querySelector('summary')?.addEventListener('click', (e) => { if (wide.matches) e.preventDefault(); });
+    const links = [...toc.querySelectorAll<HTMLAnchorElement>('a')];
+    const parts = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))!);
+    links.forEach((a) => a.addEventListener('click', () => { if (!wide.matches) toc.open = false; }));
+    const mark = () => {
+      const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+      let at = 0;
+      parts.forEach((p, i) => { if (p.getBoundingClientRect().top < 160) at = i; });
+      if (end && location.hash) { const i = parts.findIndex((p) => `#${p.id}` === location.hash); if (i > at) at = i; }
+      links.forEach((a, i) => { if (i === at) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    };
+    mark();
+    window.addEventListener('scroll', mark, { passive: true });
+  }
+</script>

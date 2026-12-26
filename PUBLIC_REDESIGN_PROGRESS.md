@@ -19,9 +19,9 @@ Glavni plan je korisnikov prompt „Главни промпт — редизај
 | 2 | Početna i birač ikonica | Završena, odobrena |
 | 3 | Trke i stranica trke | Završena, odobrena |
 | 4 | Prijava, uplata, kontakt | Završena, odobrena |
-| 5 | O nama, nagrade, galerija, rezultati | Završena, čeka korisnikov test |
-| 6 | Partneri, pravila, privatnost, 404 | Čeka odobrenje |
-| 7 | SEO, performanse, pristupačnost, završna provera | – |
+| 5 | O nama, nagrade, galerija, rezultati | Završena, odobrena |
+| 6 | Partneri, pravila, privatnost, 404 | Završena, čeka korisnikov test |
+| 7 | SEO, performanse, pristupačnost, završna provera | Čeka odobrenje |
 | 8 | Posebna funkcionalna unapređenja | Nije automatski odobrena |
 
 ## 3. Faza 1 – urađeno
@@ -113,8 +113,21 @@ Nova polja: O nama (`about_photo_alt`, `about_stats_show`, `about_history_show`,
 ### Testirano lokalno (Chromium, probna baza)
 6 strana × 13 širina, axe, množina, filteri po godini i trci, nepoznata godina, uvećan prikaz (miš, tastatura, prst), preuzimanje, prazan i nepostojeći album, rezultati sa vezom, opasnom vezom i bez izdanja, dugačak sadržaj, stare vrednosti lista bez novih kolona, prekidači, fotografija člana tima; svi raniji testovi. **Nije testirano:** Safari, Firefox, pravi telefon.
 
+## 3e. Faza 6 – urađeno
+- `LegalPage.astro` je zajednički izgled za `/pravila` i `/privatnost`: sadržaj sa strane koji prati čitanje (na telefonu se sklapa), adresa za svaki odeljak, dugme ka prijavi, izgled za štampu. **Tekst je prikazan u celini i proveren reč po reč sa stanjem pre faze.** Razlika je samo što je e-pošta sada veza.
+- `/postani-partner`: uvod sa fotografijom, pogodnosti, poziv sa dugmetom i e-poštom.
+- 404: svoj tekst i veze, status 404 i `noindex` (`Base` ima `noindex`).
+- Uklonjeni stilovi koje više nijedna strana ne koristi.
+
+Nova polja: Postani partner (`partners_hero_title`, `partners_photo_*`, `partners_cta_btn`, `partners_cta_img`, `partners_cta_alt`), Pravila (`rules_hero_img`, `rules_hero_title`, `rules_index_title`, `rules_back_btn`, `rules_photo_img`), Privatnost (`privacy_hero_img`, `privacy_hero_title`, `privacy_photo_img`) i nova strana Sadržaj → „Stranica 404“ (`nf_*`). Pravila i privatnost su ranije koristili pozadinu Početne, sada imaju svoje.
+
+### Mapa sadržaja – stanje posle faze 6
+Svih 268 polja iz `fields.ts` se prikazuje na sajtu. Fiksno u kodu ostaju samo kratki natpisi interfejsa: putanja („Početna“), Dana/Sati/Minuta/Sekundi, nazivi podataka o trci (Dužina trke, Vremenski limit, Podloga…), nazivi stavki u uputstvu za uplatu, „Preuzmi GPX“ i oznake za čitače ekrana. SEO naslovi i opisi idu u fazu 7.
+
+### Testirano lokalno (Chromium, probna baza)
+4 strane × 13 širina, axe, svaka veza iz sadržaja, isti naslovi odeljaka, HTML u tekstu, prazna e-pošta, statusi 404, **sve veze i slike na celom sajtu (99 adresa)**, polja u panelu; svi raniji testovi. **Nije testirano:** Safari, Firefox, pravi telefon.
+
 ## 4. Poznato, rešava se u svojoj fazi
-- Unutrašnjost strana je stari raspored u novim bojama.
 - Odbrojavanje u panelu (Pregled prijava) i dalje računa po satu računara na kom je otvoren; javno je ispravljeno.
 - GPX za 5 km u produkciji je probni (Mančester). Korisnik ga namerno ostavlja dok traje testiranje; ne uklanjati.
 - Početni odgovor u čestim pitanjima „Kada admin otvori prijave…“ je tekst iz koda; korisnik ga menja u panelu.
@@ -123,4 +136,4 @@ Nova polja: O nama (`about_photo_alt`, `about_stats_show`, `about_history_show`,
 - Grane van `main` padaju u Cloudflare build-u i ostave crvenu oznaku na commit-u; na sajt to ne utiče.
 
 ## 5. Sledeće
-Faza 6 (makete `10_Postani_partner.png`, `11_Pravila_i_privatnost.png` i stranica 404). Čeka se odobrenje.
+Faza 7: SEO polja (naslov, opis, slika za deljenje), `sitemap.xml`, `robots.txt`, podaci o događaju za Google, veličine slika, broj upita ka bazi, završna provera svih strana. Čeka se odobrenje.
