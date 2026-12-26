@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import Trail from '../components/Trail.astro';
+import { htmlText } from '../lib/util';
 
 const { c, img, lst } = Astro.locals;
 const faq = lst('contact_faq');
@@ -12,65 +14,91 @@ const contacts = [
   { icon: 'brand-instagram', t: 'Instagram', v: ig && `@${ig}`, href: `https://instagram.com/${encodeURIComponent(ig)}` },
   { icon: 'map-pin', t: 'Lokacija', v: c('site_location'), href: '' },
 ].filter((x) => x.v);
-
 const sent = Astro.url.searchParams.get('sent');
 const err = Astro.url.searchParams.get('err');
 ---
 
 <Base title="Kontakt" description="Kontaktirajte organizatore Omoljačkog letnjeg galopa.">
-  <PageHero crumb="Kontakt" title="Kontaktirajte nas" text={c('contact_hero_text')} bg={img('contact_hero_img')} />
+  <PageHero crumb="Kontakt" title={htmlText(c('contact_hero_title'))} text={c('contact_hero_text')} bg={img('contact_hero_img')} />
 
   <section class="section">
-    <div class="container grid grid-280" style="align-items:start">
-      <div class="grid" style="gap:14px">
-        {contacts.map((x) => (
-          <div class="pill">
-            <div class="icon-box"><i class={`ti ti-${x.icon}`} aria-hidden="true"></i></div>
-            <div><div class="t">{x.t}</div><div class="s">{x.href ? <a href={x.href}>{x.v}</a> : x.v}</div></div>
-          </div>
-        ))}
-      </div>
-
+    <div class={`container${contacts.length ? ' contact' : ''}`}>
+      {contacts.length > 0 && (
+        <div>
+          <div class="eyebrow">{c('contact_info_eyebrow')}</div>
+          <h2 class="display h2">{c('contact_info_title')}</h2>
+          <ul class="reach">
+            {contacts.map((x) => <li><i class={`ti ti-${x.icon}`} aria-hidden="true"></i><div><b>{x.t}</b>{x.href ? <a href={x.href}>{x.v}</a> : <span>{x.v}</span>}</div></li>)}
+          </ul>
+        </div>
+      )}
       <div id="povratne-informacije">
         <div class="eyebrow">{c('contact_form_eyebrow')}</div>
-        <h2 class="display h2" style="margin-bottom:20px">{c('contact_form_title')}</h2>
-        {sent && <div class="alert alert-ok"><strong>Poruka je poslata.</strong> Javićemo ti se uskoro.</div>}
-        {err && <div class="alert alert-err">Proveri da li su sva polja popunjena i da je e-pošta ispravna.</div>}
-        <form method="post" action="/api/kontakt" class="form">
+        <h2 class="display h2">{c('contact_form_title')}</h2>
+        {sent && <div class="alert alert-ok" role="status">{c('contact_sent')}</div>}
+        {err && <div class="alert alert-err" role="alert">{c('contact_err')}</div>}
+        <form method="post" action="/api/kontakt" class="form" id="contact">
           <div class="field">
-            <label for="name">Ime</label>
-            <input id="name" name="name" type="text" required maxlength="80" autocomplete="name" />
+            <label for="name">{c('contact_l_name')}<span class="req" aria-hidden="true">*</span></label>
+            <input id="name" name="name" type="text" required maxlength="80" autocomplete="name" placeholder={c('contact_p_name')} />
           </div>
           <div class="field">
-            <label for="email">E-pošta</label>
-            <input id="email" name="email" type="email" required maxlength="120" autocomplete="email" />
+            <label for="email">{c('contact_l_email')}<span class="req" aria-hidden="true">*</span></label>
+            <input id="email" name="email" type="email" required maxlength="120" autocomplete="email" placeholder={c('contact_p_email')} />
           </div>
           <div class="field">
-            <label for="body">Poruka</label>
-            <textarea id="body" name="body" rows="5" required maxlength="2000"></textarea>
+            <label for="body">{c('contact_l_body')}<span class="req" aria-hidden="true">*</span></label>
+            <textarea id="body" name="body" rows="5" required maxlength="2000" placeholder={c('contact_p_body')}></textarea>
           </div>
           <div class="field hp" aria-hidden="true">
             <label for="website">Ne popunjavaj ovo polje</label>
             <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
           </div>
-          <button type="submit" class="btn btn-gold">Pošalji poruku <i class="ti ti-send" aria-hidden="true"></i></button>
+          <button type="submit" class="btn btn-gold">{c('contact_btn')}<i class="ti ti-arrow-right" aria-hidden="true"></i></button>
         </form>
       </div>
     </div>
   </section>
 
-  <section class="section-tight" id="faq">
-    <div class="container">
-      <div class="eyebrow">{c('contact_faq_eyebrow')}</div>
-      <h2 class="display h2" style="margin-bottom:26px">{c('contact_faq_title')}</h2>
-      <div class="faq">
-        {faq.map((f) => (
-          <details>
-            <summary>{f.q}</summary>
-            <p>{f.a}</p>
-          </details>
-        ))}
+  {faq.length > 0 && (
+    <section class="section lined-top" id="faq">
+      <div class="container">
+        <div class="eyebrow">{c('contact_faq_eyebrow')}</div>
+        <h2 class="display h2">{c('contact_faq_title')}</h2>
+        <div class="faq">
+          {faq.map((f) => <details><summary>{f.q}</summary><p set:html={htmlText(f.a)} /></details>)}
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  )}
+
+  {c('contact_partner_show') === '1' && (
+    <section class="band flat">
+      <div class="container">
+        <div><div class="eyebrow">{c('contact_partner_eyebrow')}</div><h2 class="display h2">{c('contact_partner_title')}</h2>{c('contact_partner_text') && <p>{c('contact_partner_text')}</p>}</div>
+        <a href="/postani-partner" class="btn btn-gold">{c('contact_partner_btn')}<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+      </div>
+      <Trail />
+    </section>
+  )}
 </Base>
+
+<script>
+  import { once } from '../lib/form';
+  const form = document.getElementById('contact') as HTMLFormElement | null;
+  if (form) {
+    once(form);
+    // Ako server odbije poruku, uneti tekst se vraća iz ove kartice pregledača; posle uspeha se briše.
+    const KEY = 'contact-draft', names = ['name', 'email', 'body'];
+    const el = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+    const q = new URLSearchParams(location.search);
+    try {
+      const draft = JSON.parse(sessionStorage.getItem(KEY) ?? 'null');
+      if (draft && q.has('err')) names.forEach((n) => { if (typeof draft[n] === 'string') el(n).value = draft[n]; });
+      sessionStorage.removeItem(KEY);
+    } catch { /* bez pamćenja */ }
+    form.addEventListener('submit', () => {
+      try { sessionStorage.setItem(KEY, JSON.stringify(Object.fromEntries(names.map((n) => [n, el(n).value])))); } catch { /* bez pamćenja */ }
+    });
+  }
+</script>

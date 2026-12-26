@@ -17,9 +17,9 @@ Glavni plan je korisnikov prompt „Главни промпт — редизај
 | 0 | Analiza, rezervna grana | Završena |
 | 1 | Zajednički dizajn sistem, zaglavlje, meni, futer, prekidač za trke | Završena, odobrena |
 | 2 | Početna i birač ikonica | Završena, odobrena |
-| 3 | Trke i stranica trke | Završena, čeka korisnikov test |
-| 4 | Prijava, uplata, kontakt | Čeka odobrenje |
-| 5 | O nama, nagrade, galerija, rezultati | – |
+| 3 | Trke i stranica trke | Završena, odobrena |
+| 4 | Prijava, uplata, kontakt | Završena, čeka korisnikov test |
+| 5 | O nama, nagrade, galerija, rezultati | Čeka odobrenje |
 | 6 | Partneri, pravila, privatnost, 404 | – |
 | 7 | SEO, performanse, pristupačnost, završna provera | – |
 | 8 | Posebna funkcionalna unapređenja | Nije automatski odobrena |
@@ -88,13 +88,27 @@ Nova polja (Sadržaj → Trke): `races_list_eyebrow`, `races_list_title`, `races
 ### Testirano lokalno (Chromium, probna baza)
 5 strana × 13 širina, axe, naslovi i podaci, sve kombinacije poruke o podacima koji nedostaju, mapa, profil (miš i tastatura), preuzimanje GPX-a, satnica sa 0, 7 i 12 stavki, fotografija po trci (postavljanje, uklanjanje, brisanje trke, neispravan ključ, bez prijave), nova trka, sakrivena trka, jedina trka; svi raniji testovi. Pločice OpenStreetMap-a nisu mogle da se učitaju u test okruženju. **Nije testirano:** Safari, Firefox, pravi telefon.
 
+## 3c. Faza 4 – urađeno
+- `/prijava`: izbor trke karticama (isti naziv polja `distance_id`), pregled „Tvoja prijava“, veličine majica kao dugmad (po maketi, umesto padajuće liste), koraci posle prijave, fotografija pri dnu. Nazivi polja, provere na serveru, saglasnost i zamka za robote su isti.
+- **Posle greške** uneti podaci ostaju: `api/prijava.ts` ih šalje kolačićem `reg_form` (HttpOnly, putanja `/prijava`, 5 minuta), a strana ga odmah briše. Podaci nikad ne idu u adresu; saglasnost mora ponovo. Pogrešno polje je obeleženo i dobija fokus. Radi i bez JavaScript-a.
+- **Startni broj** (odobreno 2026-12-26): kolačić `reg_ok` nosi i dodeljeni broj (`b`), prikazuje se samo tom pregledaču 30 minuta. Trka bez početnog broja nema taj okvir. Strana ima `Cache-Control: private, no-store`.
+- Dugme se zaključava pri slanju (`src/lib/form.ts`). Baza nije menjana.
+- `/kontakt`: podaci iz „Opšte“, obrazac (nacrt u `sessionStorage` ako server odbije poruku), česta pitanja, poziv partnerima.
+- Polje e-pošte i izmenjena saglasnost iz makete nisu preneti.
+
+Nova polja: Sadržaj → Prijava i uplata (`signup_race_*`, `signup_data_eyebrow`, `signup_btn`, `signup_closed`, `signup_sum_*`, `signup_incl_title`, `signup_bib_*`, `signup_again`, `signup_pay_phone`, `signup_steps*`, `signup_photo_*`, nazivi polja `signup_l_*`/`signup_p_*`, poruke `signup_err_*`) i Sadržaj → Kontakt (`contact_hero_title`, `contact_info_*`, `contact_l_*`/`contact_p_*`, `contact_btn`, `contact_sent`, `contact_err`, `contact_partner_*`).
+
+### Testirano lokalno (Chromium, probna baza)
+Obe strane i potvrda × 12 širina, axe, svaka greška posebno, dvostruki klik, duplikat, zamka, broj jednak onom u bazi, drugi posetilac ne vidi broj ni ime, bez JavaScript-a, zatvorene prijave, jedna trka, bez veličina i sa 11 veličina, poruka sa kontakta, polja u panelu; svi raniji testovi. **Nije testirano:** Safari, Firefox, pravi telefon.
+
 ## 4. Poznato, rešava se u svojoj fazi
 - Unutrašnjost strana je stari raspored u novim bojama.
 - Odbrojavanje u panelu (Pregled prijava) i dalje računa po satu računara na kom je otvoren; javno je ispravljeno.
 - GPX za 5 km u produkciji je probni (Mančester). Korisnik ga namerno ostavlja dok traje testiranje; ne uklanjati.
-- Obrazac se posle greške vraća prazan (faza 4).
+- Početni odgovor u čestim pitanjima „Kada admin otvori prijave…“ je tekst iz koda; korisnik ga menja u panelu.
+- `cselect.js` i `cselect.css` sada koristi samo panel.
 - Opisi za Google i dalje pominju fiksne distance (faza 7).
 - Grane van `main` padaju u Cloudflare build-u i ostave crvenu oznaku na commit-u; na sajt to ne utiče.
 
 ## 5. Sledeće
-Faza 4 (makete `09_Prijava.png`, `08_Kontakt.png`). Čeka se odobrenje.
+Faza 5 (makete `01_O_nama.png`, `05_Nagrade.png`, `07_Galerija_i_albumi.png`, `06_Rezultati.png`). Čeka se odobrenje.

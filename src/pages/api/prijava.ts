@@ -1,17 +1,25 @@
 import type { APIRoute } from 'astro';
-import { int, str } from '../../lib/util';
+import { fmtBib, int, str } from '../../lib/util';
 import { assignBib } from '../../lib/bib';
 import { shirtSizes } from '../../lib/content';
 
 export const POST: APIRoute = async ({ request, locals, redirect, cookies, url }) => {
   const db = (locals as any).runtime?.env?.DB;
-  const fail = (code: string) => redirect(`/prijava?err=${code}`, 303);
+  const cookie = { path: '/prijava', httpOnly: true, sameSite: 'lax' as const, secure: url.protocol === 'https:' };
+  let sent: Record<string, string> | null = null;
+  // Kad prijava ne prođe, uneti podaci se vraćaju u obrazac preko kratkotrajnog kolačića (ne kroz adresu). Strana ga odmah briše.
+  const fail = (code: string) => {
+    if (sent) cookies.set('reg_form', sent, { ...cookie, maxAge: 300 });
+    return redirect(`/prijava?err=${code}`, 303);
+  };
   if (!db) return fail('db');
 
   const fd = await request.formData();
 
   // Zamka za botove: skriveno polje mora ostati prazno.
-  if (str(fd, 'website')) return redirect('/prijava?ok=1', 303);
+  if (str(fd, 'website')) return redirect('/prijava?ok=1#potvrda', 303);
+
+  sent = Object.fromEntries(Object.entries({ first_name: 60, last_name: 60, phone: 25, gender: 1, age: 3, distance_id: 10, shirt: 20 }).map(([k, max]) => [k, str(fd, k, max)]));
 
   const ev = await db.prepare('SELECT registration_open FROM event WHERE id = 1').first();
   if (!ev?.registration_open) return fail('closed');
@@ -31,7 +39,7 @@ export const POST: APIRoute = async ({ request, locals, redirect, cookies, url }
   if (sizes.length && !sizes.includes(shirt)) return fail('shirt');
   if (str(fd, 'consent') !== 'on') return fail('consent');
 
-  const dist = await db.prepare('SELECT id, name, fee FROM distances WHERE id = ? AND visible = 1').bind(distanceId).first();
+  const dist = await db.prepare('SELECT id, name, fee, bib_pad FROM distances WHERE id = ? AND visible = 1').bind(distanceId).first();
   if (!dist) return fail('distance');
 
   const dup = await db
@@ -55,15 +63,10 @@ export const POST: APIRoute = async ({ request, locals, redirect, cookies, url }
     .bind(firstName, lastName, dist.id, dist.name, age, gender, phone, cat?.name ?? null, sizes.length ? shirt : null)
     .run();
 
-  await assignBib(db, ins.meta.last_row_id, dist.id);
+  const bib = await assignBib(db, ins.meta.last_row_id, dist.id);
 
-  // Kratkotrajan kolačić samo za ekran „uputstvo za uplatu“ (podaci ne idu u adresu).
-  cookies.set('reg_ok', { n: `${firstName} ${lastName}`, d: dist.name, f: dist.fee ?? null }, {
-    path: '/prijava',
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: url.protocol === 'https:',
-    maxAge: 60 * 30,
-  });
-  return redirect('/prijava?ok=1', 303);
+  // Kratkotrajan kolačić samo za ekran posle prijave: uputstvo za uplatu i startni broj (podaci ne idu u adresu).
+  cookies.set('reg_ok', { n: `${firstName} ${lastName}`, d: dist.name, f: dist.fee ?? null, b: bib == null ? null : fmtBib(bib, dist.bib_pad) }, { ...cookie, maxAge: 60 * 30 });
+  cookies.delete('reg_form', { path: '/prijava' });
+  return redirect('/prijava?ok=1#potvrda', 303);
 };

@@ -38,14 +38,20 @@ const GROUPS: Record<string, Group[]> = {
   rezultati: [hero('results', 'Kratak tekst i pozadina'), g('Izdanja', 'history', 'Arhiva rezultata', 'results')],
   kontakt: [
     hero('contact', 'Kratak tekst i pozadina'),
-    g('Obrazac za poruku', 'mail', 'Naslovi iznad obrasca', 'contact_form'),
+    g('Kontakt podaci', 'address-book', 'Naslov iznad podataka', 'contact_info'),
+    g('Obrazac za poruku', 'mail', 'Naslovi, polja i poruke', 'contact_form', 'contact_l_', 'contact_p_', 'contact_btn', 'contact_sent', 'contact_err'),
     g('Česta pitanja', 'help-circle', 'Pitanja i odgovori', 'contact_faq'),
+    g('Poziv partnerima', 'heart-handshake', 'Traka pri dnu', 'contact_partner'),
   ],
   prijava: [
     hero('signup'),
-    g('Obrazac za prijavu', 'clipboard-list', 'Veličine majica i saglasnost', 'signup_shirts', 'signup_consent'),
-    g('Poruka posle prijave', 'circle-check', 'Šta trkač vidi kad se prijavi', 'signup_ok'),
+    g('Obrazac za prijavu', 'clipboard-list', 'Naslovi, veličine majica i saglasnost', 'signup_shirts', 'signup_consent', 'signup_race', 'signup_data', 'signup_btn', 'signup_closed'),
+    g('Pregled „Tvoja prijava“', 'receipt', 'Izabrana trka i šta je uključeno', 'signup_sum', 'signup_incl'),
+    g('Posle prijave', 'circle-check', 'Potvrda i startni broj', 'signup_ok', 'signup_bib', 'signup_again'),
     g('Uputstvo za uplatu', 'cash', 'Primalac, račun i svrha', 'signup_pay'),
+    g('Koraci i fotografija', 'list-check', 'Odeljak ispod obrasca', 'signup_steps', 'signup_photo'),
+    g('Nazivi polja', 'forms', 'Natpisi i nagoveštaji u poljima', 'signup_l_', 'signup_p_'),
+    g('Poruke o greškama', 'alert-circle', 'Kad prijava ne prođe', 'signup_err'),
   ],
   partneri: [
     hero('partners', 'Kratak tekst i pozadina'),

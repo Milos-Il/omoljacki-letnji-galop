@@ -1,147 +1,219 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import { htmlText, rsd } from '../lib/util';
 import { cleanSizes } from '../lib/content';
+import { htmlText, rsd } from '../lib/util';
 
-const state = Astro.locals.state;
-const { c, img } = Astro.locals;
+const { c, img, lst, state } = Astro.locals;
+// Strana može da sadrži podatke trkača iz kolačića, pa ne sme da ostane ni u čijem kešu.
+Astro.response.headers.set('Cache-Control', 'private, no-store');
 
 const open = state.registrationOpen && state.live;
 const ok = Astro.url.searchParams.get('ok');
-const err = Astro.url.searchParams.get('err');
-const sizes = cleanSizes(Astro.locals.lst('signup_shirts'));
-const preselect = Astro.url.searchParams.get('trka');
+const err = ok ? null : Astro.url.searchParams.get('err');
+const sizes = cleanSizes(lst('signup_shirts'));
+const pack = lst('home_pack');
+const steps = lst('signup_steps');
 
-let reg: { n: string; d: string; f: number | null } | null = null;
-if (ok) {
+const cookie = (name: string): any => {
   try {
-    const j: any = Astro.cookies.get('reg_ok')?.json();
-    if (j && typeof j.n === 'string') reg = j;
-  } catch {}
-}
-const fill = (t: string) => t.replaceAll('{ime}', reg?.n ?? '').replaceAll('{trka}', reg?.d ?? '');
+    const v: any = Astro.cookies.get(name)?.json();
+    return v && typeof v === 'object' ? v : null;
+  } catch {
+    return null;
+  }
+};
+// Podaci uspešne prijave: ime, trka, kotizacija i startni broj (vidi ih samo ovaj pregledač, 30 minuta).
+const reg: { n: string; d: string; f: number | null; b?: string | null } | null = ok ? cookie('reg_ok') : null;
+// Uneti podaci neuspele prijave: vraćaju se u obrazac i odmah brišu.
+const old: Record<string, string> = (err && cookie('reg_form')) || {};
+if (Astro.cookies.has('reg_form')) Astro.cookies.delete('reg_form', { path: '/prijava' });
+
+const fill = (t: string) => t.replaceAll('{ime}', reg?.n ?? '').replaceAll('{trka}', (reg?.d ?? '').replaceAll(' ', '\u00a0'));
 const hasPay = !!(c('signup_pay_account') || c('signup_pay_recipient'));
 
-const errors: Record<string, string> = {
-  closed: 'Prijave trenutno nisu otvorene.',
-  invalid: 'Proveri unete podatke. Sva polja su obavezna.',
-  phone: 'Broj telefona nije ispravan.',
-  age: 'Unesi godine između 3 i 99.',
-  distance: 'Izabrana trka trenutno nije u ponudi. Izaberi drugu.',
-  shirt: 'Izaberi veličinu majice.',
-  consent: 'Za prijavu je potrebna saglasnost.',
-  duplicate: 'Ovaj trkač je već prijavljen na ovu trku.',
-  db: 'Došlo je do greške. Pokušaj ponovo ili nam se javi.',
-};
+const errKeys = ['closed', 'invalid', 'phone', 'age', 'distance', 'shirt', 'consent', 'duplicate', 'db'];
+const error = err && c(`signup_err_${errKeys.includes(err) ? err : 'invalid'}`);
+const FIELD: Record<string, string> = { phone: 'phone', age: 'age', distance: 'distance_id', shirt: 'shirt', consent: 'consent' };
+const bad = new Set<string>(
+  err === 'invalid' ? ['distance_id', 'first_name', 'last_name', 'gender'].filter((k) => !old[k]) : err && FIELD[err] ? [FIELD[err]] : [],
+);
+const aria = (k: string) => (bad.has(k) ? { 'aria-invalid': 'true' as const, 'aria-describedby': 'form-err' } : {});
+
+const want = Astro.url.searchParams.get('trka');
+const picked =
+  state.races.find((r) => String(r.id) === old.distance_id) ?? state.races.find((r) => r.slug === want) ?? (state.races.length === 1 ? state.races[0] : undefined);
 ---
 
 <Base title="Prijava" description="Prijavi se za Omoljački letnji galop.">
   <PageHero crumb="Prijava" title={htmlText(c('signup_hero_title'))} text={c('signup_hero_text')} bg={img('signup_hero_img')} />
 
-  <section class="section">
-    <div class="container" style="max-width:720px">
-      {ok && (
+  <section class="section signup">
+    <div class="container">
+      {ok ? (
+        <div class="done" id="potvrda">
+          <div class="alert alert-ok" role="status"><strong>{c('signup_ok_title')}</strong> {c('signup_ok_text')}</div>
+          <div class="done-g">
+            {reg?.b && (
+              <div class="bib">
+                <span>{c('signup_bib_title')}</span>
+                <b class="display">{reg.b}</b>
+                <strong>{reg.n}</strong><em>{reg.d}</em>
+                {c('signup_bib_text') && <p>{c('signup_bib_text')}</p>}
+              </div>
+            )}
+            <div class="pay-box">
+              <h2 class="display h3">{c('signup_pay_title')}</h2>
+              {hasPay ? (
+                <dl class="pay-list">
+                  {reg?.d && <><dt>Trka</dt><dd>{reg.d}</dd></>}
+                  {reg && <><dt>Iznos kotizacije</dt><dd>{reg.f == null ? 'Iznos biće objavljen uskoro' : reg.f === 0 ? 'Besplatno' : rsd(reg.f)}</dd></>}
+                  {c('signup_pay_recipient') && <><dt>Primalac</dt><dd>{c('signup_pay_recipient')}</dd></>}
+                  {c('signup_pay_account') && <><dt>Račun</dt><dd>{c('signup_pay_account')}</dd></>}
+                  {reg && c('signup_pay_purpose') && <><dt>Svrha uplate</dt><dd>{fill(c('signup_pay_purpose'))}</dd></>}
+                </dl>
+              ) : (
+                <p>{c('signup_pay_phone')}</p>
+              )}
+              {c('signup_pay_note') && <p class="note">{c('signup_pay_note')}</p>}
+            </div>
+          </div>
+          <a href="/prijava" class="btn">{c('signup_again')}</a>
+        </div>
+      ) : (
         <>
-        <div class="alert alert-ok">
-          <strong>{c('signup_ok_title')}</strong> {c('signup_ok_text')}
-        </div>
-        <div class="pay-box">
-          <h2 class="display" style="font-size:22px;margin-bottom:12px">{c('signup_pay_title')}</h2>
-          {hasPay ? (
-            <dl class="pay-list">
-              {reg?.d && <><dt>Trka</dt><dd>{reg.d}</dd></>}
-              {reg && <><dt>Iznos kotizacije</dt><dd>{reg.f != null ? rsd(reg.f) : 'Iznos biće objavljen uskoro'}</dd></>}
-              {c('signup_pay_recipient') && <><dt>Primalac</dt><dd>{c('signup_pay_recipient')}</dd></>}
-              {c('signup_pay_account') && <><dt>Račun</dt><dd>{c('signup_pay_account')}</dd></>}
-              {c('signup_pay_purpose') && <><dt>Svrha uplate</dt><dd>{fill(c('signup_pay_purpose'))}</dd></>}
-            </dl>
-          ) : (
-            <p>Uputstvo za uplatu poslaćemo ti na broj telefona koji si ostavio.</p>
-          )}
-          {c('signup_pay_note') && <p style="margin-top:12px;color:var(--text)">{c('signup_pay_note')}</p>}
-          <a href="/prijava" class="btn btn-dark" style="margin-top:18px">Nova prijava</a>
-        </div>
+          {error && <div class="alert alert-err" id="form-err" role="alert" tabindex="-1">{error}</div>}
+          {!open && err !== 'closed' && <div class="alert">{htmlText(c('signup_closed')).split('<br />').map((l, i) => (i ? <p>{l}</p> : <strong>{l}</strong>))}</div>}
+
+          <form method="post" action="/api/prijava" id="signup">
+            <fieldset disabled={!open} class="su">
+              <div class="su-a">
+                <fieldset class="field" role="radiogroup" {...aria('distance_id')}>
+                  <legend><span class="eyebrow">{c('signup_race_eyebrow')}</span><span class="display h3">{c('signup_race_title')}</span></legend>
+                  {state.races.length === 0 && <p>{c('home_races_empty')}</p>}
+                  <div class="picks">
+                    {state.races.map((r) => (
+                      <label data-big={r.big} data-label={r.label} data-fee={r.fee ?? 'Uskoro'}>
+                        <input type="radio" name="distance_id" value={r.id} required checked={picked?.id === r.id} />
+                        <b class="display">{r.big}</b><span>{r.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                  {bad.has('distance_id') && <p class="ferr">{error}</p>}
+                </fieldset>
+
+                <h2 class="eyebrow su-line">{c('signup_data_eyebrow')}</h2>
+                <p class="req-note"><span class="req" aria-hidden="true">*</span> Sva polja su obavezna.</p>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="first_name">{c('signup_l_first')}<span class="req" aria-hidden="true">*</span></label>
+                    <input id="first_name" name="first_name" type="text" required maxlength="60" autocomplete="given-name" placeholder={c('signup_p_first')} value={old.first_name} {...aria('first_name')} />
+                    {bad.has('first_name') && <p class="ferr">{error}</p>}
+                  </div>
+                  <div class="field">
+                    <label for="last_name">{c('signup_l_last')}<span class="req" aria-hidden="true">*</span></label>
+                    <input id="last_name" name="last_name" type="text" required maxlength="60" autocomplete="family-name" placeholder={c('signup_p_last')} value={old.last_name} {...aria('last_name')} />
+                    {bad.has('last_name') && <p class="ferr">{error}</p>}
+                  </div>
+                  <div class="field">
+                    <label for="age">{c('signup_l_age')}<span class="req" aria-hidden="true">*</span></label>
+                    <input id="age" name="age" type="number" inputmode="numeric" min="3" max="99" required placeholder={c('signup_p_age')} value={old.age} {...aria('age')} />
+                    {bad.has('age') && <p class="ferr">{error}</p>}
+                  </div>
+                  <fieldset class="field" role="radiogroup" {...aria('gender')}>
+                    <legend class="lbl">{c('signup_l_gender')}<span class="req" aria-hidden="true">*</span></legend>
+                    <div class="radios">
+                      <label><input type="radio" name="gender" value="M" required checked={old.gender === 'M'} /> {c('signup_l_male')}</label>
+                      <label><input type="radio" name="gender" value="Z" required checked={old.gender === 'Z'} /> {c('signup_l_female')}</label>
+                    </div>
+                    {bad.has('gender') && <p class="ferr">{error}</p>}
+                  </fieldset>
+                </div>
+                {sizes.length > 0 && (
+                  <fieldset class="field" role="radiogroup" {...aria('shirt')}>
+                    <legend class="lbl">{c('signup_l_shirt')}<span class="req" aria-hidden="true">*</span></legend>
+                    <div class="radios sizes">
+                      {sizes.map((s) => <label><input type="radio" name="shirt" value={s} required checked={old.shirt === s} /> {s}</label>)}
+                    </div>
+                    {bad.has('shirt') && <p class="ferr">{error}</p>}
+                  </fieldset>
+                )}
+                <div class="field">
+                  <label for="phone">{c('signup_l_phone')}<span class="req" aria-hidden="true">*</span></label>
+                  <input id="phone" name="phone" type="tel" required minlength="7" maxlength="25" autocomplete="tel" placeholder={c('signup_p_phone')} value={old.phone} {...aria('phone')} />
+                  {bad.has('phone') && <p class="ferr">{error}</p>}
+                </div>
+                <div class="field hp" aria-hidden="true">
+                  <label for="website">Ne popunjavaj ovo polje</label>
+                  <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+                </div>
+              </div>
+
+              <aside class="su-s" aria-label={c('signup_sum_title')}>
+                <h2 class="display h3">{c('signup_sum_title')}</h2>
+                <div class="sum" id="sum" aria-live="polite">
+                  <b class="display" data-s="big">{picked?.big ?? c('signup_sum_empty')}</b>
+                  <span data-s="label">{picked?.label}</span>
+                  <p hidden={!picked}><i class="ti ti-coins" aria-hidden="true"></i><span class="sr">Kotizacija: </span><strong data-s="fee">{picked?.fee ?? 'Uskoro'}</strong></p>
+                </div>
+                {pack.length > 0 && (
+                  <>
+                    <h3>{c('signup_incl_title')}</h3>
+                    <ul>{pack.map((p) => <li><i class={`ti ti-${p.icon || 'check'}`} aria-hidden="true"></i>{p.title}</li>)}</ul>
+                  </>
+                )}
+                {c('signup_sum_note') && <p class="sum-n"><i class="ti ti-info-circle" aria-hidden="true"></i>{c('signup_sum_note')}</p>}
+              </aside>
+
+              <div class="su-b">
+                <label class="check">
+                  <input type="checkbox" name="consent" required {...aria('consent')} />
+                  <span>{c('signup_consent')} <a href="/pravila" target="_blank" rel="noopener">Pravila trke</a> · <a href="/privatnost" target="_blank" rel="noopener">Politika privatnosti</a></span>
+                </label>
+                {bad.has('consent') && <p class="ferr">{error}</p>}
+                <button type="submit" class="btn btn-gold">{c('signup_btn')}<i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+              </div>
+            </fieldset>
+          </form>
         </>
       )}
-      {err && <div class="alert alert-err">{errors[err] ?? errors.invalid}</div>}
-      {!open && !ok && (
-        <div class="alert">
-          <strong>Prijave još nisu otvorene.</strong> Datum otvaranja prijava objavićemo uskoro.
-        </div>
-      )}
-
-      {!ok && <form method="post" action="/api/prijava" class="form" novalidate={false}>
-        <fieldset disabled={!open} style="border:0;padding:0;margin:0">
-          <div class="form-row">
-            <div class="field">
-              <label for="first_name">Ime</label>
-              <input id="first_name" name="first_name" type="text" required maxlength="60" autocomplete="given-name" />
-            </div>
-            <div class="field">
-              <label for="last_name">Prezime</label>
-              <input id="last_name" name="last_name" type="text" required maxlength="60" autocomplete="family-name" />
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="distance_id">Trka</label>
-            <select id="distance_id" name="distance_id" required>
-              <option value="">Izaberi trku</option>
-              {state.races.map((r) => (
-                <option value={r.id} selected={preselect === r.slug}>
-                  {r.big}{r.label ? ` · ${r.label}` : ''}{r.fee ? ` · ${r.fee}` : ''}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div class="form-row">
-            <div class="field">
-              <label for="age">Godine</label>
-              <input id="age" name="age" type="number" inputmode="numeric" min="3" max="99" required />
-            </div>
-            <div class="field">
-              <span class="lbl">Pol</span>
-              <div class="radios">
-                <label><input type="radio" name="gender" value="M" required /> Muški</label>
-                <label><input type="radio" name="gender" value="Z" required /> Ženski</label>
-              </div>
-            </div>
-          </div>
-
-          {sizes.length > 0 && (
-            <div class="field">
-              <label for="shirt">Veličina majice</label>
-              <select id="shirt" name="shirt" required>
-                <option value="">Izaberi veličinu</option>
-                {sizes.map((s) => <option value={s}>{s}</option>)}
-              </select>
-            </div>
-          )}
-
-          <div class="field">
-            <label for="phone">Broj telefona</label>
-            <input id="phone" name="phone" type="tel" required maxlength="25" autocomplete="tel" placeholder="+381 6x xxx xxxx" />
-          </div>
-
-          <div class="field hp" aria-hidden="true">
-            <label for="website">Ne popunjavaj ovo polje</label>
-            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
-          </div>
-
-          <label class="check">
-            <input type="checkbox" name="consent" required />
-            <span>
-              {c('signup_consent')} <a href="/pravila" target="_blank" rel="noopener" style="text-decoration:underline">Pravila trke</a> · <a href="/privatnost" target="_blank" rel="noopener" style="text-decoration:underline">Politika privatnosti</a>
-            </span>
-          </label>
-
-          <button type="submit" class="btn btn-gold" style="margin-top:20px">
-            Pošalji prijavu <i class="ti ti-arrow-right" aria-hidden="true"></i>
-          </button>
-        </fieldset>
-      </form>}
     </div>
   </section>
+
+  {steps.length > 0 && (
+    <section class="section lined-top steps">
+      <div class="container">
+        <div class="eyebrow">{c('signup_steps_eyebrow')}</div>
+        <h2 class="display h2">{c('signup_steps_title')}</h2>
+        <ol>{steps.map((s) => <li><i class={`ti ti-${s.icon || 'circle-check'}`} aria-hidden="true"></i><div><b>{s.title}</b>{s.text && <span>{s.text}</span>}</div></li>)}</ol>
+      </div>
+    </section>
+  )}
+  {c('signup_photo_show') === '1' && <img class="scene" src={img('signup_photo_img')} alt="" loading="lazy" decoding="async" />}
 </Base>
+
+<script>
+  import { once } from '../lib/form';
+  const form = document.getElementById('signup') as HTMLFormElement | null;
+  const sum = document.getElementById('sum');
+  if (form && sum) {
+    // Pregled „Tvoja prijava“ prati izabranu trku.
+    const show = () => {
+      const d = form.querySelector('.picks input:checked')?.closest('label')?.dataset;
+      if (!d) return;
+      const set = (k: string, v = '') => { const n = sum.querySelector(`[data-s="${k}"]`); if (n && n.textContent !== v) n.textContent = v; };
+      set('big', d.big); set('label', d.label); set('fee', d.fee);
+      sum.querySelector('p')?.removeAttribute('hidden');
+    };
+    form.addEventListener('change', show);
+    window.addEventListener('pageshow', show); // pregledač može da vrati izbor posle „nazad“
+    once(form);
+    // Posle greške: fokus na prvo polje koje treba popraviti, inače na poruku.
+    const err = document.getElementById('form-err');
+    if (err) {
+      const at = form.querySelector<HTMLElement>('[aria-invalid]');
+      (at?.matches('fieldset') ? at.querySelector('input') : at ?? err)?.focus();
+      if (at) at.scrollIntoView({ block: 'center' });
+    }
+  }
+</script>
