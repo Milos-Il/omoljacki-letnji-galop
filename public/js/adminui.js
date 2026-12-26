@@ -102,6 +102,26 @@
     if (e.target.matches && e.target.matches('dialog.modal')) e.target.querySelectorAll('form').forEach(function (f) { f.reset(); if (window.csSync) window.csSync(f); });
   }, true);
 
+  /* ---- Lozinke: prikaz i predlog ---- */
+  function eye(id, on) {
+    var i = document.getElementById(id), b = document.querySelector('[data-eye="' + id + '"]');
+    i.type = on ? 'text' : 'password'; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Sakrij lozinku' : 'Prikaži lozinku');
+    b.firstElementChild.className = 'ti ti-' + (on ? 'eye-off' : 'eye');
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-eye], [data-suggest]'); if (!b) return;
+    var id = b.getAttribute('data-eye'), to = b.getAttribute('data-suggest');
+    if (id) { eye(id, document.getElementById(id).type === 'password'); return; }
+    /* 14 znakova bez onih koji se lako pomešaju (0/O, 1/l/I) */
+    var A = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789', out = '', r = new Uint32Array(14);
+    crypto.getRandomValues(r); r.forEach(function (x) { out += A[x % A.length]; });
+    document.getElementById(to).value = out; eye(to, true); document.getElementById(to).select();
+  });
+  /* Pre slanja i pri zatvaranju prozora lozinka se opet sakriva */
+  function hideAll(root) { root.querySelectorAll('[data-eye]').forEach(function (b) { eye(b.getAttribute('data-eye'), false); }); }
+  document.addEventListener('submit', function (e) { if (e.target.querySelectorAll) hideAll(e.target); }, true);
+  document.addEventListener('close', function (e) { if (e.target.matches && e.target.matches('dialog.modal')) hideAll(e.target); }, true);
+
   /* ---- Sekcije (.sec): na telefonu se otvaraju i zatvaraju, na desktopu su uvek otvorene ---- */
   var phone = window.matchMedia('(max-width: 820px)'), KEY = 'sec:' + location.pathname, state = {};
   try { state = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (x) { /* bez pamćenja */ }
@@ -112,6 +132,7 @@
   }
   function secInit() {
     document.querySelectorAll('.sec').forEach(function (s) {
+      if (!s.querySelector('.sec-h button')) return;
       secSet(s, s.id in state ? state[s.id] : !s.classList.contains('closed'));
       s.querySelector('.sec-h button').tabIndex = phone.matches ? 0 : -1;
     });

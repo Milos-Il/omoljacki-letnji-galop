@@ -37,6 +37,8 @@ const LATER = [
   'ALTER TABLE registrations ADD COLUMN paid_amount INTEGER',
   // Izabrana naslovna fotografija albuma (prazno = prva u albumu)
   'ALTER TABLE albums ADD COLUMN cover_id INTEGER',
+  // Uloga korisnika panela: admin (sve) ili foto (samo Galerija). Postojeći nalozi ostaju administratori.
+  "ALTER TABLE admin_users ADD COLUMN role TEXT NOT NULL DEFAULT 'admin'",
 ];
 
 const DEFAULT_CATEGORIES: [string, number, number][] = [
@@ -64,7 +66,7 @@ export function ensure(db: any, initialPassword?: string): Promise<void> {
 async function init(db: any, initialPassword?: string) {
   await db.batch(SCHEMA.map((s) => db.prepare(s)));
 
-  // Kolone dodate kasnije (startni brojevi, majica, uplata, naslovna) dodaju se samo ako ne postoje.
+  // Kolone dodate kasnije (startni brojevi, majica, uplata, naslovna, uloga) dodaju se samo ako ne postoje.
   for (const sql of ['ALTER TABLE distances ADD COLUMN bib_start INTEGER', 'ALTER TABLE registrations ADD COLUMN bib INTEGER', 'ALTER TABLE distances ADD COLUMN bib_pad INTEGER NOT NULL DEFAULT 0', ...LATER]) {
     try {
       await db.prepare(sql).run();

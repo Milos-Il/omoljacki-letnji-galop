@@ -1,0 +1,14 @@
+---
+/** Polje za lozinku sa dugmetom za prikaz (adminui.js). `suggest` dodaje predlog jake lozinke. */
+import { MIN_PASSWORD } from '../../lib/roles';
+interface Props { id: string; name?: string; label: string; current?: boolean; suggest?: boolean; autofocus?: boolean }
+const { id, name, label, current = false, suggest = false, autofocus = false } = Astro.props;
+---
+
+<div>
+  <div class="pw-h"><label for={id}>{label}</label>{suggest && <button type="button" class="cf-reset" data-suggest={id}>Predloži lozinku</button>}</div>
+  <div class="pw">
+    <input id={id} name={name} type="password" autocomplete={current ? 'current-password' : 'new-password'} minlength={current ? undefined : MIN_PASSWORD} maxlength="100" required autofocus={autofocus} />
+    <button type="button" data-eye={id} aria-label="Prikaži lozinku" aria-pressed="false"><i class="ti ti-eye" aria-hidden="true"></i></button>
+  </div>
+</div>

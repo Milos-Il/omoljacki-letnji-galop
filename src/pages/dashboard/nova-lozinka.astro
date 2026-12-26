@@ -1,11 +1,13 @@
 ---
+import PwField from '../../components/admin/PwField.astro';
 import Admin from '../../layouts/Admin.astro';
+import { MIN_PASSWORD } from '../../lib/roles';
 
 const me = Astro.locals.admin;
 if (!me?.mustChange) return Astro.redirect('/dashboard/korisnici');
 const msgs: Record<string, string> = {
   current: 'Trenutna lozinka nije tačna.',
-  short: 'Nova lozinka mora imati najmanje 6 znakova.',
+  short: `Nova lozinka mora imati najmanje ${MIN_PASSWORD} znakova.`,
   same: 'Nova lozinka mora da se razlikuje od početne.',
 };
 const err = Astro.url.searchParams.get('err');
@@ -19,12 +21,9 @@ const err = Astro.url.searchParams.get('err');
     <form method="post" action="/api/admin/korisnik" class="f" id="np-form">
       <input type="hidden" name="action" value="password" />
       <input type="hidden" name="id" value={me.id} />
-      <label for="np-cur">Trenutna lozinka</label>
-      <input id="np-cur" name="current" type="password" autocomplete="current-password" required autofocus />
-      <label for="np-new">Nova lozinka (najmanje 6 znakova)</label>
-      <input id="np-new" name="password" type="password" autocomplete="new-password" minlength="6" maxlength="100" required />
-      <label for="np-rep">Ponovi novu lozinku</label>
-      <input id="np-rep" type="password" autocomplete="new-password" maxlength="100" required />
+      <PwField id="np-cur" name="current" label="Trenutna lozinka" current autofocus />
+      <PwField id="np-new" name="password" label={`Nova lozinka (najmanje ${MIN_PASSWORD} znakova)`} />
+      <PwField id="np-rep" label="Ponovi novu lozinku" />
       <button type="submit" class="btn gold">Sačuvaj i uđi u panel</button>
     </form>
     <form method="post" action="/api/admin/logout"><button type="submit" class="btn">Odjavi se</button></form>

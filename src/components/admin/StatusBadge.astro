@@ -1,6 +1,6 @@
 ---
 /** Status: boja + ikonica + tekst (nikad samo boja). */
-interface Props { status: 'spreman' | 'prijavljen' | 'placeno' | 'neplaceno' | 'nova' | 'procitana' | 'admin' | 'ja'; label?: string }
+interface Props { status: 'spreman' | 'prijavljen' | 'placeno' | 'neplaceno' | 'nova' | 'procitana' | 'admin' | 'foto' | 'ja'; label?: string }
 const { status, label } = Astro.props;
 const map = {
   spreman: ['circle-check', 'Spreman'],
@@ -10,6 +10,7 @@ const map = {
   nova: ['circle-dot', 'Nova'],
   procitana: ['mail-opened', 'Pročitana'],
   admin: ['shield-check', 'Administrator'],
+  foto: ['camera', 'Fotograf'],
   ja: ['user-check', 'Ti'],
 } as const;
 const [icon, text] = map[status];

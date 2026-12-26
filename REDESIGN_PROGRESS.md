@@ -1,6 +1,6 @@
 # Redizajn administratorskog panela – evidencija rada
 
-Ažurirano: 2026-12-26 (faza 7 završena, čeka korisnikov test i odobrenje za fazu 8). Opšti kontekst projekta: `PROJECT_CONTEXT.md`.
+Ažurirano: 2026-12-26 (faza 8 završena, čeka korisnikov test i odobrenje za fazu 9). Opšti kontekst projekta: `PROJECT_CONTEXT.md`.
 Ne upisivati lozinke, tokene, secrets ni lične podatke takmičara.
 
 ## 1. Cilj
@@ -47,7 +47,8 @@ Referentne slike su bile priložene u razgovoru i **nisu u repozitorijumu**; ako
 - **Status uplate** (`paid` kolona + dugme „Označi kao uplaćeno" u izmeni prijave + finansijski pregled): **DA**.
 - **Veličina majice** (polje u prijavi + statistika): **DA**.
 - **Odgovor na poruku preko `mailto:`**: **NE**.
-- Ostalo (uloge korisnika, email takmičara, arhiviranje, audit log, naslovna fotografija albuma): nije odobreno – ne implementirati bez pitanja. Promene baze ići samo u svojoj fazi, uz izričito „da".
+- **Uloge korisnika: odobreno i urađeno 2026-12-26 (faza 8).** Email korisnika i takmičara: NE.
+- Ostalo (email takmičara, arhiviranje, audit log, naslovna fotografija albuma): nije odobreno – ne implementirati bez pitanja. Promene baze ići samo u svojoj fazi, uz izričito „da".
 Podaci koji već postoje: `created_at`, `status`, `gender`, `distance`, `fee`, `race_date`, `messages.is_read`, albumi/fotografije. Od faze 3 postoje i `shirt`, `paid_at`, `paid_amount`. Ne postoje: email, audit log.
 
 ## 7. Faze
@@ -59,8 +60,8 @@ Podaci koji već postoje: `created_at`, `status`, `gender`, `distance`, `fee`, `
 | 4 | Trka | **završeno** (odeljak 8c) |
 | 5 | Univerzalni editor sadržaja + sve stranice Sadržaja | **završeno** (odeljak 8d) |
 | 6 | Galerija | **završeno** (odeljak 8e) |
-| 7 | Poruke | **završeno**, čeka test korisnika (odeljak 8f) |
-| 8 | Korisnici | nije početo |
+| 7 | Poruke | **završeno** (odeljak 8f) |
+| 8 | Korisnici i uloge | **završeno**, čeka test korisnika (odeljak 8g) |
 | 9 | Završno testiranje, ispravke, optimizacija | nije početo |
 Posle svake faze: provera koda, build/test ako dostupni, provera očuvanja funkcija, commit, push na `main`, izveštaj (izmene, fajlovi, šta testirati), čekanje odobrenja, ažuriranje ovog dokumenta.
 
@@ -138,6 +139,13 @@ Usput: kad server odbije podatke, sadržaj strane se ne zamenjuje, pa uneti poda
 - Prikazuje se poslednjih 1000 poruka (ranije 200).
 - **Testirano lokalno:** 6/6 novih, uz ranije funkcionalne provere, navigaciju i Pregled prijava; HTML iz poruke se ne izvršava; 8 širina 360–1920 px. Nije testirano: pravi telefon, Safari, Firefox.
 
+## 8g. Faza 8 – šta je urađeno
+- **Uloge (odobreno 2026-12-26):** nova kolona `admin_users.role` (`admin` podrazumevano, pa postojeći nalozi ostaju administratori; `foto`). Fotograf vidi i koristi samo Galeriju.
+- **Prava su na jednom mestu:** `src/lib/roles.ts` (`canOpen`) i proveravaju se u `middleware.ts` na svakom zahtevu, po stvarno pogođenoj ruti. Za fotografa je zatvoreno sve što nije izričito navedeno, pa i buduće rute. Promena uloge važi odmah.
+- **Zaštite:** sopstveni nalog ne može da se obriše niti da mu se promeni uloga; brisanje i promena uloge u samom upitu proveravaju da ostaje bar jedan administrator.
+- **Lozinke:** nove najmanje 8 znakova (`MIN_PASSWORD`); postojeće kraće rade dok se ne promene. Prikaz lozinke i predlog jake lozinke (`PwField.astro`). Fotograf ne može sam da promeni lozinku, to radi administrator.
+- **Testirano lokalno:** 5/5 novih (uklj. pristup fotografa svim stranama i API rutama), sve ranije provere, nadogradnja stare baze, 8 širina. Nije testirano: pravi telefon, Safari, Firefox.
+
 ## 9. Rezultati testiranja faze 1
 Lokalna kopija (Wrangler + lokalna D1, izmišljeni podaci), Chromium. Produkcija nije korišćena za testove.
 - Lokalni `npm run build`: prolazi.
@@ -150,6 +158,7 @@ Lokalna kopija (Wrangler + lokalna D1, izmišljeni podaci), Chromium. Produkcija
 - Nalog sa `must_change = 1` može samo da promeni lozinku (`/dashboard/nova-lozinka`) ili da se odjavi; sve ostale strane i API rute panela su mu zatvorene (`middleware.ts` + `korisnik.ts`). Bez izmene baze.
 - U kodu više nema početne lozinke. Za novu, praznu bazu čita se secret `ADMIN_INITIAL_PASSWORD` (vidi `README.md`). Postojeća baza i nalozi se ne menjaju i secret im ne treba.
 - **Ostaje na korisniku:** promeniti lozinku na sajtu ako je još početna (stara vrednost je i dalje vidljiva u Git istoriji). Opciono: repo prebaciti u privatni.
+- **Hitna ispravka 2026-12-26 (`e003ca6`):** provera pristupa panelu mogla je da se zaobiđe neuobičajenim zapisom adrese (greška od pre redizajna). Sada se proverava pogođena ruta (`context.routePattern`). **Pažnja:** `backup-before-redesign` i objave pre ovog commit-a imaju tu rupu; ako se ikad vraća stara verzija, ispravku u `middleware.ts` treba odmah preneti.
 - **Čeka odobrenje:** ograničenje broja neuspešnih prijava (Turnstile ili brojač; brojač traži bazu).
 
 ## 11. Poznati problemi (postojali i pre redizajna)
@@ -157,7 +166,7 @@ Lokalna kopija (Wrangler + lokalna D1, izmišljeni podaci), Chromium. Produkcija
 - Grane `backup-before-redesign` i `new-branch` se ne diraju.
 
 ## 12. Sledeći konkretan zadatak
-Sačekati da korisnik testira fazu 7 i odobri **fazu 8** (Korisnici: kartice/tabela sa inicijalima, oznaka „Ti", datum, dodavanje sa prikazom lozinke, promena lozinke u prozoru; bez emaila i uloga), a zatim fazu 9 (završno testiranje). Stavke sa slika bez postojeće rute (Trkači, Statistika, Uplate, Mejlovi, Postavke) se ne dodaju.
+Sačekati da korisnik testira fazu 8 i odobri **fazu 9** (završno testiranje celog panela, čišćenje nekorišćenih stilova, performanse, pristupačnost, upoređivanje sa slikama, zlatni logo kad ga korisnik pošalje). Stavke sa slika bez postojeće rute (Trkači, Statistika, Uplate, Mejlovi, Postavke) se ne dodaju.
 
 Lokalno testiranje: `npm install`, `ADMIN_INITIAL_PASSWORD=…` u `.dev.vars`, `npm run build`, `npx wrangler dev --local` (pravi praznu lokalnu bazu).
-Poslednji commit sa kodom redizajna: „Redesign phase 7…" (vidi `git log`).
+Poslednji commit sa kodom redizajna: „Redesign phase 8…" (vidi `git log`).

@@ -123,7 +123,7 @@ Prijava: `/dashboard/login`. Navigacija: Pregled prijava, Trka, Sadržaj (podmen
 - **Sadržaj** (`/dashboard/sadrzaj/[page]`): stranice iz `PAGES` u `fields.ts` – Početna, O nama, Trke, Nagrade, Rezultati, Kontakt, Prijava i uplata, Postani partner, Pravila trke, Politika privatnosti, Opšte. Tipovi polja: text, textarea, image, list (kolone text/textarea/icon/image). Logoi sponzora su dinamičke slike.
 - **Galerija**: albumi (godina, naziv), otprema fotografija (JPEG, sažimanje u pregledaču: puna ≤ ~1,1 MB, minijatura ≤ 120 KB), oznake trka po fotografiji (`photo_races`), brisanje.
 - **Poruke**: lista sa porukama sa kontakt forme, „Označi kao pročitano", brisanje.
-- **Korisnici**: dodavanje (3–30 znakova: mala slova, brojevi, `. _ -`), promena lozinke (min. 6 znakova, provera trenutne), brisanje (ne sebe, ne poslednjeg).
+- **Korisnici**: dodavanje (3–30 znakova: mala slova, brojevi, `. _ -`), uloge Administrator i Fotograf (samo Galerija), promena lozinke (min. 8 znakova, provera trenutne), brisanje (ne sebe, ne poslednjeg).
 - **Ajax sloj** u `Admin.astro`: globalni `submit` šalje formu na `/api/admin/*` preko fetch-a, prikazuje spinner (`.busy`) i toast (`window.__adminFlash`), a za akcije iz liste `SWAP = ['add','delete','toggle','bulk','password','reset','bibswap','bibmove']` zamenjuje `.wrap` (skripte bez `data-keep` se ponovo izvršavaju). Prelaz na drugu putanju → `location.href`.
 
 ### API rute `/api/admin/*` (sve zahtevaju prijavu, inače 401) [P]
@@ -133,9 +133,9 @@ Prijava: `/dashboard/login`. Navigacija: Pregled prijava, Trka, Sadržaj (podmen
 
 ## 5. Baza podataka (D1, binding `DB`, baza `galop-db`) [P]
 
-Tabele: `event` (jedan red, id=1: name, race_date, registration_open) · `distances` (slug, name, label, distance, cutoff, fee, sort, bib_start, bib_pad) · `categories` (name, age_from, age_to) · `registrations` (first_name, last_name, distance_id, distance_name, age, gender `M|Z`, phone, category, consent, status `prijavljen|spreman`, created_at, bib, shirt, paid_at, paid_amount) · `settings` (key/value; `session_secret`) · `admin_users` (username NOCASE unique, password_hash, ver, must_change, created_at) · `content` (key/value; liste kao JSON) · `site_images` (key, base64 data) · `routes` (distance_id, gpx, points, km, gain, loss, lo, hi) · `albums` (year, title, cover_id) · `photos` (album_id, thumb, full – base64, w, h) · `photo_races` · `messages` (name, email, body, is_read, created_at).
+Tabele: `event` (jedan red, id=1: name, race_date, registration_open) · `distances` (slug, name, label, distance, cutoff, fee, sort, bib_start, bib_pad) · `categories` (name, age_from, age_to) · `registrations` (first_name, last_name, distance_id, distance_name, age, gender `M|Z`, phone, category, consent, status `prijavljen|spreman`, created_at, bib, shirt, paid_at, paid_amount) · `settings` (key/value; `session_secret`) · `admin_users` (username NOCASE unique, password_hash, ver, must_change, role, created_at) · `content` (key/value; liste kao JSON) · `site_images` (key, base64 data) · `routes` (distance_id, gpx, points, km, gain, loss, lo, hi) · `albums` (year, title, cover_id) · `photos` (album_id, thumb, full – base64, w, h) · `photo_races` · `messages` (name, email, body, is_read, created_at).
 Indeksi: `idx_reg_bib` (jedinstven, parcijalni), `idx_photos_album`.
-**Ne postoje:** polje za email takmičara, uloge korisnika, istorija promena (audit log), arhiviranje poruka.
+**Ne postoje:** polje za email takmičara, istorija promena (audit log), arhiviranje poruka.
 Početno punjenje (samo pri prvom pokretanju): podrazumevane trke iz `site.ts`, kategorije, događaj, korisnik `admin` ako postoji secret `ADMIN_INITIAL_PASSWORD`.
 Napomena: slike i fotografije su u D1 kao base64 (limit reda 2 MB); za veći broj fotografija planirano je prelaženje na R2 (nije urađeno).
 
@@ -143,7 +143,7 @@ Napomena: slike i fotografije su u D1 kao base64 (limit reda 2 MB); za veći bro
 - Lozinke: PBKDF2-SHA256, 100000 iteracija (maksimum na Workers), so 16 B; format `pbkdf2$iter$salt$hash`.
 - Sesija: kolačić `adm` (HttpOnly, SameSite=Strict, Secure na https, 7 dana) = `uid.ver.exp.HMAC`; tajna u `settings.session_secret` (generiše se jednom). Promena lozinke ili brisanje korisnika povećava `ver`/briše nalog i odmah poništava sesije.
 - Neuspešan login ima kašnjenje 500 ms. **Nema rate-limit-a ni zaključavanja naloga.**
-- Panel i `/api/admin` odgovaraju `noindex` i `no-store`. Svi nalozi imaju iste privilegije (nema uloga). Autorizacija se proverava u middleware-u (ne samo skrivanjem dugmadi).
+- Panel i `/api/admin` odgovaraju `noindex` i `no-store`. Uloge: `admin` (sve) i `foto` (samo Galerija), pravila u `src/lib/roles.ts`. Autorizacija se proverava u middleware-u (ne samo skrivanjem dugmadi).
 - Lični podaci (imena, telefoni) se nikada ne prikazuju javno.
 - Nalog sa početnom lozinkom (`must_change = 1`) je zaključan na `/dashboard/nova-lozinka` dok je ne promeni.
 - Opcioni secret `ADMIN_INITIAL_PASSWORD` (samo za prvi nalog u praznoj bazi). Jedini binding je `DB`.

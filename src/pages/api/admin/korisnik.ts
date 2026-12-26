@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { checkPassword, hashPassword, makeToken } from '../../../lib/auth';
 import { getSecret } from '../../../lib/db';
+import { isRole, MIN_PASSWORD } from '../../../lib/roles';
 import { int, str } from '../../../lib/util';
 
 export const POST: APIRoute = async ({ request, locals, cookies, redirect, url }) => {
@@ -14,25 +15,28 @@ export const POST: APIRoute = async ({ request, locals, cookies, redirect, url }
   const id = int(fd, 'id');
 
   // Sa početnom lozinkom je dozvoljeno samo da promeniš sopstvenu.
+  if (me.role !== 'admin' && !me.mustChange) return new Response('Forbidden', { status: 403 });
   if (me.mustChange && !(action === 'password' && id === me.id)) return back('err=invalid');
 
   if (action === 'add') {
     const username = str(fd, 'username', 30).toLowerCase();
     const password = str(fd, 'password', 100);
+    const role = str(fd, 'role', 10);
+    if (!isRole(role)) return back('err=role');
     if (!/^[a-z0-9._-]{3,30}$/.test(username)) return back('err=username');
-    if (password.length < 6) return back('err=short');
+    if (password.length < MIN_PASSWORD) return back('err=short');
     const exists = await db.prepare('SELECT id FROM admin_users WHERE username = ?').bind(username).first();
     if (exists) return back('err=taken');
     await db
-      .prepare('INSERT INTO admin_users (username, password_hash, must_change) VALUES (?, ?, 0)')
-      .bind(username, await hashPassword(password))
+      .prepare('INSERT INTO admin_users (username, password_hash, must_change, role) VALUES (?, ?, 0, ?)')
+      .bind(username, await hashPassword(password), role)
       .run();
     return back('msg=saved');
   }
 
   if (action === 'password' && id != null) {
     const password = str(fd, 'password', 100);
-    if (password.length < 6) return back('err=short');
+    if (password.length < MIN_PASSWORD) return back('err=short');
     const target = await db.prepare('SELECT id, password_hash, ver FROM admin_users WHERE id = ?').bind(id).first();
     if (!target) return back('err=invalid');
 
@@ -59,12 +63,22 @@ export const POST: APIRoute = async ({ request, locals, cookies, redirect, url }
     return back('msg=saved');
   }
 
+  // Uloga: ne sopstvena, i uvek mora da ostane bar jedan administrator (provera je u samom upitu).
+  if (action === 'role' && id != null) {
+    const role = str(fd, 'role', 10);
+    if (!isRole(role)) return back('err=role');
+    if (id === me.id) return back('err=selfrole');
+    const r = await db
+      .prepare("UPDATE admin_users SET role = ?1 WHERE id = ?2 AND (?1 = 'admin' OR EXISTS (SELECT 1 FROM admin_users WHERE role = 'admin' AND id <> ?2))")
+      .bind(role, id)
+      .run();
+    return back(r.meta.changes ? 'msg=saved' : 'err=last');
+  }
+
   if (action === 'delete' && id != null) {
     if (id === me.id) return back('err=self');
-    const n = await db.prepare('SELECT COUNT(*) AS n FROM admin_users').first();
-    if ((n?.n ?? 0) <= 1) return back('err=last');
-    await db.prepare('DELETE FROM admin_users WHERE id = ?').bind(id).run();
-    return back('msg=deleted');
+    const r = await db.prepare("DELETE FROM admin_users WHERE id = ?1 AND EXISTS (SELECT 1 FROM admin_users WHERE role = 'admin' AND id <> ?1)").bind(id).run();
+    return back(r.meta.changes ? 'msg=deleted' : 'err=last');
   }
 
   return back('err=invalid');

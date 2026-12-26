@@ -1,6 +1,7 @@
 ---
 import '../styles/admin.css';
 import { PAGES } from '../data/fields';
+import { homeOf, MIN_PASSWORD } from '../lib/roles';
 
 interface Props {
   title: string;
@@ -21,16 +22,22 @@ const errs: Record<string, string> = {
   used: 'Ne može da se obriše: postoje prijave na ovu trku.',
   name: 'Naziv mora biti jedinstven.',
   username: 'Korisničko ime: 3 do 30 znakova (mala slova, brojevi, . _ -).',
-  short: 'Lozinka mora imati najmanje 6 znakova.',
+  short: `Lozinka mora imati najmanje ${MIN_PASSWORD} znakova.`,
+  role: 'Izaberi ulogu korisnika.',
+  selfrole: 'Ne možeš promeniti sopstvenu ulogu.',
   taken: 'To korisničko ime već postoji.',
   current: 'Trenutna lozinka nije tačna.',
   same: 'Nova lozinka mora da se razlikuje od početne.',
   self: 'Ne možeš obrisati sopstveni nalog.',
-  last: 'Mora ostati bar jedan korisnik.',
+  last: 'Mora ostati bar jedan administrator.',
   file: 'Fotografija nije prihvaćena (samo JPEG, ograničena veličina).',
 };
+// Fotograf vidi samo Galeriju (prava proverava middleware).
+const me = Astro.locals.admin;
+const full = me?.role === 'admin';
+const home = me ? homeOf(me.role) : '/dashboard';
 let unread = 0;
-if (!bare) {
+if (!bare && full) {
   try {
     const db = (Astro.locals as any).runtime?.env?.DB;
     if (db) {
@@ -66,14 +73,14 @@ const err = Astro.url.searchParams.get('err');
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css" />
     <script is:inline src="/js/cselect.js?v=2" defer></script>
     <script is:inline src="/js/adminfx.js?v=4" defer></script>
-    <script is:inline src="/js/adminui.js?v=4" defer></script>
+    <script is:inline src="/js/adminui.js?v=5" defer></script>
   </head>
-  <body class={bare ? '' : 'has-side'}>
+  <body class={bare ? '' : full ? 'has-side' : 'has-side solo'}>
     {
       !bare && (
         <header class="top" id="admin-top">
           <div class="in">
-            <a href="/dashboard" class="brand">
+            <a href={home} class="brand">
               <img src="/logo-black.png" alt="" width="84" height="84" />
               <span class="brand-t"><b>Omoljački<br />Letnji Galop</b><small>Administratorski panel</small></span>
             </a>
@@ -85,6 +92,8 @@ const err = Astro.url.searchParams.get('err');
                 <span>Meni</span>
                 <button type="button" id="menu-close" aria-label="Zatvori meni"><i class="ti ti-x"></i></button>
               </div>
+              {full && (
+                <>
               <a href="/dashboard" class={active === 'prijave' ? 'on' : ''} aria-current={cur('prijave')}><i class="ti ti-home"></i><span>Pregled prijava</span></a>
               <a href="/dashboard/trka" class={active === 'trka' ? 'on' : ''} aria-current={cur('trka')}><i class="ti ti-run"></i><span>Trka</span></a>
               <details class={`dd ${active === 'sadrzaj' ? 'on' : ''}`} id="dd-sadrzaj" open={active === 'sadrzaj'}>
@@ -95,9 +104,15 @@ const err = Astro.url.searchParams.get('err');
                   ))}
                 </div>
               </details>
+                </>
+              )}
               <a href="/dashboard/galerija" class={active === 'galerija' ? 'on' : ''} aria-current={cur('galerija')}><i class="ti ti-photo"></i><span>Galerija</span></a>
+              {full && (
+                <>
               <a href="/dashboard/poruke" class={active === 'poruke' ? 'on' : ''} aria-current={cur('poruke')}><i class="ti ti-message"></i><span>Poruke</span><b class="nbadge js-unread" hidden={unread === 0}>{unread}</b></a>
               <a href="/dashboard/korisnici" class={active === 'korisnici' ? 'on' : ''} aria-current={cur('korisnici')}><i class="ti ti-user-cog"></i><span>Korisnici</span></a>
+                </>
+              )}
               <div class="nav-bottom">
                 <a href="/" target="_blank" rel="noopener"><i class="ti ti-external-link"></i><span>Sajt</span></a>
                 <form method="post" action="/api/admin/logout">
@@ -120,7 +135,7 @@ const err = Astro.url.searchParams.get('err');
     }
     <div class={bare ? '' : 'wrap'}>
       {
-        !bare && Astro.locals.isDefaultCreds && (
+        !bare && full && Astro.locals.isDefaultCreds && (
           <div class="warn">
             <strong>Upozorenje:</strong> neki korisnik još ima početnu lozinku. Promeni je ili obriši taj nalog u{' '}
             <a href="/dashboard/korisnici">Korisnici</a>.
@@ -132,7 +147,7 @@ const err = Astro.url.searchParams.get('err');
       <slot />
     </div>
     {
-      !bare && (
+      !bare && full && (
         <nav class="bottom-nav" aria-label="Brzi meni">
           {bottom.map(([key, href, icon, label]) => (
             <a href={href} class={active === key ? 'on' : ''} aria-current={cur(key)}>

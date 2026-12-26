@@ -1,55 +1,104 @@
 ---
+import Modal from '../../components/admin/Modal.astro';
 import PageHeader from '../../components/admin/PageHeader.astro';
+import PwField from '../../components/admin/PwField.astro';
+import StatCard from '../../components/admin/StatCard.astro';
+import StatusBadge from '../../components/admin/StatusBadge.astro';
 import Admin from '../../layouts/Admin.astro';
-import { formatDbDate } from '../../lib/util';
+import { MIN_PASSWORD, ROLES, type Role } from '../../lib/roles';
+import { formatLocal } from '../../lib/util';
 
 const db = (Astro.locals as any).runtime?.env?.DB;
 const me = Astro.locals.admin;
-const users: any[] = db ? (await db.prepare('SELECT id, username, must_change, created_at FROM admin_users ORDER BY id').all()).results : [];
+const users: any[] = db ? (await db.prepare('SELECT id, username, role, must_change, created_at FROM admin_users ORDER BY id').all()).results : [];
+const n = (r: Role) => users.filter((u) => u.role === r).length;
+const roles = Object.entries(ROLES) as [Role, (typeof ROLES)[Role]][];
+const ini = (s: string) => (s.split(/[._-]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').padEnd(2, s[1] ?? '')).slice(0, 2).toUpperCase();
 ---
 
 <Admin title="Korisnici" active="korisnici">
   <PageHeader title="Korisnici" subtitle="Upravljanje pristupom i korisnicima panela" icon="users" />
-  <p style="margin-bottom:18px;color:var(--muted)">Svako ko ovde ima nalog može da uđe na <code>/dashboard</code>. Prijavljen si kao <strong>{me?.username}</strong>.</p>
 
-  <div class="card">
-    <h2 style="margin-top:0">Postojeći korisnici</h2>
-    {
-      users.map((u) => (
-        <div class="row-form" style="align-items:start">
-          <div style="grid-column:span 1">
-            <strong>{u.username}</strong>{u.id === me?.id && ' (ti)'}
-            <div style="font-size:12px;color:var(--muted)">od {formatDbDate(u.created_at)}</div>
-            {u.must_change ? <div style="font-size:12px;color:var(--err)">Početna lozinka, promeni je</div> : null}
-          </div>
-          <form method="post" action="/api/admin/korisnik" class="f" style="display:contents">
-            <input type="hidden" name="id" value={u.id} />
-            <input type="hidden" name="action" value="password" />
-            {u.id === me?.id && (
-              <div><label>Trenutna lozinka</label><input name="current" type="password" autocomplete="current-password" required /></div>
-            )}
-            <div><label>Nova lozinka (najmanje 6 znakova)</label><input name="password" type="password" autocomplete="new-password" minlength="6" required /></div>
-            <div><button type="submit" class="btn dark sm">Promeni lozinku</button></div>
-          </form>
-          {u.id !== me?.id && (
-            <form method="post" action="/api/admin/korisnik" data-confirm="Obrisati ovog korisnika?">
-              <input type="hidden" name="id" value={u.id} />
-              <input type="hidden" name="action" value="delete" />
-              <button type="submit" class="btn red sm">Obriši</button>
-            </form>
-          )}
-        </div>
-      ))
-    }
+  <div class="us-stats">
+    <StatCard label="Ukupno korisnika" value={users.length} icon="users" />
+    <StatCard label="Administratori" value={n('admin')} icon="shield-check" tone="gold" />
+    <StatCard label="Fotografi" value={n('foto')} icon="camera" tone="blue" />
   </div>
 
-  <div class="card">
-    <h2 style="margin-top:0">Dodaj korisnika</h2>
-    <form method="post" action="/api/admin/korisnik" class="row-form">
+  <section class="card sec" id="korisnici">
+    <div class="g-h"><h2><i class="ti ti-users-group" aria-hidden="true"></i>Postojeći korisnici</h2></div>
+    <div class="tbl-wrap">
+      <table class="dt us">
+        <thead><tr><th>Korisničko ime</th><th>Uloga</th><th>Dodat</th><th><span class="sr">Akcije</span></th></tr></thead>
+        <tbody>
+          {users.map((u) => (
+            <tr>
+              <td class="ttl"><span class="us-n"><span class="av" aria-hidden="true">{ini(u.username)}</span><strong>{u.username}</strong>{u.id === me?.id && <StatusBadge status="ja" />}</span></td>
+              <td data-l="Uloga"><StatusBadge status={u.role} />{u.must_change ? <span class="miss us-w">Još ima početnu lozinku</span> : null}</td>
+              <td data-l="Dodat">{formatLocal(u.created_at).slice(0, 11)}</td>
+              <td class="act"><div>
+                <button type="button" class="btn dark sm ico" data-open={`m-pw-${u.id}`} aria-label={`Promeni lozinku: ${u.username}`} title="Promeni lozinku"><i class="ti ti-key" aria-hidden="true"></i></button>
+                {u.id !== me?.id && (
+                  <>
+                    <button type="button" class="btn dark sm ico" data-open={`m-ul-${u.id}`} aria-label={`Promeni ulogu: ${u.username}`} title="Promeni ulogu"><i class="ti ti-user-cog" aria-hidden="true"></i></button>
+                    <form method="post" action="/api/admin/korisnik" data-confirm={`Obrisati korisnika: ${u.username}? Odmah gubi pristup panelu.`}>
+                      <input type="hidden" name="id" value={u.id} /><input type="hidden" name="action" value="delete" />
+                      <button type="submit" class="btn red sm ico" aria-label={`Obriši: ${u.username}`} title="Obriši"><i class="ti ti-trash" aria-hidden="true"></i></button>
+                    </form>
+                  </>
+                )}
+              </div></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">Sopstveni nalog ne možeš da obrišeš niti da mu promeniš ulogu, pa uvek ostaje bar jedan administrator.</p>
+  </section>
+
+  <section class="card" id="novi">
+    <div class="g-h"><h2><i class="ti ti-user-plus" aria-hidden="true"></i>Dodaj korisnika</h2></div>
+    <form method="post" action="/api/admin/korisnik" class="f stack" autocomplete="off">
       <input type="hidden" name="action" value="add" />
-      <div><label>Korisničko ime (mala slova, brojevi, . _ -)</label><input name="username" required minlength="3" maxlength="30" autocomplete="off" /></div>
-      <div><label>Lozinka (najmanje 6 znakova)</label><input name="password" type="password" required minlength="6" autocomplete="new-password" /></div>
-      <div><button type="submit" class="btn gold sm">Dodaj</button></div>
+      <div class="grid wide">
+        <div><label for="nk-u">Korisničko ime</label><input id="nk-u" name="username" required minlength="3" maxlength="30" pattern="[A-Za-z0-9._\-]+" title="Slova bez kvačica, brojevi, tačka, crta i donja crta" autocapitalize="none" autocomplete="off" placeholder="npr. fotograf" /><p class="hint">3 do 30 znakova: slova bez kvačica, brojevi i . _ -</p></div>
+        <div><PwField id="nk-p" name="password" label={`Lozinka (najmanje ${MIN_PASSWORD} znakova)`} suggest /></div>
+      </div>
+      <fieldset class="us-r">
+        <legend>Uloga</legend>
+        {roles.map(([k, r]) => (
+          <label><input type="radio" name="role" value={k} required checked={k === 'foto'} /><i class={`ti ti-${r.icon}`} aria-hidden="true"></i><span><strong>{r.label}</strong>{r.text}</span></label>
+        ))}
+      </fieldset>
+      <div class="form-end"><button type="submit" class="btn gold"><i class="ti ti-plus" aria-hidden="true"></i>Dodaj korisnika</button></div>
     </form>
-  </div>
+  </section>
+
+  {users.map((u) => (
+    <Modal id={`m-pw-${u.id}`} title={`Nova lozinka: ${u.username}`}>
+      <form method="post" action="/api/admin/korisnik" class="f stack">
+        <input type="hidden" name="id" value={u.id} /><input type="hidden" name="action" value="password" />
+        <input type="text" name="u" value={u.username} autocomplete="username" hidden />
+        {u.id === me?.id && <PwField id={`pc-${u.id}`} name="current" label="Trenutna lozinka" current />}
+        <PwField id={`pn-${u.id}`} name="password" label={`Nova lozinka (najmanje ${MIN_PASSWORD} znakova)`} suggest />
+        <p class="hint">{u.id === me?.id ? 'Ostaješ prijavljen ovde, a na drugim uređajima se odjavljuješ.' : 'Korisnik se odmah odjavljuje i ulazi sa novom lozinkom. Pošalji mu je bezbedno.'}</p>
+        <div class="dlg-act"><button type="button" class="btn" data-close>Otkaži</button><button type="submit" class="btn gold">Promeni lozinku</button></div>
+      </form>
+    </Modal>
+  ))}
+  {users.filter((u) => u.id !== me?.id).map((u) => (
+    <Modal id={`m-ul-${u.id}`} title={`Uloga: ${u.username}`}>
+      <form method="post" action="/api/admin/korisnik" class="f stack" data-swap>
+        <input type="hidden" name="id" value={u.id} /><input type="hidden" name="action" value="role" />
+        <fieldset class="us-r one">
+          <legend class="sr">Uloga</legend>
+          {roles.map(([k, r]) => (
+            <label><input type="radio" name="role" value={k} required checked={k === u.role} /><i class={`ti ti-${r.icon}`} aria-hidden="true"></i><span><strong>{r.label}</strong>{r.text}</span></label>
+          ))}
+        </fieldset>
+        <p class="hint">Važi odmah, i ako je korisnik trenutno prijavljen.</p>
+        <div class="dlg-act"><button type="button" class="btn" data-close>Otkaži</button><button type="submit" class="btn gold">Sačuvaj</button></div>
+      </form>
+    </Modal>
+  ))}
 </Admin>

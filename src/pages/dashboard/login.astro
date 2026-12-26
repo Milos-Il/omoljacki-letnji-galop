@@ -1,7 +1,8 @@
 ---
+import { homeOf } from '../../lib/roles';
 import Admin from '../../layouts/Admin.astro';
 
-if (Astro.locals.isAdmin) return Astro.redirect('/dashboard');
+if (Astro.locals.isAdmin) return Astro.redirect(homeOf(Astro.locals.admin!.role));
 const failed = Astro.url.searchParams.get('err') === '1';
 ---
 
