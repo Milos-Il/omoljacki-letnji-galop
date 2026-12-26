@@ -18,15 +18,17 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
 
   // Grupne radnje nad označenim prijavama
   if (action === 'bulk') {
-    const ids = [...new Set(fd.getAll('ids').map((v) => Number(v)).filter((n) => Number.isInteger(n) && n > 0))].slice(0, 500);
+    const ids = [...new Set(fd.getAll('ids').map((v) => Number(v)).filter((n) => Number.isInteger(n) && n > 0))].slice(0, 5000);
     const op = str(fd, 'op', 10);
     if (!ids.length) return redirect(back, 303);
-    const marks = ids.map(() => '?').join(',');
-    if (op === 'ready') await db.prepare(`UPDATE registrations SET status = 'spreman' WHERE id IN (${marks})`).bind(...ids).run();
-    else if (op === 'pending') await db.prepare(`UPDATE registrations SET status = 'prijavljen' WHERE id IN (${marks})`).bind(...ids).run();
-    else if (op === 'paid') await db.prepare(`${PAY} IN (${marks})`).bind(...ids).run();
-    else if (op === 'unpaid') await db.prepare(`${UNPAY} IN (${marks})`).bind(...ids).run();
-    else if (op === 'delete') await db.prepare(`DELETE FROM registrations WHERE id IN (${marks})`).bind(...ids).run();
+    // Kao JSON, jer D1 prima najviše 100 vrednosti po upitu.
+    const marks = 'SELECT value FROM json_each(?)';
+    const list = JSON.stringify(ids);
+    if (op === 'ready') await db.prepare(`UPDATE registrations SET status = 'spreman' WHERE id IN (${marks})`).bind(list).run();
+    else if (op === 'pending') await db.prepare(`UPDATE registrations SET status = 'prijavljen' WHERE id IN (${marks})`).bind(list).run();
+    else if (op === 'paid') await db.prepare(`${PAY} IN (${marks})`).bind(list).run();
+    else if (op === 'unpaid') await db.prepare(`${UNPAY} IN (${marks})`).bind(list).run();
+    else if (op === 'delete') await db.prepare(`DELETE FROM registrations WHERE id IN (${marks})`).bind(list).run();
     return redirect(back, 303);
   }
 

@@ -1,4 +1,6 @@
 ---
+import EmptyState from '../../components/admin/EmptyState.astro';
+import Modal from '../../components/admin/Modal.astro';
 import PageHeader from '../../components/admin/PageHeader.astro';
 import Admin from '../../layouts/Admin.astro';
 
@@ -9,9 +11,14 @@ let albums: any[] = [];
 let distances: any[] = [];
 let photos: any[] = [];
 if (db) {
+  // Naslovna: izabrana fotografija, a bez izbora prva u albumu (isto kao na sajtu).
   albums = (
     await db
-      .prepare('SELECT a.id, a.year, a.title, (SELECT COUNT(*) FROM photos p WHERE p.album_id = a.id) AS n FROM albums a ORDER BY a.year DESC, a.id DESC')
+      .prepare(
+        `SELECT a.id, a.year, a.title, COUNT(p.id) AS n,
+                COALESCE((SELECT c.id FROM photos c WHERE c.id = a.cover_id AND c.album_id = a.id), MIN(p.id)) AS cover
+         FROM albums a LEFT JOIN photos p ON p.album_id = a.id GROUP BY a.id ORDER BY a.year DESC, a.id DESC`,
+      )
       .all()
   ).results;
   distances = (await db.prepare('SELECT id, name FROM distances ORDER BY sort, id').all()).results;
@@ -29,162 +36,161 @@ if (db && album) {
       .all()
   ).results;
 }
-const year = new Date().getFullYear() - 1;
+const years = [...new Set(albums.map((a) => a.year))];
+const year = new Date().getFullYear();
+const raceName = new Map(distances.map((d) => [String(d.id), d.name]));
 ---
 
 <Admin title="Galerija" active="galerija">
-  <PageHeader title="Galerija" subtitle="Upravljanje albumima i fotografijama" icon="photo" />
+  <PageHeader title="Galerija" subtitle="Upravljanje albumima i fotografijama" icon="photo">
+    <button type="button" class="btn gold" data-open="m-album"><i class="ti ti-plus" aria-hidden="true"></i>Dodaj novi album</button>
+  </PageHeader>
 
-  <div class="card">
-    <h2 style="margin-top:0">Albumi</h2>
-    {albums.length === 0 && <div class="empty">Još nema albuma.</div>}
-    {
-      albums.map((a) => (
-        <form method="post" action="/api/admin/album" class="row-form">
-          <input type="hidden" name="id" value={a.id} />
-          <div><label>Godina</label><input name="year" type="number" value={a.year} min="2000" max="2100" required /></div>
-          <div style="grid-column:span 2"><label>Naziv</label><input name="title" value={a.title} maxlength="80" required /></div>
-          <div class="actions">
-            <a class={`btn sm ${a.id === album?.id ? 'gold' : ''}`} href={`/dashboard/galerija?album=${a.id}`}>Fotografije ({a.n})</a>
-            <button class="btn dark sm" name="action" value="save">Sačuvaj</button>
-            <button class="btn red sm" name="action" value="delete" data-confirm="Obrisati album i sve njegove fotografije?">Obriši</button>
-          </div>
-        </form>
-      ))
-    }
-    <h3 style="margin:18px 0 6px;font-size:15px">Novi album</h3>
-    <form method="post" action="/api/admin/album" class="row-form">
-      <input type="hidden" name="action" value="add" />
-      <div><label>Godina</label><input name="year" type="number" value={year} min="2000" max="2100" required /></div>
-      <div style="grid-column:span 2"><label>Naziv</label><input name="title" placeholder="npr. Omoljački letnji galop" maxlength="80" required /></div>
-      <div><button class="btn gold sm" type="submit">Dodaj album</button></div>
-    </form>
-  </div>
-
-  {
-    album && (
-      <div class="card" id="upload-card" data-album={album.id}>
-        <h2 style="margin-top:0">Dodaj fotografije: {album.title} {album.year}</h2>
-        <p style="color:var(--muted);font-size:13px;margin-bottom:10px">
-          Čekiraj trke na kojima su fotografije nastale, pa izaberi jednu ili više slika (JPEG/PNG). Slike se pre slanja automatski smanjuju.
-        </p>
-        <div class="filters" id="up-races">
-          {distances.map((d) => (
-            <label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" value={d.id} /> {d.name}</label>
-          ))}
-        </div>
+  <section class="card" id="g-albums">
+    <div class="g-h">
+      <h2><i class="ti ti-stack-2" aria-hidden="true"></i>Albumi <b class="nbadge">{albums.length}</b></h2>
+      {albums.length > 1 && (
         <div class="filters">
-          <input type="file" id="up-files" accept="image/jpeg,image/png,image/webp" multiple />
-          <button type="button" class="btn gold" id="up-go">Otpremi</button>
-          <span id="up-status" style="font-size:14px"></span>
+          <input type="search" id="g-q" placeholder="Pretraži albume…" aria-label="Pretraži albume" autocomplete="off" />
+          {years.length > 1 && (
+            <select id="g-year" aria-label="Godina" autocomplete="off">
+              <option value="">Sve godine</option>
+              {years.map((y) => <option value={y}>{y}</option>)}
+            </select>
+          )}
         </div>
-      </div>
-    )
-  }
+      )}
+    </div>
+    {albums.length === 0 && <EmptyState icon="photo-plus" title="Još nema albuma" text="Dodaj prvi album, pa u njega otpremi fotografije." />}
+    <div class="g-albums">
+      {albums.map((a) => (
+        <article class={`g-album${a.id === album?.id ? ' on' : ''}`} data-t={`${a.title} ${a.year}`.toLowerCase()} data-y={a.year}>
+          <a href={`/dashboard/galerija?album=${a.id}#fotografije`} class="g-cover" aria-label={`Otvori album: ${a.title} ${a.year}`}>
+            {a.cover ? <img src={`/foto/${a.cover}/t`} alt="" loading="lazy" /> : <i class="ti ti-photo-off" aria-hidden="true"></i>}
+            <span class="g-n"><i class="ti ti-photo" aria-hidden="true"></i>{a.n}</span>
+          </a>
+          <div class="g-info">
+            <div><strong>{a.title}</strong><span><i class="ti ti-calendar" aria-hidden="true"></i>{a.year}</span></div>
+            <button type="button" class="btn dark sm ico" data-open={`m-album-${a.id}`} aria-label={`Izmeni: ${a.title}`} title="Izmeni"><i class="ti ti-pencil" aria-hidden="true"></i></button>
+            <form method="post" action="/api/admin/album" data-confirm={`Obrisati album: ${a.title} ${a.year}? ${a.n ? `Brišu se i sve fotografije u njemu (${a.n}). ` : ''}Ovo ne može da se vrati.`}>
+              <input type="hidden" name="id" value={a.id} /><input type="hidden" name="action" value="delete" />
+              {album && album.id !== a.id && <input type="hidden" name="cur" value={album.id} />}
+              <button class="btn red sm ico" type="submit" aria-label={`Obriši: ${a.title}`} title="Obriši"><i class="ti ti-trash" aria-hidden="true"></i></button>
+            </form>
+          </div>
+        </article>
+      ))}
+    </div>
+    <p class="hint" id="g-none" hidden>Nijedan album ne odgovara pretrazi.</p>
+  </section>
+
+  {!album && albums.length > 0 && <p class="hint g-tip">Otvori album da vidiš, dodaš ili obrišeš fotografije.</p>}
 
   {
     album && (
-      <div class="card">
-        <h2 style="margin-top:0">Fotografije u albumu ({photos.length})</h2>
-        {photos.length === 0 && <div class="empty">Album je prazan.</div>}
-        <div class="adm-photos">
-          {photos.map((p) => {
-            const sel = new Set(p.races.split(',').filter(Boolean));
-            return (
-              <form method="post" action="/api/admin/foto" class="adm-photo">
-                <img src={`/foto/${p.id}/t`} alt="" loading="lazy" />
-                <input type="hidden" name="id" value={p.id} />
-                <input type="hidden" name="album" value={album.id} />
-                <div class="adm-races">
-                  {distances.map((d) => (
-                    <label><input type="checkbox" name="races" value={d.id} checked={sel.has(String(d.id))} /> {d.name}</label>
-                  ))}
-                </div>
-                <div class="actions">
-                  <button class="btn dark sm" name="action" value="save">Sačuvaj</button>
-                  <button class="btn red sm" name="action" value="delete" data-confirm="Obrisati fotografiju?">Obriši</button>
-                </div>
-              </form>
-            );
-          })}
+      <section class="card" id="fotografije" data-album={album.id} data-cover={album.cover ?? ''}>
+        <div class="g-h">
+          <h2><i class="ti ti-photo" aria-hidden="true"></i><span>{album.title} {album.year}</span> <b class="nbadge" id="g-count">{photos.length}</b></h2>
+          <div class="seg" role="group" aria-label="Prikaz" id="g-mode">
+            <button type="button" data-m="grid" class="on" aria-pressed="true" aria-label="Mreža" title="Mreža"><i class="ti ti-layout-grid" aria-hidden="true"></i></button>
+            <button type="button" data-m="list" aria-pressed="false" aria-label="Lista" title="Lista"><i class="ti ti-list" aria-hidden="true"></i></button>
+          </div>
         </div>
-      </div>
+
+        <div class="g-up" id="g-up">
+          <div class="g-drop">
+            <i class="ti ti-cloud-upload" aria-hidden="true"></i>
+            <div><strong>Dodaj fotografije</strong><span>Prevuci ih ovde ili izaberi sa uređaja. Može više odjednom, same se smanjuju.</span></div>
+            <input type="file" id="up-files" class="sr" tabindex="-1" aria-hidden="true" accept="image/jpeg,image/png,image/webp" multiple />
+            <button type="button" class="btn gold" id="up-go"><i class="ti ti-plus" aria-hidden="true"></i>Izaberi</button>
+          </div>
+          {distances.length > 0 && (
+            <div class="g-races" id="up-races"><span>Odmah označi trku:</span>
+              {distances.map((d) => <label class="chk"><input type="checkbox" value={d.id} />{d.name}</label>)}
+            </div>
+          )}
+          <div class="g-prog" id="up-prog" hidden>
+            <div class="ui-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Otpremanje"><span style="width:0"></span></div>
+            <p role="status"></p>
+            <button type="button" class="btn sm" id="up-stop">Prekini</button>
+          </div>
+        </div>
+
+        <div id="g-photos">
+          {photos.length === 0 ? <EmptyState icon="photo" title="Album je prazan" text="Dodaj prve fotografije iznad." /> : (
+            <>
+              <div class="filters bulk" id="g-bulk">
+                <label class="chk"><input type="checkbox" id="g-all" />Označi sve</label>
+                <strong>Označeno: <span id="g-sel">0</span></strong>
+                {distances.length > 0 && (
+                  <select id="g-race" aria-label="Oznaka trke za označene" autocomplete="off">
+                    <option value="">Oznaka trke…</option>
+                    {distances.map((d) => <option value={`+${d.id}`}>Dodaj: {d.name}</option>)}
+                    {distances.map((d) => <option value={`-${d.id}`}>Skloni: {d.name}</option>)}
+                  </select>
+                )}
+                <button type="button" class="btn red sm" id="g-del"><i class="ti ti-trash" aria-hidden="true"></i>Obriši označene</button>
+              </div>
+              <ul class="g-photos">
+                {photos.map((p, i) => {
+                  const r = p.races.split(',').filter(Boolean);
+                  return (
+                    <li class={`gp${p.id === album.cover ? ' cover' : ''}`} data-id={p.id} data-races={r.join(',')}>
+                      <button type="button" class="gp-img" aria-label={`Uvećaj fotografiju ${i + 1}`}><img src={`/foto/${p.id}/t`} alt="" loading="lazy" /></button>
+                      <input type="checkbox" class="gsel" aria-label={`Označi fotografiju ${i + 1}`} />
+                      <button type="button" class="gp-del" aria-label={`Obriši fotografiju ${i + 1}`} title="Obriši"><i class="ti ti-trash" aria-hidden="true"></i></button>
+                      <span class="gp-c"><i class="ti ti-star-filled" aria-hidden="true"></i>Naslovna</span>
+                      <span class="gp-r">{r.map((x) => raceName.get(x)).filter(Boolean).join(', ')}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
+        </div>
+      </section>
     )
   }
+
+  <Modal id="m-album" title="Novi album">
+    <form method="post" action="/api/admin/album" class="f stack">
+      <input type="hidden" name="action" value="add" />
+      <div><label for="na-t">Naziv albuma</label><input id="na-t" name="title" placeholder="npr. Omoljački letnji galop" maxlength="80" required /></div>
+      <div><label for="na-y">Godina</label><input id="na-y" name="year" type="number" value={year} min="2000" max="2100" required /></div>
+      <div class="dlg-act"><button type="button" class="btn" data-close>Otkaži</button><button class="btn gold" type="submit">Dodaj album</button></div>
+    </form>
+  </Modal>
+  {albums.map((a) => (
+    <Modal id={`m-album-${a.id}`} title="Izmena albuma">
+      <form method="post" action="/api/admin/album" class="f stack" data-swap>
+        <input type="hidden" name="action" value="save" /><input type="hidden" name="id" value={a.id} />
+        <input type="hidden" name="cur" value={album?.id ?? ''} />
+        <div><label for={`a${a.id}-t`}>Naziv albuma</label><input id={`a${a.id}-t`} name="title" value={a.title} maxlength="80" required /></div>
+        <div><label for={`a${a.id}-y`}>Godina</label><input id={`a${a.id}-y`} name="year" type="number" value={a.year} min="2000" max="2100" required /></div>
+        <p class="hint">Naslovnu fotografiju biraš u albumu: uvećaj sliku, pa „Postavi kao naslovnu“.</p>
+        <div class="dlg-act"><button type="button" class="btn" data-close>Otkaži</button><button class="btn gold" type="submit">Sačuvaj</button></div>
+      </form>
+    </Modal>
+  ))}
+
+  {album && (
+    <dialog class="modal g-view" id="g-view" aria-label="Fotografija">
+      <div class="gv-img">
+        <img alt="" />
+        <button type="button" class="gv-p" aria-label="Prethodna"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+        <button type="button" class="gv-n" aria-label="Sledeća"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+        <button type="button" class="gv-x" data-close aria-label="Zatvori"><i class="ti ti-x" aria-hidden="true"></i></button>
+        <span class="gv-i"></span>
+      </div>
+      <div class="gv-b">
+        <div class="g-races">{distances.map((d) => <label class="chk"><input type="checkbox" value={d.id} data-n={d.name} />{d.name}</label>)}</div>
+        <div class="gv-a">
+          <button type="button" class="btn dark sm gv-cover"><i class="ti ti-star" aria-hidden="true"></i><span>Postavi kao naslovnu</span></button>
+          <button type="button" class="btn red sm gv-del"><i class="ti ti-trash" aria-hidden="true"></i>Obriši</button>
+        </div>
+      </div>
+    </dialog>
+  )}
 </Admin>
 
-<style is:global>
-  .adm-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
-  .adm-photo { border: 1px solid var(--line); border-radius: 16px; padding: 10px; background: #fff; }
-  .adm-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; border-radius: 10px; margin-bottom: 8px; }
-  .adm-races { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; margin-bottom: 8px; }
-  .adm-races label { display: flex; gap: 4px; align-items: center; }
-</style>
-
-<script is:inline>
-  (function () {
-    var card = document.getElementById('upload-card');
-    if (!card) return;
-    var album = card.getAttribute('data-album');
-    var input = document.getElementById('up-files');
-    var go = document.getElementById('up-go');
-    var status = document.getElementById('up-status');
-
-    function toBlob(canvas, q) {
-      return new Promise(function (res) { canvas.toBlob(res, 'image/jpeg', q); });
-    }
-    function draw(bmp, max) {
-      var k = Math.min(1, max / Math.max(bmp.width, bmp.height));
-      var c = document.createElement('canvas');
-      c.width = Math.max(1, Math.round(bmp.width * k));
-      c.height = Math.max(1, Math.round(bmp.height * k));
-      var x = c.getContext('2d');
-      x.fillStyle = '#fff';
-      x.fillRect(0, 0, c.width, c.height);
-      x.drawImage(bmp, 0, 0, c.width, c.height);
-      return c;
-    }
-
-    async function prepare(file) {
-      var bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
-      var steps = [[1800, 0.82], [1600, 0.74], [1400, 0.68], [1200, 0.62]];
-      var full = null, canvas = null;
-      for (var i = 0; i < steps.length; i++) {
-        canvas = draw(bmp, steps[i][0]);
-        full = await toBlob(canvas, steps[i][1]);
-        if (full && full.size <= 1000000) break;
-      }
-      if (!full || full.size > 1000000) throw new Error('prevelika');
-      var thumb = await toBlob(draw(bmp, 520), 0.72);
-      return { full: full, thumb: thumb, w: canvas.width, h: canvas.height };
-    }
-
-    go.addEventListener('click', async function () {
-      var files = Array.prototype.slice.call(input.files || []);
-      if (!files.length) { status.textContent = 'Izaberi fotografije.'; return; }
-      var races = Array.prototype.map.call(document.querySelectorAll('#up-races input:checked'), function (c) { return c.value; });
-      go.disabled = true;
-      var ok = 0, bad = 0;
-      for (var i = 0; i < files.length; i++) {
-        status.textContent = 'Otpremam ' + (i + 1) + ' / ' + files.length + '…';
-        try {
-          var p = await prepare(files[i]);
-          var fd = new FormData();
-          fd.append('action', 'upload');
-          fd.append('album', album);
-          fd.append('w', p.w);
-          fd.append('h', p.h);
-          races.forEach(function (r) { fd.append('races', r); });
-          fd.append('full', p.full, 'f.jpg');
-          fd.append('thumb', p.thumb, 't.jpg');
-          var r = await fetch('/api/admin/foto', { method: 'POST', body: fd });
-          var j = await r.json();
-          if (j.ok) ok++; else bad++;
-        } catch (e) { bad++; }
-      }
-      status.textContent = 'Gotovo: ' + ok + ' otpremljeno' + (bad ? ', ' + bad + ' nije uspelo' : '') + '.';
-      go.disabled = false;
-      if (ok) setTimeout(function () { location.reload(); }, 900);
-    });
-  })();
-</script>
+<script is:inline src="/js/admingalerija.js?v=1" defer data-keep></script>

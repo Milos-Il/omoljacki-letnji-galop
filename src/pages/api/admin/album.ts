@@ -9,6 +9,8 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
   const fd = await request.formData();
   const action = str(fd, 'action', 10);
   const id = int(fd, 'id');
+  const cur = int(fd, 'cur'); // album koji je trenutno otvoren u panelu ostaje otvoren
+  const keep = cur != null ? `&album=${cur}` : '';
 
   if (action === 'delete' && id != null) {
     await db.batch([
@@ -16,7 +18,7 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
       db.prepare('DELETE FROM photos WHERE album_id = ?').bind(id),
       db.prepare('DELETE FROM albums WHERE id = ?').bind(id),
     ]);
-    return back('msg=deleted');
+    return back(`msg=deleted${keep}`);
   }
 
   const title = str(fd, 'title', 80);
@@ -29,7 +31,7 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
   }
   if (action === 'save' && id != null) {
     await db.prepare('UPDATE albums SET year = ?, title = ? WHERE id = ?').bind(year, title, id).run();
-    return back(`msg=saved&album=${id}`);
+    return back(`msg=saved${keep}`);
   }
   return back('err=invalid');
 };

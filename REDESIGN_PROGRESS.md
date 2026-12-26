@@ -1,6 +1,6 @@
 # Redizajn administratorskog panela – evidencija rada
 
-Ažurirano: 2026-12-26 (faza 5 završena, čeka korisnikov test i odobrenje za fazu 6). Opšti kontekst projekta: `PROJECT_CONTEXT.md`.
+Ažurirano: 2026-12-26 (faza 6 završena, čeka korisnikov test i odobrenje za fazu 7). Opšti kontekst projekta: `PROJECT_CONTEXT.md`.
 Ne upisivati lozinke, tokene, secrets ni lične podatke takmičara.
 
 ## 1. Cilj
@@ -57,8 +57,8 @@ Podaci koji već postoje: `created_at`, `status`, `gender`, `distance`, `fee`, `
 | 2 | Desktop sidebar, mobilna navigacija, globalni layout | **završeno** (odeljak 8a) |
 | 3 | Pregled prijava, statistike, grafikoni, uplata i majice | **završeno** (odeljak 8b) |
 | 4 | Trka | **završeno** (odeljak 8c) |
-| 5 | Univerzalni editor sadržaja + sve stranice Sadržaja | **završeno**, čeka test korisnika (odeljak 8d) |
-| 6 | Galerija | nije početo |
+| 5 | Univerzalni editor sadržaja + sve stranice Sadržaja | **završeno** (odeljak 8d) |
+| 6 | Galerija | **završeno**, čeka test korisnika (odeljak 8e) |
 | 7 | Poruke | nije početo |
 | 8 | Korisnici | nije početo |
 | 9 | Završno testiranje, ispravke, optimizacija | nije početo |
@@ -117,9 +117,18 @@ Usput: kad server odbije podatke, sadržaj strane se ne zamenjuje, pa uneti poda
 - **Komponente:** `ContentField.astro` (tekst, duži tekst, slika, lista), `ListRow.astro` (kratke stavke u redu, ostale se otvaraju olovkom), `public/js/adminsadrzaj.js`.
 - **Liste:** prevlačenje mišem i prstom, strelice na tastaturi. Stavka bez prvog polja se više ne gubi tiho, nego se prijavi; potpuno prazna se preskače.
 - **Nesačuvane izmene:** `data-guard`, traka „Sačuvaj izmene" uvek vidljiva. Slike se čuvaju odmah, ostalo tek na dugme. Vraćanje početnog teksta ili liste važi tek posle čuvanja i ne dira ostala polja.
-- **Pregled (odluka korisnika: sačuvano stanje, ne uživo):** prava javna strana u `iframe`-u, Telefon/Računar, osvežava se posle čuvanja. `sandbox` bez `allow-forms`, da se iz pregleda ne pošalje prava prijava. Ispod 1240 px je iza dugmeta Uredi/Pregled.
+- **Pregled (odluka korisnika: sačuvano stanje, ne uživo):** prava javna strana u `iframe`-u, Telefon/Računar, osvežava se posle čuvanja. `sandbox` bez `allow-forms`, da se iz pregleda ne pošalje prava prijava. Ispod 1240 px je iza dugmeta Uredi/Pregled, a na desktopu iza dugmeta „Prikaži pregled" (na početku sakriven, izbor se pamti u `sessionStorage`).
 - **Izmene u `api/admin/sadrzaj.ts`:** polja sa `blank: true` (tri napomene) mogu stvarno da budu prazna, kao što im piše u nazivu; vraćena početna lista se prepoznaje kao početna.
 - **Testirano lokalno:** 8/8 novih i sve ranije provere (7, 12, 22, 17); 11 strana × 8 širina; čuvanje bez izmena ne menja nijednu javnu stranu. Nije testirano: pravi telefon (posebno prevlačenje prstom), Safari, Firefox.
+
+## 8e. Faza 6 – šta je urađeno
+- **Albumi:** kartice sa naslovnom fotografijom, godinom i brojem slika; pretraga i filter po godini; dodavanje i izmena u prozoru.
+- **Fotografije:** mreža ili lista (`localStorage`), više fajlova odjednom ili prevlačenje na stranu, napredak i prekid, spisak neuspelih; uvećan pregled (strelice, prst, tastatura) sa oznakama trka; grupno označavanje trka i brisanje. Kod: `public/js/admingalerija.js`.
+- **Naslovna fotografija (odobreno 2026-12-26):** nova kolona `albums.cover_id`. Bez izbora važi prva fotografija u albumu, kao i ranije na sajtu. Izbor važi u panelu i na javnoj strani `/galerija` (jedina izmena javnog dela).
+- **API `foto`:** nove radnje `cover` i `bulk` (`delete`, `tag`, `untag`). Skladištenje fotografija nije menjano.
+- **Ispravljena stara greška:** D1 prima najviše 100 vrednosti po upitu, pa bi grupne radnje na više od 100 prijava pukle. ID-jevi sada idu kao JSON (`json_each`); provereno sa 150+ prijava i 150 fotografija.
+- **Ajax sloj:** posle zamene sadržaja adresa prati prikazano stanje (npr. novootvoren album).
+- **Testirano lokalno:** 7/7 novih i sve ranije provere; 7 širina 360–1920 px; nadogradnja stare baze. Nije testirano: pravi telefon, Safari, Firefox.
 
 ## 9. Rezultati testiranja faze 1
 Lokalna kopija (Wrangler + lokalna D1, izmišljeni podaci), Chromium. Produkcija nije korišćena za testove.
@@ -141,7 +150,7 @@ Lokalna kopija (Wrangler + lokalna D1, izmišljeni podaci), Chromium. Produkcija
 - Grane `backup-before-redesign` i `new-branch` se ne diraju.
 
 ## 12. Sledeći konkretan zadatak
-Sačekati da korisnik testira fazu 5 i odobri **fazu 6** (Galerija: kartice albuma, mreža fotografija, pretraga i filter po godini, više fajlova sa napretkom, uvećan pregled, grupno brisanje). Naslovna fotografija po izboru traži novu kolonu u bazi – pitati. Stavke sa slika bez postojeće rute (Trkači, Statistika, Uplate, Mejlovi, Postavke) se ne dodaju.
+Sačekati da korisnik testira fazu 6 i odobri **fazu 7** (Poruke: dve kolone na desktopu, lista pa cela poruka na telefonu, pretraga, Sve/Nove/Pročitane; bez odgovaranja, prosleđivanja i arhiviranja). Rešiti i osvežavanje broja nepročitanih iz odeljka 11. Stavke sa slika bez postojeće rute (Trkači, Statistika, Uplate, Mejlovi, Postavke) se ne dodaju.
 
 Lokalno testiranje: `npm install`, `ADMIN_INITIAL_PASSWORD=…` u `.dev.vars`, `npm run build`, `npx wrangler dev --local` (pravi praznu lokalnu bazu).
-Poslednji commit sa kodom redizajna: „Redesign phase 5…" (vidi `git log`).
+Poslednji commit sa kodom redizajna: „Redesign phase 6…" (vidi `git log`).

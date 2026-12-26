@@ -224,6 +224,9 @@ const err = Astro.url.searchParams.get('err');
                 cur.innerHTML = nw.innerHTML;
                 opened.forEach(function (id) { var d = document.getElementById(id); if (d) d.setAttribute('open', ''); });
                 keep.forEach(function (f) { var n = f.id && document.getElementById(f.id); if (n) n.replaceWith(f); });
+                // Adresa prati ono što je prikazano (npr. novi album), bez poruke.
+                url.searchParams.delete('msg'); url.searchParams.delete('err');
+                history.replaceState(null, '', url.pathname + url.search + location.hash);
                 document.dispatchEvent(new Event('admin:swapped'));
                 if (!nw.querySelector('.warn') && warn) { /* upozorenje je nestalo na serveru */ }
                 doc.querySelectorAll('body > script:not([data-keep])').forEach(function (s) {

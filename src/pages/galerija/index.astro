@@ -9,7 +9,8 @@ if (db) {
     albums = (
       await db
         .prepare(
-          `SELECT a.id, a.year, a.title, COUNT(p.id) AS n, MIN(p.id) AS cover
+          `SELECT a.id, a.year, a.title, COUNT(p.id) AS n,
+                  COALESCE((SELECT c.id FROM photos c WHERE c.id = a.cover_id AND c.album_id = a.id), MIN(p.id)) AS cover
            FROM albums a JOIN photos p ON p.album_id = a.id
            GROUP BY a.id ORDER BY a.year DESC, a.id DESC`,
         )

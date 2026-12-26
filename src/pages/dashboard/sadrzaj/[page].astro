@@ -37,6 +37,7 @@ const pageUrl = ({ pocetna: '/', partneri: '/postani-partner', opste: '/kontakt'
           <button type="button" class="on" aria-pressed="true" data-tab="edit"><i class="ti ti-pencil" aria-hidden="true"></i>Uredi</button>
           <button type="button" aria-pressed="false" data-tab="view"><i class="ti ti-eye" aria-hidden="true"></i>Pregled</button>
         </div>
+        <button type="button" class="btn dark ed-toggle" aria-expanded="false" aria-controls="ed-view"><i class="ti ti-layout-sidebar-right-expand" aria-hidden="true"></i><span>Prikaži pregled</span></button>
       </div>
 
       <form method="post" action="/api/admin/sadrzaj" class="f" id="content-form" data-guard>
@@ -54,7 +55,7 @@ const pageUrl = ({ pocetna: '/', partneri: '/postani-partner', opste: '/kontakt'
       </form>
     </div>
 
-    <aside class="ed-view card" aria-label="Pregled stranice">
+    <aside class="ed-view card" id="ed-view" aria-label="Pregled stranice">
       <div class="ed-view-h">
         <h2><i class="ti ti-device-desktop" aria-hidden="true"></i>Pregled</h2>
         <div class="seg" role="group" aria-label="Širina pregleda">
@@ -68,4 +69,4 @@ const pageUrl = ({ pocetna: '/', partneri: '/postani-partner', opste: '/kontakt'
   </div>
 </Admin>
 
-<script is:inline src="/js/adminsadrzaj.js?v=1" defer data-keep></script>
+<script is:inline src="/js/adminsadrzaj.js?v=2" defer data-keep></script>

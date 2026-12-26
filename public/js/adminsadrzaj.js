@@ -18,6 +18,19 @@
     press(this, b); ed.classList.toggle('viewing', b.getAttribute('data-tab') === 'view'); fit();
   });
 
+  /* Desktop: pregled je sakriven dok se ne uključi. Izbor važi dok je kartica pregledača otvorena. */
+  var tog = ed.querySelector('.ed-toggle');
+  function side(on) {
+    ed.classList.toggle('side', on); tog.setAttribute('aria-expanded', String(on));
+    tog.querySelector('span').textContent = on ? 'Sakrij pregled' : 'Prikaži pregled';
+    tog.querySelector('i').className = 'ti ti-layout-sidebar-right-' + (on ? 'collapse' : 'expand');
+  }
+  tog.addEventListener('click', function () {
+    var on = !ed.classList.contains('side'); side(on); fit();
+    try { sessionStorage.setItem('ed-side', on ? '1' : ''); } catch (x) { /* bez pamćenja */ }
+  });
+  try { side(sessionStorage.getItem('ed-side') === '1'); } catch (x) { /* ostaje sakriven */ }
+
   /* ---- Pregled: prava strana u okviru, umanjena na širinu panela ---- */
   var box = ed.querySelector('.ed-frame'), frame = box.querySelector('iframe'), dev = 390, loaded = false;
   function fit() {
