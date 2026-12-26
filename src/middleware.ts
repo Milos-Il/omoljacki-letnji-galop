@@ -6,11 +6,15 @@ import { loadContent } from './lib/content';
 export const onRequest = defineMiddleware(async (context, next) => {
   const env: any = (context.locals as any).runtime?.env ?? {};
   const db = env.DB;
+  // Astro i '//dashboard' vodi na /dashboard, pa se provera pristupa radi po stvarno pogođenoj ruti, a ne samo po tekstu adrese.
+  // Adrese sa duplim kosim crtama se uz to odmah odbijaju.
+  if (/\/{2,}/.test(context.url.pathname)) return new Response('Not found', { status: 404 });
   const path = context.url.pathname;
+  const route = context.routePattern ?? '';
 
-  const isApi = path.startsWith('/api/');
+  const isApi = path.startsWith('/api/') || route.startsWith('/api/');
   const isMedia = path.startsWith('/foto/') || path.startsWith('/slika/') || path.startsWith('/staza/');
-  const isAdminArea = path.startsWith('/dashboard') || path.startsWith('/api/admin');
+  const isAdminArea = [path, route].some((p) => p.startsWith('/dashboard') || p.startsWith('/api/admin'));
   const isLogin = path === '/dashboard/login' || path === '/api/admin/login';
 
   context.locals.admin = null;
@@ -52,7 +56,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     if (!allowed) return isApi ? new Response('Password change required', { status: 403 }) : context.redirect('/dashboard/nova-lozinka');
   }
 
-  if (!isAdminArea && !isApi && !isMedia) {
+  if (route === '/404' || (!isAdminArea && !isApi && !isMedia)) {
     context.locals.state = await getState(db);
     const content = await loadContent(db);
     context.locals.c = content.c;
