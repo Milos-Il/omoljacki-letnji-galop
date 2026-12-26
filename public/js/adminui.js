@@ -102,6 +102,25 @@
     if (e.target.matches && e.target.matches('dialog.modal')) e.target.querySelectorAll('form').forEach(function (f) { f.reset(); if (window.csSync) window.csSync(f); });
   }, true);
 
+  /* ---- Priprema slike pre slanja: smanjivanje u pregledaču (Sadržaj i Trka) ---- */
+  window.adminBlob = function (bmp, max, type, q) {
+    var k = Math.min(1, max / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+    var x = c.getContext('2d');
+    if (type === 'image/jpeg') { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); }
+    x.drawImage(bmp, 0, 0, c.width, c.height);
+    return new Promise(function (r) { c.toBlob(r, type, q); });
+  };
+  /* Fotografija do 1,2 MB (JPEG) ili logo do 512 px (PNG sa providnom pozadinom) */
+  window.adminImage = async function (f, png) {
+    var bmp = await createImageBitmap(f, { imageOrientation: 'from-image' }), steps = png ? [[512, 1], [320, 1]] : [[1920, 0.82], [1700, 0.75], [1500, 0.68], [1300, 0.62], [1100, 0.58]];
+    for (var i = 0; i < steps.length; i++) {
+      var blob = await window.adminBlob(bmp, steps[i][0], png ? 'image/png' : 'image/jpeg', steps[i][1]);
+      if (blob && blob.size <= 1200000) return blob;
+    }
+    throw new Error('prevelika');
+  };
+
   /* ---- Gore desno: zvonce i meni korisnika (data-pop="id") ---- */
   function pop(b, on) { b.setAttribute('aria-expanded', String(on)); document.getElementById(b.getAttribute('data-pop')).hidden = !on; }
   function popOpen() { return document.querySelector('[data-pop][aria-expanded="true"]'); }

@@ -38,15 +38,14 @@ export type Race = {
   distance: string;
   cutoff: string;
   fee: string | null; // null = "Uskoro"
-  pos: string; // pozicija placeholder slike
   visible?: boolean; // false = sakrivena sa sajta
 };
 
 export const races: Race[] = [
-  { slug: '5km', big: '5 km', label: 'Rekreativna trka', distance: '5 km', cutoff: '1,5 sata', fee: null, pos: '10% 70%' },
-  { slug: '10km', big: '10 km', label: 'Trka na 10 km', distance: '10 km', cutoff: '2 sata', fee: null, pos: '50% 60%' },
-  { slug: '21km', big: '21 km', label: 'Polumaraton', distance: '21,0975 km', cutoff: '4 sata', fee: null, pos: '90% 55%' },
-  { slug: 'deca', big: 'Deca', label: 'Dečija trka', distance: '500 m', cutoff: '30 min', fee: null, pos: '30% 100%' },
+  { slug: '5km', big: '5 km', label: 'Rekreativna trka', distance: '5 km', cutoff: '1,5 sata', fee: null },
+  { slug: '10km', big: '10 km', label: 'Trka na 10 km', distance: '10 km', cutoff: '2 sata', fee: null },
+  { slug: '21km', big: '21 km', label: 'Polumaraton', distance: '21,0975 km', cutoff: '4 sata', fee: null },
+  { slug: 'deca', big: 'Deca', label: 'Dečija trka', distance: '500 m', cutoff: '30 min', fee: null },
 ];
 
 export const sponsors = [

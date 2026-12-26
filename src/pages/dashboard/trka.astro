@@ -16,6 +16,7 @@ let distances: any[] = [];
 let categories: any[] = [];
 const texts: Record<string, string> = {};
 const routes: Record<string, any> = {};
+const photos: Record<string, string> = {}; // fotografija po trci: ključ -> vreme izmene
 const regs: Record<number, number> = {}; // broj prijava po trci
 
 if (db) {
@@ -25,6 +26,7 @@ if (db) {
   for (const r of (await db.prepare('SELECT distance_id, COUNT(*) AS n FROM registrations GROUP BY distance_id').all()).results as any[]) regs[r.distance_id] = r.n;
   for (const r of (await db.prepare('SELECT d.slug, r.km, r.gain, r.loss, r.points, r.updated_at FROM routes r JOIN distances d ON d.id = r.distance_id').all()).results as any[]) routes[r.slug] = r;
   for (const r of (await db.prepare("SELECT key, value FROM content WHERE key LIKE 'race\\_%' ESCAPE '\\'").all()).results as any[]) texts[r.key] = r.value;
+  for (const r of (await db.prepare("SELECT key, updated_at FROM site_images WHERE key LIKE 'race\\_%' ESCAPE '\\'").all()).results as any[]) photos[r.key] = r.updated_at;
 }
 ---
 
@@ -58,14 +60,14 @@ if (db) {
     {distances.length === 0 ? <EmptyState icon="run" title="Još nema trka" text="Dodaj prvu trku da bi prijave mogle da se otvore." /> : (
       <div class="tbl-wrap">
         <table class="dt">
-          <thead><tr><th>Naziv</th><th>Opis</th><th>Distanca</th><th>Vreme završetka</th><th>Kotizacija</th><th>Početni broj</th><th>Redosled</th><th>Prijavljeno</th><th><span class="sr">Akcije</span></th></tr></thead>
+          <thead><tr><th>Naziv</th><th>Opis</th><th>Distanca</th><th>Vremenski limit</th><th>Kotizacija</th><th>Početni broj</th><th>Redosled</th><th>Prijavljeno</th><th><span class="sr">Akcije</span></th></tr></thead>
           <tbody>
             {distances.map((d, i) => (
               <tr>
                 <td class="ttl"><span class="race-chip"><span class="dot" style={`background:${raceColor(i)}`}></span>{d.name}</span>{d.visible === 0 && <span class="ui-badge hid"><i class="ti ti-eye-off" aria-hidden="true"></i>Sakrivena</span>}</td>
                 <td data-l="Opis">{d.label || '—'}</td>
                 <td data-l="Distanca">{d.distance || '—'}</td>
-                <td data-l="Vreme završetka">{d.cutoff || '—'}</td>
+                <td data-l="Vremenski limit">{d.cutoff || '—'}</td>
                 <td data-l="Kotizacija">{d.fee == null ? <span class="miss">Nije uneta</span> : d.fee === 0 ? 'Besplatno' : rsd(d.fee)}</td>
                 <td data-l="Početni broj">{d.bib_start == null ? <span class="miss">Nije unet</span> : fmtBib(d.bib_start, d.bib_pad)}</td>
                 <td data-l="Redosled">{d.sort}</td>
@@ -86,15 +88,27 @@ if (db) {
   </Section>
 
   <div class="sec-row">
-    <Section id="opisi" title="Opisi na stranici svake trke" icon="file-text" subtitle="Tekstovi sa stranice pojedinačne trke. Prazno polje znači da se koristi početni tekst (prikazan kao nagoveštaj).">
+    <Section id="opisi" title="Opisi i fotografije trka" icon="file-text" subtitle="Tekstovi i fotografija na vrhu stranice pojedinačne trke. Prazno polje znači da se koristi početni tekst (prikazan kao nagoveštaj).">
       {
         distances.map((d) => {
           const base: any = (raceDetails as any)[d.slug] ?? defaultDetail;
           const v = (k: string) => texts[`race_${d.slug}_${k}`] ?? '';
-          const n = ['intro', 'who', 'start', 'terrain', 'age'].filter((k) => v(k)).length;
+          const n = ['intro', 'who', 'start', 'terrain', 'age', 'alt'].filter((k) => v(k)).length;
+          const photo = photos[`race_${d.slug}_img`];
           const id = (k: string) => `op-${d.id}-${k}`;
           return (
             <Accordion id={`op-${d.id}`} title={d.label ? `${d.name} – ${d.label}` : d.name} subtitle={n ? `Izmenjeno polja: ${n}` : 'Početni tekstovi'}>
+              <div class={`cf cf-image rimg${photo ? ' changed' : ''}`} data-key={`race_${d.slug}_img`}>
+                <div class="cf-h"><strong>Fotografija na vrhu stranice trke</strong><span class="cf-c"><button type="button" class="cf-reset rimg-del">Ukloni fotografiju</button></span></div>
+                <div class="cf-img">
+                  <div class="img-prev" style={`background-image:url(${photo ? `/slika/race_${d.slug}_img?v=${encodeURIComponent(photo)}` : '/img/pejzaz-zalazak.svg'})`} role="img" aria-label="Trenutna fotografija"></div>
+                  <div>
+                    <input type="file" class="rimg-file sr" tabindex="-1" aria-hidden="true" accept="image/jpeg,image/png,image/webp" />
+                    <button type="button" class="btn dark sm rimg-go"><i class="ti ti-upload" aria-hidden="true"></i>{photo ? 'Zameni sliku' : 'Postavi sliku'}</button>
+                    <p class="hint rimg-st" role="status">Slika se čuva odmah. Najbolje široka, horizontalna fotografija.</p>
+                  </div>
+                </div>
+              </div>
               <form method="post" action="/api/admin/opis-trke" class="f stack" id={`f-op-${d.id}`} data-swap data-guard>
                 <input type="hidden" name="slug" value={d.slug} />
                 <div><label for={id('i')}>Uvod (ispod naslova)</label><textarea id={id('i')} name="intro" rows="3" maxlength="600" placeholder={base.intro}>{v('intro')}</textarea></div>
@@ -104,6 +118,7 @@ if (db) {
                   <div><label for={id('t')}>Podloga</label><input id={id('t')} name="terrain" value={v('terrain')} maxlength="120" placeholder={base.terrain} /></div>
                   <div><label for={id('a')}>Uzrast</label><input id={id('a')} name="age" value={v('age')} maxlength="80" placeholder={base.age} /></div>
                 </div>
+                <div><label for={id('p')}>Opis fotografije (za čitače ekrana)</label><input id={id('p')} name="alt" value={v('alt')} maxlength="200" placeholder="npr. Trkači na startu trke na 5 km" /></div>
                 <div class="form-end">
                   {n > 0 && <button type="submit" name="reset" value="1" class="btn sm" data-confirm={`Vratiti početne tekstove za trku: ${d.name}?`}>Vrati početne tekstove</button>}
                   <button type="submit" class="btn gold sm">Sačuvaj</button>
@@ -330,3 +345,5 @@ if (db) {
     });
   })();
 </script>
+
+<script is:inline src="/js/admintrka.js?v=1" defer data-keep></script>

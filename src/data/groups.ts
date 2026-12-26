@@ -28,9 +28,11 @@ const GROUPS: Record<string, Group[]> = {
   ],
   trke: [
     hero('races'),
+    g('Spisak trka', 'run', 'Naslov iznad spiska', 'races_list'),
     g('Šta je uključeno', 'checklist', 'Uz svaku trku', 'races_incl'),
     g('Raspored dana trke', 'clock', 'Satnica', 'schedule'),
-    g('Poziv na kontakt', 'message', 'Tekst pri dnu', 'races_cta'),
+    g('Poziv na kontakt', 'message', 'Tekst i fotografija pri dnu', 'races_cta'),
+    g('Stranica svake trke', 'file-description', 'Zajednički naslovi i poruke', 'rp_'),
   ],
   nagrade: [hero('awards'), g('Nagrade', 'trophy', 'Naslov, lista i napomena', 'awards')],
   rezultati: [hero('results', 'Kratak tekst i pozadina'), g('Izdanja', 'history', 'Arhiva rezultata', 'results')],

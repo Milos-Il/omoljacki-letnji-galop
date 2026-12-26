@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { fieldByKey, imageKeys, FIELDS } from '../../../data/fields';
+import { fieldByKey, imageKeys, raceImageSlug, FIELDS } from '../../../data/fields';
 import { str } from '../../../lib/util';
 
 const MAX = 1_300_000; // bajtova; D1 ograničava red na 2 MB (base64 je ~33% veći)
@@ -30,7 +30,9 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
     await db.prepare("INSERT INTO site_images (key, data, updated_at) VALUES (?, ?, datetime('now'))").bind(k, b64(buf)).run();
     return json({ ok: true, key: k });
   }
-  if (!db || !imageKeys.has(key)) return action === 'upload' ? json({ ok: false }, 400) : redirect('/dashboard?err=invalid', 303);
+  const slug = raceImageSlug(key);
+  const race = db && slug ? await db.prepare('SELECT id FROM distances WHERE slug = ?').bind(slug).first() : null;
+  if (!db || !(imageKeys.has(key) || race)) return action === 'upload' ? json({ ok: false }, 400) : redirect('/dashboard?err=invalid', 303);
 
   if (action === 'upload') {
     const file = fd.get('file');
@@ -51,6 +53,7 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
 
   if (action === 'reset') {
     await db.prepare('DELETE FROM site_images WHERE key = ?').bind(key).run();
+    if (race) return redirect('/dashboard/trka?msg=saved#opisi', 303);
     const page = FIELDS.find((f) => f.key === key)!.page;
     return redirect(`/dashboard/sadrzaj/${page}?msg=saved`, 303);
   }

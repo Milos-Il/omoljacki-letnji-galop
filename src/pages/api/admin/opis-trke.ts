@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { str } from '../../../lib/util';
 
-const KEYS: Record<string, number> = { intro: 600, who: 400, start: 80, terrain: 120, age: 80 };
+const KEYS: Record<string, number> = { intro: 600, who: 400, start: 80, terrain: 120, age: 80, alt: 200 };
 
 export const POST: APIRoute = async ({ request, locals, redirect }) => {
   const db = (locals as any).runtime?.env?.DB;

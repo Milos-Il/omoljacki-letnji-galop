@@ -1,0 +1,15 @@
+---
+/** Ikonica, naslov i kratak tekst: u redu na računaru, spisak na telefonu. */
+interface Props { items: { icon?: string; title: string; text?: string }[]; fallback?: string; dl?: boolean }
+const { items, fallback = 'check', dl = false } = Astro.props;
+---
+<div class={`icons n${Math.min(items.length, 8)}`}>
+  <ul>
+    {items.map((i) => (
+      <li>
+        <i class={`ti ti-${i.icon || fallback}`} aria-hidden="true"></i>
+        <div>{dl && i.text && <span class="sr">{i.text}: </span>}<b>{i.title}</b>{i.text && <span aria-hidden={dl ? 'true' : undefined}>{i.text}</span>}</div>
+      </li>
+    ))}
+  </ul>
+</div>

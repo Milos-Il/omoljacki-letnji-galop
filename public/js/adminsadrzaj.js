@@ -175,14 +175,6 @@
   });
 
   /* ---- Slike ---- */
-  function blobOf(bmp, max, type, q) {
-    var k = Math.min(1, max / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
-    c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
-    var x = c.getContext('2d');
-    if (type === 'image/jpeg') { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); }
-    x.drawImage(bmp, 0, 0, c.width, c.height);
-    return new Promise(function (r) { c.toBlob(r, type, q); });
-  }
   async function send(fields, blob) {
     var fd = new FormData(); for (var k in fields) fd.append(k, fields[k]);
     fd.append('file', blob, 'i');
@@ -203,16 +195,14 @@
       var b = el.closest('.limg'); st = b.querySelector('.limg-st'); st.textContent = 'Otpremam…';
       try {
         var alpha = f.type === 'image/png' || f.type === 'image/webp';
-        var j = await send({ action: 'logo' }, await blobOf(await createImageBitmap(f, { imageOrientation: 'from-image' }), 400, alpha ? 'image/png' : 'image/jpeg', 0.85));
+        var j = await send({ action: 'logo' }, await window.adminBlob(await createImageBitmap(f, { imageOrientation: 'from-image' }), 400, alpha ? 'image/png' : 'image/jpeg', 0.85));
         logo(b, j.key); touch(); st.textContent = 'Spremno, još klikni „Sačuvaj izmene“.';
       } catch (x) { st.textContent = 'Nije uspelo (slika je prevelika ili nije dozvoljenog tipa).'; }
     } else if (el.matches('.img-file')) {
       var cf = el.closest('.cf'), go = cf.querySelector('.img-go'); st = cf.querySelector('.img-st');
       go.classList.add('busy'); go.disabled = true; st.textContent = 'Otpremam…';
       try {
-        var bmp = await createImageBitmap(f, { imageOrientation: 'from-image' }), png = cf.hasAttribute('data-png'), steps = png ? [[512, 1], [320, 1]] : [[1920, 0.82], [1700, 0.75], [1500, 0.68], [1300, 0.62], [1100, 0.58]], blob = null;
-        for (var i = 0; i < steps.length; i++) { blob = await blobOf(bmp, steps[i][0], png ? 'image/png' : 'image/jpeg', steps[i][1]); if (blob && blob.size <= 1200000) break; blob = null; }
-        if (!blob) throw new Error('prevelika');
+        var blob = await window.adminImage(f, cf.hasAttribute('data-png'));
         await send({ action: 'upload', key: cf.getAttribute('data-key') }, blob);
         cf.querySelector('.img-prev').style.backgroundImage = 'url("/slika/' + cf.getAttribute('data-key') + '?v=' + Date.now() + '")';
         cf.classList.add('changed'); st.textContent = 'Sačuvano, slika je na sajtu.'; window.adminToast('Slika je sačuvana.', 'ok'); refresh();

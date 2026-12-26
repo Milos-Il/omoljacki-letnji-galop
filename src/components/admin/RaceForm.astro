@@ -13,7 +13,7 @@ const k = d ? `d${d.id}` : 'dn';
     <div><label for={`${k}-n`}>Naziv</label><input id={`${k}-n`} name="name" value={d?.name} placeholder="npr. 10 km" maxlength="40" required /></div>
     <div><label for={`${k}-l`}>Opis</label><input id={`${k}-l`} name="label" value={d?.label} placeholder="npr. Trka na 10 km" maxlength="60" /></div>
     <div><label for={`${k}-d`}>Distanca</label><input id={`${k}-d`} name="distance" value={d?.distance} placeholder="npr. 10 km" maxlength="30" /></div>
-    <div><label for={`${k}-c`}>Vreme završetka</label><input id={`${k}-c`} name="cutoff" value={d?.cutoff} placeholder="npr. 2 sata" maxlength="30" /></div>
+    <div><label for={`${k}-c`}>Vremenski limit</label><input id={`${k}-c`} name="cutoff" value={d?.cutoff} placeholder="npr. 2 sata" maxlength="30" /></div>
     <div><label for={`${k}-f`}>Kotizacija (RSD)</label><input id={`${k}-f`} name="fee" inputmode="numeric" value={d?.fee ?? ''} placeholder="npr. 1500" maxlength="20" /></div>
     <div><label for={`${k}-b`}>Početni startni broj</label><input id={`${k}-b`} name="bib_start" inputmode="numeric" value={d ? fmtBib(d.bib_start, d.bib_pad) : ''} placeholder="npr. 1000 ili 0001" maxlength="7" /></div>
     <div><label for={`${k}-s`}>Redosled</label><input id={`${k}-s`} name="sort" inputmode="numeric" value={d?.sort ?? 10} maxlength="4" /></div>

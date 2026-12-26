@@ -831,6 +831,9 @@ dialog#g-view.modal { width: min(96vw, 1100px); overflow: hidden; }
 .f .switch.vis { margin-top: 18px; }
 .ui-badge.hid { display: flex; width: max-content; margin-top: 6px; }
 
+/* Fotografija trke iznad opisa */
+.rimg { margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+
 /* Logo u editoru sadržaja: ceo, na podlozi na kojoj se prikazuje */
 .cf-img .img-prev.logo { background-size: contain; background-repeat: no-repeat; background-position: center; background-color: #fff; }
 .cf-img .img-prev.logo.on-dark { background-color: #07343B; }

@@ -3,18 +3,21 @@ import Trail from './Trail.astro';
 import Wave from './Wave.astro';
 interface Props {
   crumb: string;
-  title: string; // dozvoljen je <br>
+  title: string; // dozvoljen je HTML (prelom reda), tekst mora biti escapovan
   text?: string;
   bg?: string;
+  alt?: string; // opis fotografije; prazno = ukras
 }
-const { crumb, title, text, bg = '/img/pejzaz-zalazak.svg' } = Astro.props;
+const { crumb, title, text, bg = '/img/pejzaz-zalazak.svg', alt = '' } = Astro.props;
 ---
 
-<section class={`hero hero-page${bg === '/img/petrol.svg' ? ' plain' : ''}`} style={`background-image:url(${bg})`}>
+<section class={`hero hero-page${bg === '/img/petrol.svg' ? ' plain' : ''}`}>
+  <img class="hero-bg" src={bg} alt={alt} fetchpriority="high" decoding="async" />
   <div class="container">
-    <nav class="crumbs" aria-label="Putanja"><a href="/">Početna</a><span aria-hidden="true">›</span><span>{crumb}</span></nav>
+    <nav class="crumbs" aria-label="Putanja"><a href="/">Početna</a><span aria-hidden="true">›</span><slot name="crumb"><span>{crumb}</span></slot></nav>
     <h1 class="display hero-title-lg" set:html={title} />
     {text && <p class="lead">{text}</p>}
+    {Astro.slots.has('default') && <div class="hero-cta"><slot /></div>}
   </div>
   <Trail />
   <Wave />

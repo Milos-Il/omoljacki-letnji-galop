@@ -13,11 +13,13 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
   const id = int(fd, 'id');
 
   if (action === 'delete' && id != null) {
+    const gone: any = await db.prepare('SELECT slug FROM distances WHERE id = ?').bind(id).first();
     const used = await db.prepare('SELECT COUNT(*) AS n FROM registrations WHERE distance_id = ?').bind(id).first();
     if (used?.n > 0) return back('err=used');
     await db.batch([
       db.prepare('DELETE FROM photo_races WHERE distance_id = ?').bind(id),
       db.prepare('DELETE FROM routes WHERE distance_id = ?').bind(id),
+      db.prepare('DELETE FROM site_images WHERE key = ?').bind(`race_${gone?.slug}_img`),
       db.prepare('DELETE FROM distances WHERE id = ?').bind(id),
     ]);
     return back('msg=deleted');

@@ -16,9 +16,9 @@ Glavni plan je korisnikov prompt „Главни промпт — редизај
 |---|---|---|
 | 0 | Analiza, rezervna grana | Završena |
 | 1 | Zajednički dizajn sistem, zaglavlje, meni, futer, prekidač za trke | Završena, odobrena |
-| 2 | Početna i birač ikonica | Završena, čeka korisnikov test |
-| 3 | Trke i stranica trke | Čeka odobrenje |
-| 4 | Prijava, uplata, kontakt | – |
+| 2 | Početna i birač ikonica | Završena, odobrena |
+| 3 | Trke i stranica trke | Završena, čeka korisnikov test |
+| 4 | Prijava, uplata, kontakt | Čeka odobrenje |
 | 5 | O nama, nagrade, galerija, rezultati | – |
 | 6 | Partneri, pravila, privatnost, 404 | – |
 | 7 | SEO, performanse, pristupačnost, završna provera | – |
@@ -73,14 +73,28 @@ Glavni plan je korisnikov prompt „Главни промпт — редизај
 ### Testirano lokalno (Chromium, probna baza)
 13 širina (320–1920 px) sa i bez datuma i sa 1, 2, 3, 5 i 7 trka; axe WCAG A/AA; odbrojavanje u tri vremenske zone, letnje vreme, prelaz u trenutku starta, bez JavaScript-a; prekidači, vraćanje na početno, birač ikonica (računar i telefon), veza sponzora, neispravan unos; raniji testovi panela i faze 1. **Nije testirano:** Safari, Firefox, pravi telefon.
 
+Naknadne ispravke (2026-12-26): linija ispod glavne slike pri uvećanom prikazu (sekcija posle `.hero` je pokriva za 2 px), poravnanje broja prijavljenih, naslov sponzora ispod oznake.
+
+## 3b. Faza 3 – urađeno
+- `/trke`: `RaceList` sa vezom „Detalji trke“, `IconRow` (šta je uključeno), `Schedule` (vodoravna linija do 8 stavki od 1000 px, inače uspravna), poziv na kontakt sa fotografijom.
+- `/trke/[slug]`: jedan šablon za svaku trku. Šest podataka, poziv na prijavu, staza, šta je uključeno, ostale trke, zlatna traka. Sva dugmad biraju tu trku u obrascu. Stara fiksna poruka je zamenjena: pominje samo datum i/ili kotizaciju koji zaista nisu uneti.
+- Staza: ista Leaflet mapa i isti proračuni GPX-a, novi izgled, ose na profilu visine i upravljanje tastaturom. Bez GPX-a prikazuje se poruka da trasa stiže uskoro.
+- Glavna fotografija (`PageHero` i početna) je sada `<img>` sa opisom, a ne CSS pozadina.
+- **Fotografija po trci:** Trka → „Opisi i fotografije trka“, ključ `race_<slug>_img` u `site_images` (dozvoljen samo za postojeću trku), opis `race_<slug>_alt`. Bez nje se koristi `rp_hero_img`. Brisanje trke briše i njenu fotografiju. Skripta `public/js/admintrka.js`; smanjivanje slika je zajedničko (`adminImage`, `adminBlob` u `adminui.js`).
+- U panelu se „Vreme završetka“ sada zove „Vremenski limit“. Uklonjeni su `RaceCard` i polje `pos`.
+
+Nova polja (Sadržaj → Trke): `races_list_eyebrow`, `races_list_title`, `races_list_btn`, `races_cta_btn`, `races_cta_img`, `races_cta_alt` i grupa „Stranica svake trke“ (`rp_*`; `{trka}` se zamenjuje nazivom trke). Baza nije menjana.
+
+### Testirano lokalno (Chromium, probna baza)
+5 strana × 13 širina, axe, naslovi i podaci, sve kombinacije poruke o podacima koji nedostaju, mapa, profil (miš i tastatura), preuzimanje GPX-a, satnica sa 0, 7 i 12 stavki, fotografija po trci (postavljanje, uklanjanje, brisanje trke, neispravan ključ, bez prijave), nova trka, sakrivena trka, jedina trka; svi raniji testovi. Pločice OpenStreetMap-a nisu mogle da se učitaju u test okruženju. **Nije testirano:** Safari, Firefox, pravi telefon.
+
 ## 4. Poznato, rešava se u svojoj fazi
 - Unutrašnjost strana je stari raspored u novim bojama.
 - Odbrojavanje u panelu (Pregled prijava) i dalje računa po satu računara na kom je otvoren; javno je ispravljeno.
-- `RaceCard` (stare kartice sa istom ilustracijom) koriste još `/trke` i stranica trke; zamenjuje ih `RaceList` u fazi 3.
-- „Datum, start i kotizacija biće objavljeni uskoro“ je fiksno na stranici trke; iste ilustracije za sve trke; GPX za 5 km u produkciji je iz Mančestera (faza 3).
+- GPX za 5 km u produkciji je probni (Mančester). Korisnik ga namerno ostavlja dok traje testiranje; ne uklanjati.
 - Obrazac se posle greške vraća prazan (faza 4).
 - Opisi za Google i dalje pominju fiksne distance (faza 7).
 - Grane van `main` padaju u Cloudflare build-u i ostave crvenu oznaku na commit-u; na sajt to ne utiče.
 
 ## 5. Sledeće
-Faza 3 (makete `02_Trke.png`, `03_Trka_5km.png`, `04_Ostale_trke…`). Čeka se odobrenje.
+Faza 4 (makete `09_Prijava.png`, `08_Kontakt.png`). Čeka se odobrenje.

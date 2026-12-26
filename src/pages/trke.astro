@@ -1,82 +1,47 @@
 ---
 import Base from '../layouts/Base.astro';
+import IconRow from '../components/IconRow.astro';
 import PageHero from '../components/PageHero.astro';
-import RaceCard from '../components/RaceCard.astro';
+import RaceList from '../components/RaceList.astro';
+import Schedule from '../components/Schedule.astro';
 import { htmlText } from '../lib/util';
 
-const { races } = Astro.locals.state;
-const { c, img, lst } = Astro.locals;
-const included = lst('races_included');
+const { c, img, lst, state } = Astro.locals;
+const included = lst('races_included') as any[];
 const schedule = lst('schedule_list');
 ---
 
 <Base title="Trke" description="Distance u Omoljici: 5 km, 10 km, polumaraton i dečija trka.">
-  <PageHero
-    crumb={c('races_hero_crumb')}
-    title={htmlText(c('races_hero_title'))}
-    text={c('races_hero_text')}
-    bg={img('races_hero_img')}
-  />
+  <PageHero crumb={c('races_hero_crumb')} title={htmlText(c('races_hero_title'))} text={c('races_hero_text')} bg={img('races_hero_img')} />
 
-  <section class="section" style="padding-bottom:40px">
+  <section class="section">
     <div class="container">
-      <div class="grid grid-230">
-        {races.map((race) => <div id={race.slug}><RaceCard race={race} /></div>)}
-      </div>
+      <div class="eyebrow">{c('races_list_eyebrow')}</div>
+      <h2 class="display h2">{c('races_list_title')}</h2>
+      <RaceList races={state.races} empty={c('home_races_empty')} more={c('races_list_btn')} />
     </div>
   </section>
 
-  <section class="section" style="padding-top:40px;padding-bottom:70px">
-    <div class="container">
-      <div class="eyebrow">{c('races_incl_eyebrow')}</div>
-      <h2 class="display h2" style="margin-bottom:26px">{c('races_incl_title')}</h2>
-      <div class="grid grid-230" style="gap:14px">
-        {included.map((i) => (
-          <div class="pill">
-            <div class="icon-box"><i class={`ti ti-${i.icon || 'check'}`} aria-hidden="true"></i></div>
-            <div><div class="t">{i.title}</div><div class="s">{i.text}</div></div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  {schedule.length > 0 && (
-    <section class="section" style="padding-top:40px;padding-bottom:50px">
-      <div class="container grid grid-280" style="align-items:start;gap:40px">
-        <div>
-          <div class="eyebrow">{c('schedule_eyebrow')}</div>
-          <h2 class="display h2">{c('schedule_title')}</h2>
-          <p style="font-size:16px;line-height:1.75;color:var(--text);margin-top:18px">{c('schedule_text')}</p>
-          {c('schedule_note') && <p class="note" style="margin-top:14px">{c('schedule_note')}</p>}
-        </div>
-        <div>
-          {schedule.map((t, i) => (
-            <div class="timeline-item">
-              <div class="rail">
-                <div class="pt"></div>
-                {i < schedule.length - 1 && <div class="ln"></div>}
-              </div>
-              <div class="txt">
-                <h3 class="display">{t.time}</h3>
-                <p><strong style="color:var(--ink)">{t.title}</strong>{t.text && <><br />{t.text}</>}</p>
-              </div>
-            </div>
-          ))}
-        </div>
+  {included.length > 0 && (
+    <section class="section lined-top">
+      <div class="container center">
+        <div class="eyebrow">{c('races_incl_eyebrow')}</div>
+        <h2 class="display h2 lined">{c('races_incl_title')}</h2>
+        <IconRow items={included} />
       </div>
     </section>
   )}
 
-  <section class="section-tight" style="padding-bottom:70px">
-    <div class="container">
-      <div class="cta-band">
-        <div>
-          <h2 class="display">{c('races_cta_title')}</h2>
-          <p>{c('races_cta_text')}</p>
-        </div>
-        <a href="/kontakt" class="btn btn-dark">Kontaktirajte nas</a>
+  {schedule.length > 0 && <Schedule items={schedule} />}
+
+  <section class="section">
+    <div class="container split">
+      <div>
+        <h2 class="display h2">{c('races_cta_title')}</h2>
+        <p class="gap">{c('races_cta_text')}</p>
+        <a href="/kontakt" class="btn btn-gold">{c('races_cta_btn')}<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
       </div>
+      <img class="brush" src={img('races_cta_img')} alt={c('races_cta_alt')} width="1000" height="600" loading="lazy" decoding="async" />
     </div>
   </section>
 </Base>

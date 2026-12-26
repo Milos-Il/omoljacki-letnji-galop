@@ -13,8 +13,6 @@ export type State = {
   live: boolean; // true kada se podaci čitaju iz baze
 };
 
-const POS = ['10% 70%', '50% 60%', '90% 55%', '30% 100%'];
-
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS event (id INTEGER PRIMARY KEY CHECK (id = 1), name TEXT NOT NULL, race_date TEXT, registration_open INTEGER NOT NULL DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS distances (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL UNIQUE, name TEXT NOT NULL, label TEXT NOT NULL DEFAULT '', distance TEXT NOT NULL DEFAULT '', cutoff TEXT NOT NULL DEFAULT '', fee INTEGER, sort INTEGER NOT NULL DEFAULT 0)`,
@@ -137,7 +135,7 @@ export async function getState(db: any): Promise<State> {
     const ev = await db.prepare('SELECT name, race_date, registration_open FROM event WHERE id = 1').first();
     const ds = await db.prepare('SELECT * FROM distances ORDER BY sort, id').all();
     const cnt = await db.prepare('SELECT COUNT(*) AS n FROM registrations').first();
-    const allRaces: Race[] = (ds.results as any[]).map((d, i) => ({
+    const allRaces: Race[] = (ds.results as any[]).map((d) => ({
       id: d.id,
       slug: d.slug,
       big: d.name,
@@ -145,7 +143,6 @@ export async function getState(db: any): Promise<State> {
       distance: d.distance,
       cutoff: d.cutoff,
       fee: d.fee == null ? null : d.fee === 0 ? 'Besplatno' : rsd(d.fee),
-      pos: POS[i % POS.length],
       visible: d.visible !== 0,
     }));
     const races = allRaces.filter((r) => r.visible);

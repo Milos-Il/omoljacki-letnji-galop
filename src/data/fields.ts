@@ -115,6 +115,9 @@ export const FIELDS: Field[] = [
   { page: 'trke', key: 'races_hero_crumb', label: 'Mala oznaka (putanja)', type: 'text', def: 'Kategorije trka' },
   { page: 'trke', key: 'races_hero_title', label: 'Naslov (novi red = prelom reda)', type: 'textarea', def: 'Izaberi trku.\nTrči svojim tempom.' },
   { page: 'trke', key: 'races_hero_text', label: 'Kratak tekst ispod naslova', type: 'textarea', def: 'Svaka distanca je merena čipom, podržana tačkama osveženja i medicinskom pomoći.' },
+  { page: 'trke', key: 'races_list_eyebrow', label: 'Mala oznaka iznad spiska trka', type: 'text', def: 'Trke' },
+  { page: 'trke', key: 'races_list_title', label: 'Naslov iznad spiska trka', type: 'text', def: 'Sve trke ovog izdanja' },
+  { page: 'trke', key: 'races_list_btn', label: 'Tekst veze ka stranici trke', type: 'text', def: 'Detalji trke' },
   { page: 'trke', key: 'races_incl_eyebrow', label: 'Oznaka iznad „Šta je uključeno“', type: 'text', def: 'Uz svaku trku' },
   { page: 'trke', key: 'races_incl_title', label: 'Naslov „Šta je uključeno“', type: 'text', def: 'Šta je uključeno' },
   list('trke', 'races_included', 'Šta je uključeno', [{ k: 'title', label: 'Naziv', type: 'text' }, { k: 'text', label: 'Opis', type: 'text' }, icon], rows(included, (x) => ({ ...x })), 'Dodaj stavku'),
@@ -133,6 +136,27 @@ export const FIELDS: Field[] = [
   { page: 'trke', key: 'schedule_note', label: 'Raspored: napomena (prazno = bez napomene)', type: 'text', blank: true, def: 'Satnica je okvirna i biće potvrđena pre trke.' },
   { page: 'trke', key: 'races_cta_title', label: 'Naslov poziva na kontakt', type: 'text', def: 'Nisi siguran koju distancu da izabereš?' },
   { page: 'trke', key: 'races_cta_text', label: 'Tekst poziva na kontakt', type: 'text', def: 'Javi nam se i pomoći ćemo ti da izabereš trku po meri.' },
+  { page: 'trke', key: 'races_cta_btn', label: 'Dugme', type: 'text', def: 'Kontaktirajte nas' },
+  { page: 'trke', key: 'races_cta_img', label: 'Fotografija pored poziva', type: 'image', def: '/img/pejzaz-dan.svg' },
+  { page: 'trke', key: 'races_cta_alt', label: 'Opis fotografije (za čitače ekrana)', type: 'text', def: 'Staza kroz polja oko Omoljice', blank: true },
+  // Zajednički tekstovi za stranicu svake trke (/trke/…). {trka} = naziv trke.
+  { page: 'trke', key: 'rp_hero_img', label: 'Pozadina za trke koje nemaju svoju fotografiju', type: 'image', def: '/img/pejzaz-zalazak.svg', hint: 'Fotografija za pojedinačnu trku postavlja se u „Trka“ → „Opisi i fotografije trka“.' },
+  { page: 'trke', key: 'rp_facts_eyebrow', label: 'Podaci: mala oznaka', type: 'text', def: 'Detalji trke' },
+  { page: 'trke', key: 'rp_facts_title', label: 'Podaci: naslov', type: 'text', def: 'Sve što treba da znaš.' },
+  { page: 'trke', key: 'rp_band_title', label: 'Poziv na prijavu: naslov', type: 'text', def: 'Prijavi se: {trka}', hint: '{trka} se zamenjuje nazivom trke, npr. Rekreativna trka 5 km.' },
+  { page: 'trke', key: 'rp_band_text', label: 'Poziv na prijavu: tekst', type: 'text', def: 'Izaberi svoj tempo i trči sa nama kroz Omoljicu.', blank: true },
+  { page: 'trke', key: 'rp_route_eyebrow', label: 'Staza: mala oznaka', type: 'text', def: 'Staza' },
+  { page: 'trke', key: 'rp_route_title', label: 'Staza: naslov', type: 'text', def: 'Ovako izgleda trasa' },
+  { page: 'trke', key: 'rp_profile_title', label: 'Staza: naslov profila visine', type: 'text', def: 'Profil visine' },
+  { page: 'trke', key: 'rp_route_empty_title', label: 'Staza još nije objavljena: naslov', type: 'text', def: 'Trasa stiže uskoro' },
+  { page: 'trke', key: 'rp_route_empty', label: 'Staza još nije objavljena: tekst', type: 'textarea', def: 'Mapu, profil visine i GPX fajl objavljujemo čim trasa bude potvrđena.' },
+  { page: 'trke', key: 'rp_route_img', label: 'Staza još nije objavljena: fotografija', type: 'image', def: '/img/pejzaz-dan.svg' },
+  { page: 'trke', key: 'rp_incl_eyebrow', label: 'Šta je uključeno: mala oznaka', type: 'text', def: 'Uključeno u trku' },
+  { page: 'trke', key: 'rp_incl_title', label: 'Šta je uključeno: naslov', type: 'text', def: 'Šta dobijaš' },
+  { page: 'trke', key: 'rp_others_eyebrow', label: 'Ostale trke: mala oznaka', type: 'text', def: 'Ostale trke' },
+  { page: 'trke', key: 'rp_others_title', label: 'Ostale trke: naslov', type: 'text', def: 'Možda te zanima i' },
+  { page: 'trke', key: 'rp_cta_title', label: 'Zlatna traka: naslov', type: 'text', def: 'Prijavi se već danas!' },
+  { page: 'trke', key: 'rp_hidden', label: 'Poruka na stranici sakrivene trke', type: 'text', def: 'Ova trka trenutno nije u ponudi.' },
 
   // ---- Nagrade
   { page: 'nagrade', key: 'awards_hero_img', label: 'Pozadina na vrhu stranice', type: 'image', def: '/img/pejzaz-zalazak.svg' },
@@ -240,6 +264,9 @@ export const FIELDS: Field[] = [
   { page: 'opste', key: 'site_youtube', label: 'YouTube (cela adresa)', type: 'text', blank: true, def: '' },
   { page: 'opste', key: 'site_tagline', label: 'Rečenica u dnu stranice', type: 'text', blank: true, def: 'Svaka trka je priča.' },
 ];
+
+/** Fotografija jedne trke: race_<slug>_img. Vraća slug ili null. */
+export const raceImageSlug = (key: string): string | null => /^race_([a-z0-9-]+)_img$/.exec(key)?.[1] ?? null;
 
 export const imageKeys = new Set(FIELDS.filter((f) => f.type === 'image').map((f) => f.key));
 export const listFields = FIELDS.filter((f) => f.type === 'list');

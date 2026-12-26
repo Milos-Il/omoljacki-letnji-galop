@@ -1,0 +1,19 @@
+---
+/** Satnica dana trke: vodoravna linija na računaru (do 8 stavki), uspravna na manjim ekranima. */
+import Trail from './Trail.astro';
+interface Props { items: Record<string, string>[] }
+const { items } = Astro.props;
+const { c } = Astro.locals;
+---
+<section class="sched" id="raspored">
+  <div class="container">
+    <div class="eyebrow">{c('schedule_eyebrow')}</div>
+    <h2 class="display h2 lined">{c('schedule_title')}</h2>
+    {c('schedule_text') && <p class="sched-t">{c('schedule_text')}</p>}
+    <ol class={items.length <= 8 ? 'row' : ''}>
+      {items.map((t) => <li><time class="display">{t.time}</time><div><b>{t.title.replace(/(\d) (km|m)\b/g, '$1\u00a0$2')}</b>{t.text && <span>{t.text}</span>}</div></li>)}
+    </ol>
+    {c('schedule_note') && <p class="sched-n">{c('schedule_note')}</p>}
+  </div>
+  <Trail left />
+</section>

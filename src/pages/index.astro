@@ -16,7 +16,8 @@ const awards = lst('home_awards_list');
 ---
 
 <Base>
-  <section class={`hero hero-home${on('home_hero_right') ? ' right' : ''}`} style={`background-image:url(${img('home_hero_img')})`}>
+  <section class={`hero hero-home${on('home_hero_right') ? ' right' : ''}`}>
+    <img class="hero-bg" src={img('home_hero_img')} alt="" fetchpriority="high" decoding="async" />
     <div class="container">
       <div class="hero-in">
         <h1 class="display hero-title-xl" set:html={htmlText(c('home_hero_title'))} />

@@ -57,7 +57,7 @@ Dokument ne sadrži lozinke, tokene ni lične podatke. Početni nalog panela i n
 ```
 src/
   layouts/        Base.astro (javni), Admin.astro (panel + ajax sloj + toast + navigacija)
-  components/     Header, Footer, Countdown, PageHero, RaceCard, RegisterButton, ListRow
+  components/     Header, Footer, Countdown, PageHero, RaceList, RegisterButton, ListRow
   components/admin/  StatCard, ProgressBar, StatusBadge, Accordion, EmptyState, PageHeader, ChartCard (redizajn, faza 1)
   data/           site.ts (podrazumevane trke, nav), content.ts, fields.ts (PAGES + FIELDS editora sadržaja)
   lib/            db.ts, auth.ts, content.ts, bib.ts, admin.ts, util.ts, palette.ts

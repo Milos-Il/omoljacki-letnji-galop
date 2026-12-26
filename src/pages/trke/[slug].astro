@@ -1,16 +1,19 @@
 ---
 import Base from '../../layouts/Base.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import IconRow from '../../components/IconRow.astro';
 import PageHero from '../../components/PageHero.astro';
+import RaceList from '../../components/RaceList.astro';
 import RegisterButton from '../../components/RegisterButton.astro';
-import RaceCard from '../../components/RaceCard.astro';
+import Trail from '../../components/Trail.astro';
 import { raceDetails, defaultDetail } from '../../data/content';
+import { formatRaceDate, htmlText } from '../../lib/util';
 
 const { slug } = Astro.params;
-const { races, allRaces } = Astro.locals.state;
-const included = Astro.locals.lst('races_included');
-const fmt = (n: number, d = 2) => Number(n).toFixed(d).replace('.', ',');
-const race = allRaces.find((r) => r.slug === slug);
+const { c, img, lst, state } = Astro.locals;
+const race = state.allRaces.find((r) => r.slug === slug);
 if (!race) return Astro.rewrite('/404');
+const hidden = race.visible === false;
 
 const db = (Astro.locals as any).runtime?.env?.DB;
 let route: any = null;
@@ -25,162 +28,193 @@ if (db) {
   }
 }
 
+// Tekst izmenjen u panelu (Trka → Opisi) ima prednost nad početnim.
 const base = raceDetails[race.slug] ?? defaultDetail;
-const { c: cc } = Astro.locals;
-// Tekst izmenjen u dashboardu ima prednost nad početnim.
-const d = Object.fromEntries(
-  (['intro', 'who', 'start', 'terrain', 'age'] as const).map((k) => [k, cc(`race_${race.slug}_${k}`) || base[k]]),
-) as typeof base;
-const esc = (t: string) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-const others = races.filter((r) => r.slug !== race.slug);
+const own = (k: string) => c(`race_${race.slug}_${k}`);
+const d = Object.fromEntries((['intro', 'who', 'start', 'terrain', 'age'] as const).map((k) => [k, own(k) || base[k]])) as typeof base;
 
+// „Rekreativna trka 5 km“, ali „Trka na 10 km“ i „Dečija trka“ (bez ponavljanja).
+const label = race.label || race.big;
+const name = label.includes(race.big) || !/\d/.test(race.big) ? label : `${label} ${race.big}`;
+const size = /\d/.test(race.big) ? race.big : race.distance;
+const title = label.includes(size) || !size ? htmlText(label) : `${htmlText(label)}<br /><span class="gold">${htmlText(size)}</span>`;
+const say = (key: string) => c(key).replaceAll('{trka}', name);
+
+const date = state.raceDate ? formatRaceDate(state.raceDate) : null;
 const facts = [
-  { icon: 'ruler-measure', k: 'Distanca', v: race.distance },
-  { icon: 'clock-stop', k: 'Vreme završetka', v: race.cutoff },
-  { icon: 'clock', k: 'Start', v: d.start },
-  { icon: 'road', k: 'Podloga', v: d.terrain },
-  { icon: 'users', k: 'Uzrast', v: d.age },
-  { icon: 'coin', k: 'Kotizacija', v: race.fee ?? 'Uskoro' },
+  { icon: 'ruler-measure', title: race.distance || race.big, text: 'Dužina trke' },
+  { icon: 'stopwatch', title: race.cutoff || 'Uskoro', text: 'Vremenski limit' },
+  { icon: 'calendar', title: date ?? 'Uskoro', text: own('start') ? `Start: ${own('start')}` : 'Datum trke' },
+  { icon: 'road', title: d.terrain, text: 'Podloga' },
+  { icon: 'users', title: d.age, text: 'Uzrast' },
+  { icon: 'coins', title: race.fee ?? 'Uskoro', text: 'Kotizacija' },
 ];
+// Napomena pominje samo ono što zaista još nije uneto.
+const missing = [!date && 'datum trke', !race.fee && 'kotizaciju'].filter(Boolean).join(' i ');
+const note = missing && `${missing[0].toUpperCase()}${missing.slice(1)} objavljujemo uskoro.`;
+
+const included = lst('races_included') as any[];
+const others = state.races.filter((r) => r.slug !== race.slug);
+const n = (v: number, dec = 0) => Number(v).toFixed(dec).replace('.', ',');
+const stats = route && [
+  { icon: 'route', v: `${n(route.km, 2)} km`, k: 'Ukupna dužina' },
+  route.gain != null && { icon: 'trending-up', v: `${n(route.gain)} m`, k: 'Ukupni uspon' },
+  route.loss != null && { icon: 'trending-down', v: `${n(route.loss)} m`, k: 'Ukupni spust' },
+  route.hi != null && { icon: 'mountain', v: `${n(route.lo)}–${n(route.hi)} m`, k: 'Nadmorska visina' },
+].filter(Boolean) as { icon: string; v: string; k: string }[];
 ---
 
-<Base title={race.label || race.big} description={d.intro}>
-  <PageHero
-    crumb={`Trke · ${race.big}`}
-    title={`${esc(race.label || race.big)}<br />${esc(race.big)}`}
-    text={d.intro}
-  />
+<Base title={name} description={d.intro}>
+  {route && <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />}
+  <PageHero crumb={race.big} title={title} text={d.intro} bg={img(`race_${race.slug}_img`) || img('rp_hero_img')} alt={own('alt')}>
+    <Fragment slot="crumb"><a href="/trke">Trke</a><span aria-hidden="true">›</span><span>{race.big}</span></Fragment>
+    {!hidden && <RegisterButton race={race.slug} />}
+  </PageHero>
 
   <section class="section">
-    <div class="container grid grid-280" style="align-items:start">
-      <div>
-        <div class="eyebrow">Detalji trke</div>
-        <h2 class="display h2">Sve što treba da znaš.</h2>
-        <p style="font-size:16px;line-height:1.75;color:var(--text);margin:20px 0 26px">{d.who}</p>
-        {race.visible === false ? <p class="alert">Ova trka trenutno nije u ponudi.</p> : <RegisterButton race={race.slug} />}
-        <p class="note" style="margin-top:14px">Datum, start i kotizacija biće objavljeni uskoro.</p>
-      </div>
-      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
-        {facts.map((f) => (
-          <div class="pill">
-            <div class="icon-box"><i class={`ti ti-${f.icon}`} aria-hidden="true"></i></div>
-            <div><div class="s">{f.k}</div><div class="t">{f.v}</div></div>
-          </div>
-        ))}
-      </div>
+    <div class="container">
+      {hidden && <p class="alert">{c('rp_hidden')}</p>}
+      <div class="eyebrow">{c('rp_facts_eyebrow')}</div>
+      <h2 class="display h2">{c('rp_facts_title')}</h2>
+      <p class="gap">{d.who}</p>
+      <IconRow items={facts} dl />
+      {note && <p class="note center">{note}</p>}
     </div>
   </section>
 
-  {route && (
-    <section class="section-tight" id="staza">
+  {!hidden && (
+    <section class="band">
       <div class="container">
-        <div class="eyebrow">Staza</div>
-        <h2 class="display h2" style="margin-bottom:22px">Ovako izgleda trasa</h2>
-        <div class="route-stats">
-          <div class="pill"><div class="icon-box"><i class="ti ti-ruler-2" aria-hidden="true"></i></div><div><div class="s">Dužina</div><div class="t">{fmt(route.km)} km</div></div></div>
-          {route.gain != null && <div class="pill"><div class="icon-box"><i class="ti ti-trending-up" aria-hidden="true"></i></div><div><div class="s">Uspon</div><div class="t">{Math.round(route.gain)} m</div></div></div>}
-          {route.loss != null && <div class="pill"><div class="icon-box"><i class="ti ti-trending-down" aria-hidden="true"></i></div><div><div class="s">Spust</div><div class="t">{Math.round(route.loss)} m</div></div></div>}
-          {route.hi != null && <div class="pill"><div class="icon-box"><i class="ti ti-mountain" aria-hidden="true"></i></div><div><div class="s">Najniža / najviša tačka</div><div class="t">{Math.round(route.lo)} / {Math.round(route.hi)} m</div></div></div>}
-        </div>
-        <div id="route-map" class="route-map" data-gpx={`/staza/${race.slug}.gpx`}></div>
-        <svg id="route-profile" class="route-profile" viewBox="0 0 800 170" preserveAspectRatio="none" hidden></svg>
-        <div class="route-axis" id="route-axis" hidden><span>0 km</span><span id="route-hover"></span><span id="route-end"></span></div>
-        <p style="margin-top:16px">
-          <a class="btn btn-dark" href={`/staza/${race.slug}.gpx?dl=1`} download>
-            <i class="ti ti-download" aria-hidden="true"></i> Preuzmi GPX
-          </a>
-        </p>
-        <p class="note" style="margin-top:10px">GPX se otvara u satovima i aplikacijama za trčanje (Garmin, Strava, Komoot…). Karta: © OpenStreetMap saradnici.</p>
+        <div><h2 class="display h3">{say('rp_band_title')}</h2>{c('rp_band_text') && <p>{say('rp_band_text')}</p>}</div>
+        <RegisterButton race={race.slug} />
       </div>
+      <Trail left />
     </section>
   )}
 
-  <section class="section-tight">
+  <section class="section" id="staza">
     <div class="container">
-      <div class="eyebrow">Uključeno u trku</div>
-      <h2 class="display h2" style="margin-bottom:26px">Šta dobijaš</h2>
-      <div class="grid grid-230" style="gap:14px">
-        {included.map((i) => (
-          <div class="pill">
-            <div class="icon-box"><i class={`ti ti-${i.icon}`} aria-hidden="true"></i></div>
-            <div><div class="t">{i.title}</div><div class="s">{i.text}</div></div>
+      {stats ? (
+        <>
+          <div class="eyebrow">{c('rp_route_eyebrow')}</div>
+          <h2 class="display h2">{c('rp_route_title')}</h2>
+          <div class="route">
+            <div id="route-map" class="route-map" role="region" aria-label={`Mapa staze: ${name}`} data-gpx={`/staza/${race.slug}.gpx`}></div>
+            <div class="route-side">
+              <ul>{stats.map((s) => <li><i class={`ti ti-${s.icon}`} aria-hidden="true"></i><div><b>{s.v}</b><span>{s.k}</span></div></li>)}</ul>
+              <a class="btn btn-gold" href={`/staza/${race.slug}.gpx?dl=1`} download><i class="ti ti-download" aria-hidden="true"></i>Preuzmi GPX</a>
+            </div>
           </div>
-        ))}
-      </div>
+          <div id="route-prof" class="route-prof" hidden>
+            <h3 class="display">{c('rp_profile_title')}</h3>
+            <div class="route-y" id="route-y" aria-hidden="true"></div>
+            <svg id="route-profile" viewBox="0 0 800 170" preserveAspectRatio="none" tabindex="0" role="slider" aria-label="Profil visine duž staze" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></svg>
+            <div class="route-x" id="route-x" aria-hidden="true"></div>
+            <p id="route-hover" class="route-hover"></p>
+          </div>
+          <p class="note">GPX se otvara u satovima i aplikacijama za trčanje (Garmin, Strava, Komoot…).</p>
+        </>
+      ) : (
+        <div class="split">
+          <div>
+            <div class="eyebrow">{c('rp_route_eyebrow')}</div>
+            <h2 class="display h2">{c('rp_route_empty_title')}</h2>
+            <p class="gap">{c('rp_route_empty')}</p>
+          </div>
+          <img class="brush" src={img('rp_route_img')} alt="" width="1000" height="600" loading="lazy" decoding="async" />
+        </div>
+      )}
     </div>
   </section>
+
+  {included.length > 0 && (
+    <section class="section lined-top">
+      <div class="container">
+        <div class="eyebrow">{c('rp_incl_eyebrow')}</div>
+        <h2 class="display h2">{c('rp_incl_title')}</h2>
+        <IconRow items={included} />
+      </div>
+    </section>
+  )}
 
   {others.length > 0 && (
-    <section class="section-tight">
+    <section class="section lined-top">
       <div class="container">
-        <div class="eyebrow">Ostale trke</div>
-        <h2 class="display h2" style="margin-bottom:26px">Možda te zanima i</h2>
-        <div class="grid grid-230">
-          {others.map((r) => <RaceCard race={r} />)}
-        </div>
+        <div class="eyebrow">{c('rp_others_eyebrow')}</div>
+        <h2 class="display h2">{c('rp_others_title')}</h2>
+        <RaceList races={others} />
       </div>
     </section>
   )}
-</Base>
 
-{route && <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />}
-{route && <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>}
-<script is:inline>
-  (function () {
-    var el = document.getElementById('route-map');
-    if (!el || !window.L) return;
-    fetch(el.getAttribute('data-gpx')).then(function (r) { return r.text(); }).then(function (txt) {
-      var doc = new DOMParser().parseFromString(txt, 'application/xml');
-      var pts = [].slice.call(doc.getElementsByTagName('trkpt')).map(function (n) {
-        var e = n.getElementsByTagName('ele')[0];
-        return { lat: +n.getAttribute('lat'), lon: +n.getAttribute('lon'), ele: e ? +e.textContent : null };
-      });
-      if (pts.length < 2) return;
+  {!hidden && <CtaBand title={say('rp_cta_title')} image={img('home_strip_img')} race={race.slug} />}
 
-      var map = L.map(el, { scrollWheelZoom: false });
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
-      var ll = pts.map(function (p) { return [p.lat, p.lon]; });
-      var line = L.polyline(ll, { color: '#E4640F', weight: 5, opacity: 0.95 }).addTo(map);
-      map.fitBounds(line.getBounds(), { padding: [24, 24] });
-      var dot = function (c) { return { radius: 8, color: '#fff', weight: 3, fillColor: c, fillOpacity: 1 }; };
-      L.circleMarker(ll[0], dot('#1f6b3f')).addTo(map).bindTooltip('Start');
-      L.circleMarker(ll[ll.length - 1], dot('#111')).addTo(map).bindTooltip('Cilj');
-      var cursor = L.circleMarker(ll[0], { radius: 7, color: '#111', weight: 3, fillColor: '#F2A413', fillOpacity: 1 });
-
-      // Profil visine: zbirna dužina po tačkama
-      var cum = [0];
-      for (var i = 1; i < pts.length; i++) cum.push(cum[i - 1] + map.distance(ll[i - 1], ll[i]));
-      var total = cum[cum.length - 1];
-      var svg = document.getElementById('route-profile');
-      if (pts.every(function (p) { return p.ele != null; })) {
-        var lo = Math.min.apply(null, pts.map(function (p) { return p.ele; })), hi = Math.max.apply(null, pts.map(function (p) { return p.ele; }));
-        var span = Math.max(hi - lo, 10), W = 800, H = 170, pad = 10;
-        var X = function (d) { return (d / total) * W; };
-        var Y = function (e) { return H - pad - ((e - lo) / span) * (H - 2 * pad); };
-        var d = 'M0,' + H + ' ';
-        pts.forEach(function (p, i) { d += 'L' + X(cum[i]).toFixed(1) + ',' + Y(p.ele).toFixed(1) + ' '; });
-        d += 'L' + W + ',' + H + ' Z';
-        svg.innerHTML = '<path d="' + d + '" fill="#F2A413" fill-opacity="0.35" stroke="#E4640F" stroke-width="2" vector-effect="non-scaling-stroke"></path><line id="route-cur" x1="0" x2="0" y1="0" y2="' + H + '" stroke="#111" stroke-width="1.5" vector-effect="non-scaling-stroke" visibility="hidden"></line>';
-        svg.hidden = false;
-        var axis = document.getElementById('route-axis'), hov = document.getElementById('route-hover');
-        axis.hidden = false;
-        document.getElementById('route-end').textContent = (total / 1000).toFixed(2).replace('.', ',') + ' km';
-        var cur = document.getElementById('route-cur');
-        function at(clientX) {
-          var b = svg.getBoundingClientRect();
-          var dist = Math.min(1, Math.max(0, (clientX - b.left) / b.width)) * total;
-          var lo2 = 0, hi2 = cum.length - 1;
-          while (lo2 < hi2) { var m = (lo2 + hi2) >> 1; if (cum[m] < dist) lo2 = m + 1; else hi2 = m; }
-          cur.setAttribute('x1', X(cum[lo2])); cur.setAttribute('x2', X(cum[lo2])); cur.setAttribute('visibility', 'visible');
-          cursor.setLatLng(ll[lo2]); if (!map.hasLayer(cursor)) cursor.addTo(map);
-          hov.textContent = (cum[lo2] / 1000).toFixed(2).replace('.', ',') + ' km · ' + Math.round(pts[lo2].ele) + ' m';
+  {route && <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>}
+  <script is:inline>
+    (function () {
+      var el = document.getElementById('route-map');
+      if (!el || !window.L) return;
+      fetch(el.getAttribute('data-gpx')).then(function (r) { return r.text(); }).then(function (txt) {
+        var doc = new DOMParser().parseFromString(txt, 'application/xml');
+        var pts = [].slice.call(doc.getElementsByTagName('trkpt')).map(function (n) {
+          var e = n.getElementsByTagName('ele')[0];
+          return { lat: +n.getAttribute('lat'), lon: +n.getAttribute('lon'), ele: e ? +e.textContent : null };
+        });
+        if (pts.length < 2) return;
+  
+        var map = L.map(el, { scrollWheelZoom: false });
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
+        var ll = pts.map(function (p) { return [p.lat, p.lon]; });
+        var line = L.polyline(ll, { color: '#082E3A', weight: 9, opacity: 0.9 }).addTo(map);
+        L.polyline(ll, { color: '#F4B538', weight: 5 }).addTo(map);
+        map.fitBounds(line.getBounds(), { padding: [24, 24] });
+        var dot = function (c) { return { radius: 8, color: '#fff', weight: 3, fillColor: c, fillOpacity: 1 }; };
+        L.circleMarker(ll[0], dot('#1F7A4D')).addTo(map).bindTooltip('Start');
+        L.circleMarker(ll[ll.length - 1], dot('#082E3A')).addTo(map).bindTooltip('Cilj');
+        var cursor = L.circleMarker(ll[0], { radius: 7, color: '#082E3A', weight: 3, fillColor: '#F4B538', fillOpacity: 1 });
+  
+        // Profil visine: zbirna dužina po tačkama
+        var cum = [0];
+        for (var i = 1; i < pts.length; i++) cum.push(cum[i - 1] + map.distance(ll[i - 1], ll[i]));
+        var total = cum[cum.length - 1];
+        var svg = document.getElementById('route-profile');
+        if (pts.every(function (p) { return p.ele != null; })) {
+          var lo = Math.min.apply(null, pts.map(function (p) { return p.ele; })), hi = Math.max.apply(null, pts.map(function (p) { return p.ele; }));
+          var span = Math.max(hi - lo, 10), W = 800, H = 170, pad = 10;
+          var X = function (d) { return (d / total) * W; };
+          var Y = function (e) { return H - pad - ((e - lo) / span) * (H - 2 * pad); };
+          var d = 'M0,' + H + ' ';
+          pts.forEach(function (p, i) { d += 'L' + X(cum[i]).toFixed(1) + ',' + Y(p.ele).toFixed(1) + ' '; });
+          d += 'L' + W + ',' + H + ' Z';
+          svg.innerHTML = '<path d="' + d + '" fill="#FCE3A0" stroke="#B97A00" stroke-width="2.5" vector-effect="non-scaling-stroke"></path><line id="route-cur" x1="0" x2="0" y1="0" y2="' + H + '" stroke="#082E3A" stroke-width="2" vector-effect="non-scaling-stroke" visibility="hidden"></line>';
+          var km = function (m) { return (m / 1000).toFixed(m === total ? 2 : 1).replace('.', ',') + ' km'; };
+          document.getElementById('route-prof').hidden = false;
+          document.getElementById('route-y').innerHTML = [hi, (hi + lo) / 2, lo].map(function (e) { return '<span style="top:' + (Y(e) / H * 100).toFixed(1) + '%">' + Math.round(e) + ' m</span>'; }).join('');
+          document.getElementById('route-x').innerHTML = [0, .25, .5, .75, 1].map(function (k) { return '<span>' + km(total * k) + '</span>'; }).join('');
+          var hov = document.getElementById('route-hover'), pos = 0;
+          var cur = document.getElementById('route-cur');
+          function atX(clientX) { var b = svg.getBoundingClientRect(); at((clientX - b.left) / b.width); }
+          function at(k) {
+            pos = Math.min(1, Math.max(0, k));
+            var dist = pos * total;
+            var lo2 = 0, hi2 = cum.length - 1;
+            while (lo2 < hi2) { var m = (lo2 + hi2) >> 1; if (cum[m] < dist) lo2 = m + 1; else hi2 = m; }
+            cur.setAttribute('x1', X(cum[lo2])); cur.setAttribute('x2', X(cum[lo2])); cur.setAttribute('visibility', 'visible');
+            cursor.setLatLng(ll[lo2]); if (!map.hasLayer(cursor)) cursor.addTo(map);
+            hov.textContent = (cum[lo2] / 1000).toFixed(2).replace('.', ',') + ' km · ' + Math.round(pts[lo2].ele) + ' m nadmorske visine';
+            svg.setAttribute('aria-valuenow', Math.round(pos * 100)); svg.setAttribute('aria-valuetext', hov.textContent);
+          }
+          function off() { cur.setAttribute('visibility', 'hidden'); map.removeLayer(cursor); hov.textContent = ''; }
+          svg.addEventListener('mousemove', function (e) { atX(e.clientX); });
+          svg.addEventListener('touchmove', function (e) { atX(e.touches[0].clientX); }, { passive: true });
+          /* tastatura: strelice levo i desno pomeraju tačku po stazi */
+          svg.addEventListener('focus', function () { at(pos); });
+          svg.addEventListener('blur', off);
+          svg.addEventListener('keydown', function (e) { var s = { ArrowLeft: -.01, ArrowRight: .01, Home: -1, End: 1 }[e.key]; if (s) { e.preventDefault(); at(pos + s); } });
+          svg.addEventListener('mouseleave', off);
+          svg.addEventListener('touchend', off);
         }
-        function off() { cur.setAttribute('visibility', 'hidden'); map.removeLayer(cursor); hov.textContent = ''; }
-        svg.addEventListener('mousemove', function (e) { at(e.clientX); });
-        svg.addEventListener('touchmove', function (e) { at(e.touches[0].clientX); }, { passive: true });
-        svg.addEventListener('mouseleave', off);
-        svg.addEventListener('touchend', off);
-      }
-    }).catch(function () {});
-  })();
-</script>
+      }).catch(function () {});
+    })();
+  </script>
+</Base>
