@@ -3,13 +3,14 @@ import { homeOf } from '../../lib/roles';
 import Admin from '../../layouts/Admin.astro';
 
 if (Astro.locals.isAdmin) return Astro.redirect(homeOf(Astro.locals.admin!.role));
-const failed = Astro.url.searchParams.get('err') === '1';
+const err = Astro.url.searchParams.get('err');
 ---
 
 <Admin title="Prijava" bare>
   <div class="login">
     <h1>Prijava na dashboard</h1>
-    {failed && <div class="msg err">Pogrešno korisničko ime ili lozinka.</div>}
+    {err === '1' && <div class="msg err" role="alert">Pogrešno korisničko ime ili lozinka.</div>}
+    {err === '2' && <div class="msg err" role="alert">Previše neuspešnih pokušaja. Sačekaj 15 minuta, pa probaj ponovo.</div>}
     <form method="post" action="/api/admin/login" class="f">
       <label for="username">Korisničko ime</label>
       <input id="username" name="username" type="text" autocomplete="username" required autofocus />

@@ -46,6 +46,32 @@ async function hmac(secret: string, data: string): Promise<string> {
   return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+// Ograničenje pogađanja lozinke: 6 pokušaja po korisničkom imenu i 20 ukupno sa iste adrese u 15 minuta.
+// Nalog se ne zaključava za sve, da neko sa strane ne bi mogao da onemogući vlasnika.
+const WINDOW = 15 * 60000;
+
+/** Beleži pokušaj pre provere lozinke. Vraća null ako je dozvoljenih pokušaja ponestalo, inače funkciju za brisanje posle uspeha. */
+export async function loginAttempt(db: any, secret: string, address: string, username: string): Promise<(() => Promise<unknown>) | null> {
+  // IPv6 korisnik obično ima ceo /64 opseg, pa se broji prefiks.
+  const net = address.includes(':') ? address.split(':').slice(0, 4).join(':') : address;
+  const ip = await hmac(secret, `ip:${net}`);
+  const who = await hmac(secret, `user:${username.toLowerCase()}`);
+  const now = Date.now();
+  await db.prepare('DELETE FROM login_attempts WHERE at < ?').bind(now - WINDOW).run();
+  // Provera i upis su jedan upit, pa ni istovremeni pokušaji ne mogu da pređu granicu.
+  const r = await db
+    .prepare(
+      `INSERT INTO login_attempts (ip, who, at) SELECT ?1, ?2, ?3
+       WHERE (SELECT COUNT(*) FROM login_attempts WHERE ip = ?1 AND who = ?2) < 6 AND (SELECT COUNT(*) FROM login_attempts WHERE ip = ?1) < 20`,
+    )
+    .bind(ip, who, now)
+    .run();
+  return r.meta.changes ? () => db.prepare('DELETE FROM login_attempts WHERE ip = ? AND who = ?').bind(ip, who).run() : null;
+}
+
+/** Ista računica kao prava provera, da se po trajanju odgovora ne vidi da li korisnik postoji. */
+export const fakeCheck = (pw: string) => derive(pw, new Uint8Array(16), ITER);
+
 export async function makeToken(secret: string, uid: number, ver: number): Promise<string> {
   const body = `${uid}.${ver}.${Date.now() + 7 * DAY}`;
   return `${body}.${await hmac(secret, body)}`;

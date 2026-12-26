@@ -23,7 +23,7 @@ Dokument ne sadrži lozinke, tokene ni lične podatke. Početni nalog panela i n
 - Izmene se šalju **direktno na `main`**; Cloudflare automatski objavljuje.
 - Zaštita od spama (Cloudflare Turnstile) – odloženo.
 - Domen + automatski mejl pri prijavi – odloženo „dok ne završimo sve" (vidi odeljak 9).
-- Panel: zaobljena („pill") dugmad sa obrisom koja se puni bojom na hover-u, sopstvena polja, kućice, padajuće liste. Od faze 1 redizajna panel je u krem/zelenoj temi, sa dugmadima zaobljenja 10 px (vidi `REDESIGN_PROGRESS.md`).
+- Panel: krem/zeleni redizajn završen u 9 faza (vidi `REDESIGN_PROGRESS.md`).
 - Redizajn panela (veliki prompt od 2026-12-25) vodi se fazno; pravila u `REDESIGN_PROGRESS.md`.
 
 ### Obaveze korisnika pre otvaranja prijava [K/P]
@@ -134,7 +134,7 @@ Prijava: `/dashboard/login`. Navigacija: Pregled prijava, Trka, Sadržaj (podmen
 ## 5. Baza podataka (D1, binding `DB`, baza `galop-db`) [P]
 
 Tabele: `event` (jedan red, id=1: name, race_date, registration_open) · `distances` (slug, name, label, distance, cutoff, fee, sort, bib_start, bib_pad) · `categories` (name, age_from, age_to) · `registrations` (first_name, last_name, distance_id, distance_name, age, gender `M|Z`, phone, category, consent, status `prijavljen|spreman`, created_at, bib, shirt, paid_at, paid_amount) · `settings` (key/value; `session_secret`) · `admin_users` (username NOCASE unique, password_hash, ver, must_change, role, created_at) · `content` (key/value; liste kao JSON) · `site_images` (key, base64 data) · `routes` (distance_id, gpx, points, km, gain, loss, lo, hi) · `albums` (year, title, cover_id) · `photos` (album_id, thumb, full – base64, w, h) · `photo_races` · `messages` (name, email, body, is_read, created_at).
-Indeksi: `idx_reg_bib` (jedinstven, parcijalni), `idx_photos_album`.
+`login_attempts` (ip, who, at) · Indeksi: `idx_reg_bib` (jedinstven, parcijalni), `idx_photos_album`.
 **Ne postoje:** polje za email takmičara, istorija promena (audit log), arhiviranje poruka.
 Početno punjenje (samo pri prvom pokretanju): podrazumevane trke iz `site.ts`, kategorije, događaj, korisnik `admin` ako postoji secret `ADMIN_INITIAL_PASSWORD`.
 Napomena: slike i fotografije su u D1 kao base64 (limit reda 2 MB); za veći broj fotografija planirano je prelaženje na R2 (nije urađeno).
@@ -142,7 +142,7 @@ Napomena: slike i fotografije su u D1 kao base64 (limit reda 2 MB); za veći bro
 ### Autentifikacija i bezbednost [P]
 - Lozinke: PBKDF2-SHA256, 100000 iteracija (maksimum na Workers), so 16 B; format `pbkdf2$iter$salt$hash`.
 - Sesija: kolačić `adm` (HttpOnly, SameSite=Strict, Secure na https, 7 dana) = `uid.ver.exp.HMAC`; tajna u `settings.session_secret` (generiše se jednom). Promena lozinke ili brisanje korisnika povećava `ver`/briše nalog i odmah poništava sesije.
-- Neuspešan login ima kašnjenje 500 ms. **Nema rate-limit-a ni zaključavanja naloga.**
+- Neuspešan login ima kašnjenje 500 ms. Ograničenje: 6 pokušaja po imenu i 20 po adresi u 15 minuta (`login_attempts`).
 - Panel i `/api/admin` odgovaraju `noindex` i `no-store`. Uloge: `admin` (sve) i `foto` (samo Galerija), pravila u `src/lib/roles.ts`. Autorizacija se proverava u middleware-u (ne samo skrivanjem dugmadi).
 - Lični podaci (imena, telefoni) se nikada ne prikazuju javno.
 - Nalog sa početnom lozinkom (`must_change = 1`) je zaključan na `/dashboard/nova-lozinka` dok je ne promeni.
@@ -186,7 +186,7 @@ Hronologija (commit-ovi, 2026-12-18 → 25): skelet Astro sajta → Wrangler/Wor
 `Admin.astro` (ajax `SWAP` mehanizam; skripte bez `data-keep` se re-izvršavaju), `dashboard/index.astro` (filteri, prozor, `__editBound`), `bib.ts` (privremene negativne vrednosti pri pomeranju), `db.ts` (lazy šema; ne menjati postojeće kolone), parser GPX-a, `adminfx.js` (override `dialog.close`).
 
 ### Poznate greške / ograničenja
-Nema Turnstile-a/rate-limit-a; sve fotografije u D1; nema emaila (ni polja ni slanja); lozinka mora da se promeni ručno; pravni tekstovi nisu pravno proveravani; rezultati testiranja redizajna: (vidi `REDESIGN_PROGRESS.md`).
+Nema Turnstile-a ni ograničenja na javnim formama; sve fotografije u D1; nema emaila (ni polja ni slanja); lozinka mora da se promeni ručno; pravni tekstovi nisu pravno proveravani; rezultati testiranja redizajna: (vidi `REDESIGN_PROGRESS.md`).
 
 ### Planirano (po dogovoru, tek posle redizajna/završetka) [K]
 Domen (`.rs` se kupuje kod RNIDS registrara i usmerava na Cloudflare DNS; Cloudflare Registrar ne prodaje `.rs`) + automatski mejl pri prijavi (preporuka: Resend; obavezno polje email, politika privatnosti se menja), Turnstile, štampana startna lista po trci, otpremanje rezultata (CSV) + javna pretraga, OG slika i sitemap, rezervna kopija baze, eventualno R2 za fotografije, prave fotografije/tekstovi, opciono zaobljenije kartice.

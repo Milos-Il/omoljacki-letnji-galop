@@ -8,8 +8,7 @@ export const payState = (r: { paid_at: string | null; status: string; fee: numbe
   r.paid_at ? 'paid' : r.fee === 0 ? 'free' : r.status === 'spreman' ? 'waived' : 'due';
 export const PAY_LABEL: Record<PayState, string> = { paid: 'Uplaćeno', waived: 'Bez uplate', free: 'Besplatno', due: 'Nije uplaćeno' };
 
-/** Prijave sa filterima iz URL-a (isto se koristi za tabelu i za izvoz u CSV). */
-export async function listRegistrations(db: any, p: URLSearchParams): Promise<any[]> {
+function regFilter(p: URLSearchParams): { where: string; args: any[]; dist: number } {
   const where: string[] = [];
   const args: any[] = [];
 
@@ -46,9 +45,19 @@ export async function listRegistrations(db: any, p: URLSearchParams): Promise<an
   if (paid === '0') where.push("paid_at IS NULL AND status <> 'spreman' AND COALESCE(d.fee, 1) <> 0");
   if (paid === 'x') where.push("paid_at IS NULL AND status = 'spreman' AND COALESCE(d.fee, 1) <> 0");
 
-  const sql = `SELECT r.*, d.bib_pad, d.fee FROM registrations r LEFT JOIN distances d ON d.id = r.distance_id ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ${dist ? 'ORDER BY r.bib IS NULL, r.bib, r.id' : 'ORDER BY r.created_at DESC, r.id DESC'}`;
-  const res = await db.prepare(sql).bind(...args).all();
-  return res.results as any[];
+  return { where: where.length ? 'WHERE ' + where.join(' AND ') : '', args, dist };
+}
+const FROM = 'FROM registrations r LEFT JOIN distances d ON d.id = r.distance_id';
+
+/** Prijave sa filterima iz URL-a (isto se koristi za tabelu i za izvoz u CSV). Bez `limit` vraća sve. */
+export async function listRegistrations(db: any, p: URLSearchParams, limit = -1): Promise<any[]> {
+  const f = regFilter(p);
+  const order = f.dist ? 'r.bib IS NULL, r.bib, r.id' : 'r.created_at DESC, r.id DESC';
+  return (await db.prepare(`SELECT r.*, d.bib_pad, d.fee ${FROM} ${f.where} ORDER BY ${order} LIMIT ?`).bind(...f.args, limit).all()).results as any[];
+}
+export async function countRegistrations(db: any, p: URLSearchParams): Promise<number> {
+  const f = regFilter(p);
+  return (await db.prepare(`SELECT COUNT(*) AS n ${FROM} ${f.where}`).bind(...f.args).first())?.n ?? 0;
 }
 
 const ago = (utc: string) => {

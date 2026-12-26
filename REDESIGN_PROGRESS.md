@@ -1,6 +1,6 @@
 # Redizajn administratorskog panela – evidencija rada
 
-Ažurirano: 2026-12-26 (faza 8 završena, čeka korisnikov test i odobrenje za fazu 9). Opšti kontekst projekta: `PROJECT_CONTEXT.md`.
+Ažurirano: 2026-12-26 (svih 9 faza završeno, ostaje korisnikov završni test). Opšti kontekst projekta: `PROJECT_CONTEXT.md`.
 Ne upisivati lozinke, tokene, secrets ni lične podatke takmičara.
 
 ## 1. Cilj
@@ -61,8 +61,8 @@ Podaci koji već postoje: `created_at`, `status`, `gender`, `distance`, `fee`, `
 | 5 | Univerzalni editor sadržaja + sve stranice Sadržaja | **završeno** (odeljak 8d) |
 | 6 | Galerija | **završeno** (odeljak 8e) |
 | 7 | Poruke | **završeno** (odeljak 8f) |
-| 8 | Korisnici i uloge | **završeno**, čeka test korisnika (odeljak 8g) |
-| 9 | Završno testiranje, ispravke, optimizacija | nije početo |
+| 8 | Korisnici i uloge | **završeno** (odeljak 8g) |
+| 9 | Završno testiranje, ispravke, optimizacija | **završeno**, čeka završni test korisnika (odeljak 8h) |
 Posle svake faze: provera koda, build/test ako dostupni, provera očuvanja funkcija, commit, push na `main`, izveštaj (izmene, fajlovi, šta testirati), čekanje odobrenja, ažuriranje ovog dokumenta.
 
 ## 8. Faza 1 – šta je urađeno
@@ -146,6 +146,15 @@ Usput: kad server odbije podatke, sadržaj strane se ne zamenjuje, pa uneti poda
 - **Lozinke:** nove najmanje 8 znakova (`MIN_PASSWORD`); postojeće kraće rade dok se ne promene. Prikaz lozinke i predlog jake lozinke (`PwField.astro`). Fotograf ne može sam da promeni lozinku, to radi administrator.
 - **Testirano lokalno:** 5/5 novih (uklj. pristup fotografa svim stranama i API rutama), sve ranije provere, nadogradnja stare baze, 8 širina. Nije testirano: pravi telefon, Safari, Firefox.
 
+## 8h. Faza 9 – šta je urađeno
+- **Ograničenje pogađanja lozinke (odobreno 2026-12-26):** tabela `login_attempts`; 6 pokušaja po korisničkom imenu i 20 ukupno sa iste adrese u 15 minuta. IP i ime su heširani, redovi se brišu posle 15 minuta. Nalog se ne zaključava globalno. Trajanje odgovora ne otkriva da li korisnik postoji.
+- **Zaglavlja panela:** `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: same-origin`.
+- **Brzina:** lista takmičara ide po 100 („Prikaži još", parametar `n`); sa 1000 prijava strana je sa 2 MB pala na oko 230 KB. Izvoz i statistike i dalje obuhvataju sve. „Označi prikazane" važi za prikazane redove.
+- **Pristupačnost:** automatska provera (axe, WCAG 2.1 A/AA) svih 17 strana panela i prijave; jedina nađena stavka ispravljena.
+- **Čišćenje:** uklonjeni nekorišćeni stilovi.
+- **Završna provera (lokalno, Chromium):** 17 strana × 7 širina bez preliva, bez grešaka u konzoli, sve funkcionalne provere iz svih faza, nadogradnja stare baze. Javni sajt u odnosu na stanje pre faze 1: razlikuju se samo `/prijava` (majica) i `/privatnost` (tekst); `/galerija` samo ako je izabrana naslovna fotografija.
+- **Nije moglo ovde:** Safari i Firefox, pravi telefon.
+
 ## 9. Rezultati testiranja faze 1
 Lokalna kopija (Wrangler + lokalna D1, izmišljeni podaci), Chromium. Produkcija nije korišćena za testove.
 - Lokalni `npm run build`: prolazi.
@@ -159,14 +168,14 @@ Lokalna kopija (Wrangler + lokalna D1, izmišljeni podaci), Chromium. Produkcija
 - U kodu više nema početne lozinke. Za novu, praznu bazu čita se secret `ADMIN_INITIAL_PASSWORD` (vidi `README.md`). Postojeća baza i nalozi se ne menjaju i secret im ne treba.
 - **Ostaje na korisniku:** promeniti lozinku na sajtu ako je još početna (stara vrednost je i dalje vidljiva u Git istoriji). Opciono: repo prebaciti u privatni.
 - **Hitna ispravka 2026-12-26 (`e003ca6`):** provera pristupa panelu mogla je da se zaobiđe neuobičajenim zapisom adrese (greška od pre redizajna). Sada se proverava pogođena ruta (`context.routePattern`). **Pažnja:** `backup-before-redesign` i objave pre ovog commit-a imaju tu rupu; ako se ikad vraća stara verzija, ispravku u `middleware.ts` treba odmah preneti.
-- **Čeka odobrenje:** ograničenje broja neuspešnih prijava (Turnstile ili brojač; brojač traži bazu).
+- Ograničenje neuspešnih prijava: urađeno u fazi 9 (odeljak 8h).
 
 ## 11. Poznati problemi (postojali i pre redizajna)
 - `adminfx.js` menja `HTMLDialogElement.prototype.close` za sve prozore (animacija, do 320 ms).
 - Grane `backup-before-redesign` i `new-branch` se ne diraju.
 
 ## 12. Sledeći konkretan zadatak
-Sačekati da korisnik testira fazu 8 i odobri **fazu 9** (završno testiranje celog panela, čišćenje nekorišćenih stilova, performanse, pristupačnost, upoređivanje sa slikama, zlatni logo kad ga korisnik pošalje). Stavke sa slika bez postojeće rute (Trkači, Statistika, Uplate, Mejlovi, Postavke) se ne dodaju.
+Redizajn je završen; sačekati korisnikov završni test (telefon, Safari). Otvoreno: originalni zlatni logo (korisnik šalje); pravne provere tekstova; planirano ranije: domen, automatski mejl, Turnstile, startna lista, rezultati. Stavke sa slika bez postojeće rute (Trkači, Statistika, Uplate, Mejlovi, Postavke) se ne dodaju.
 
 Lokalno testiranje: `npm install`, `ADMIN_INITIAL_PASSWORD=…` u `.dev.vars`, `npm run build`, `npx wrangler dev --local` (pravi praznu lokalnu bazu).
-Poslednji commit sa kodom redizajna: „Redesign phase 8…" (vidi `git log`).
+Poslednji commit sa kodom redizajna: „Redesign phase 9…" (vidi `git log`).

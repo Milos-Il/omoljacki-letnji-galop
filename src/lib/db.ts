@@ -26,6 +26,9 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS albums (id INTEGER PRIMARY KEY AUTOINCREMENT, year INTEGER NOT NULL, title TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
   `CREATE TABLE IF NOT EXISTS photos (id INTEGER PRIMARY KEY AUTOINCREMENT, album_id INTEGER NOT NULL, thumb TEXT NOT NULL, full TEXT NOT NULL, w INTEGER NOT NULL DEFAULT 0, h INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
   `CREATE TABLE IF NOT EXISTS photo_races (photo_id INTEGER NOT NULL, distance_id INTEGER NOT NULL, PRIMARY KEY (photo_id, distance_id))`,
+  // Neuspešne prijave na panel (ip i ime su heširani, redovi se brišu posle 15 minuta)
+  `CREATE TABLE IF NOT EXISTS login_attempts (ip TEXT NOT NULL, who TEXT NOT NULL, at INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS idx_attempts_ip ON login_attempts (ip, who)`,
   `CREATE INDEX IF NOT EXISTS idx_photos_album ON photos (album_id)`,
   `CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL, body TEXT NOT NULL, is_read INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
 ];

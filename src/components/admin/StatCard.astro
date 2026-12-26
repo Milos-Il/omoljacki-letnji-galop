@@ -20,7 +20,7 @@ const pct = progress === null ? null : Math.max(0, Math.min(100, progress));
     <div class="ui-stat-label">{label}</div>
     <div class="ui-stat-value">{value}</div>
     {hint && <div class="ui-stat-hint">{hint}</div>}
-    {pct !== null && <div class="ui-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(pct)}><span style={`width:${pct}%`}></span></div>}
+    {pct !== null && <div class="ui-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(pct)} aria-label={hint ?? label}><span style={`width:${pct}%`}></span></div>}
   </div>
   {badge && <span class="ui-stat-badge">{badge}</span>}
 </div>

@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { checkPassword, makeToken } from '../../../lib/auth';
+import { checkPassword, fakeCheck, loginAttempt, makeToken } from '../../../lib/auth';
 import { getSecret } from '../../../lib/db';
 import { str } from '../../../lib/util';
 
@@ -15,8 +15,14 @@ export const POST: APIRoute = async ({ request, locals, cookies, redirect, url }
   };
   if (!db || !username || !password) return failed();
 
+  const address = request.headers.get('cf-connecting-ip') ?? 'local';
+  const forget = await loginAttempt(db, await getSecret(db), address, username);
+  if (!forget) return redirect('/dashboard/login?err=2', 303);
+
   const user = await db.prepare('SELECT id, password_hash, ver FROM admin_users WHERE username = ?').bind(username).first();
+  if (!user) await fakeCheck(password);
   if (!user || !(await checkPassword(password, user.password_hash))) return failed();
+  await forget();
 
   cookies.set('adm', await makeToken(await getSecret(db), user.id, user.ver), {
     httpOnly: true,

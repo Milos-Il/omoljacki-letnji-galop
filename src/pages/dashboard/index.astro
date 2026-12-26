@@ -3,20 +3,25 @@ import PageHeader from '../../components/admin/PageHeader.astro';
 import Admin from '../../layouts/Admin.astro';
 import Overview from '../../components/admin/Overview.astro';
 import EmptyState from '../../components/admin/EmptyState.astro';
-import { getOverview, listRegistrations, payState, PAY_LABEL } from '../../lib/admin';
+import { countRegistrations, getOverview, listRegistrations, payState, PAY_LABEL } from '../../lib/admin';
 import { fmtBib, formatLocal, genderLabel, statusLabel } from '../../lib/util';
 
 const db = (Astro.locals as any).runtime?.env?.DB;
 const params = Astro.url.searchParams;
 const back = Astro.url.pathname + Astro.url.search;
 
+// Lista se prikazuje po 100, da i sa mnogo prijava strana ostane brza na telefonu.
+const STEP = 100;
+const shown = Math.min(5000, Math.max(STEP, Number(params.get('n')) || STEP));
+let found = 0;
 let rows: any[] = [];
 let o: Awaited<ReturnType<typeof getOverview>> | null = null;
 let distances: any[] = [];
 let categories: any[] = [];
 
 if (db) {
-  rows = await listRegistrations(db, params);
+  rows = await listRegistrations(db, params, shown);
+  found = await countRegistrations(db, params);
   o = await getOverview(db);
   distances = (await db.prepare('SELECT id, name FROM distances ORDER BY sort, id').all()).results;
   categories = (await db.prepare('SELECT name FROM categories ORDER BY age_from').all()).results;
@@ -102,7 +107,7 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
         <table class="regs">
           <thead>
             <tr>
-              <th><label class="all"><input type="checkbox" id="sel-all" aria-label="Označi sve" /><span>Označi sve</span></label></th>
+              <th><label class="all"><input type="checkbox" id="sel-all" aria-label="Označi sve prikazane" /><span>Označi prikazane</span></label></th>
               <th>Br.</th><th>Takmičar</th><th>Trka</th><th>Pol i godine</th><th>Kategorija</th><th>Majica</th><th>Status</th><th>Uplata</th><th>Prijava</th><th><span class="sr">Akcije</span></th>
             </tr>
           </thead>
@@ -152,7 +157,8 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
       )
     }
   </div>
-  <p style="margin-top:10px;font-size:13px;color:var(--muted)">Prikazano {rows.length} od {total}. Klikom na oznaku menjaš status ili uplatu. Uplata sama prebacuje u „Spreman“. „Spreman“ samo sa okvirom znači da nema uplate.</p>
+  {rows.length < found && <button type="button" class="btn" id="regs-more" data-n={shown + STEP} style="margin:14px auto 0;display:flex"><i class="ti ti-chevron-down" aria-hidden="true"></i>Prikaži još {Math.min(STEP, found - rows.length)}</button>}
+  <p style="margin-top:10px;font-size:13px;color:var(--muted)">Prikazano {rows.length} od {found}{found !== total && ` (ukupno ${total})`}. Klikom na oznaku menjaš status ili uplatu. Uplata sama prebacuje u „Spreman“. „Spreman“ samo sa okvirom znači da nema uplate.</p>
   </div>
   </section>
 </Admin>
@@ -179,14 +185,20 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
     var form = document.getElementById('filters');
     window.__regsRefresh = function () { if (window.__regsRefreshImpl) window.__regsRefreshImpl(true); };
     if (!form || !window.fetch) return;
-    var results = document.getElementById('results');
+    var results = document.getElementById('results'), more = new URLSearchParams(location.search).get('n');
+    results.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('#regs-more'); if (!b) return;
+      more = b.getAttribute('data-n'); b.classList.add('busy'); refresh('more');
+    });
 
     function query() {
       var p = new URLSearchParams();
       new FormData(form).forEach(function (v, k) { if (v !== '') p.append(k, v); });
+      if (more) p.append('n', more);
       return p.toString();
     }
     async function refresh(withStats) {
+      if (!withStats) more = null; // promenjen filter kreće od prvih 100
       var q = query(), my = ++seq;
       results.classList.add('loading');
       try {
@@ -203,7 +215,7 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
         }
         history.replaceState(null, '', '/dashboard' + (q ? '?' + q : ''));
         document.getElementById('export-link').href = '/api/admin/export' + (q ? '?' + q : '');
-        document.getElementById('filters-reset').hidden = !q;
+        document.getElementById('filters-reset').hidden = !q.replace(/(^|&)n=\d+/, '');
         bindResults();
       } catch (e) {
         /* ostaje prethodni prikaz */

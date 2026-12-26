@@ -49,22 +49,14 @@ tr:last-child td { border-bottom: 0; }
 .f { display: block; }
 .f label { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
 .f .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; align-items: end; }
-.row-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; align-items: end; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.row-form:last-child { border-bottom: 0; }
-.row-form label { font-size: 12.5px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 3px; }
-.row-form input { width: 100%; }
+
 .actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.row-form .actions .btn { white-space: nowrap; }
-@media (min-width: 821px) { #distance .actions { gap: 4px; } #distance .actions .btn { padding: 7px 8px; } }
-.check-row { display: flex; align-items: center; gap: 10px; margin: 12px 0; font-size: 15px; font-weight: 600; }
-.f .check-row { display: flex; font-size: 15px; margin: 12px 0 16px; }
 
 .login { width: min(100% - 32px, 400px); margin: 24px auto 48px; padding: 28px 24px; background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--amber); border-radius: var(--r-card); box-shadow: var(--shadow); }
 .login h1 { font-size: 24px; font-weight: 800; margin-bottom: 16px; }
 .login .f label { margin-top: 12px; }
 .login .f input { width: 100%; }
 .login .btn { width: 100%; margin-top: 18px; padding: 12px; }
-
 
 /* Obaveštenje i kružić na dugmetu */
 .toast { position: fixed; right: 18px; bottom: 18px; z-index: 100; max-width: min(92vw, 380px); padding: 13px 18px; border-radius: 12px; font-size: 14px; font-weight: 700; box-shadow: 0 10px 28px rgba(32,37,31,.22); animation: toast-in .25s ease; }
@@ -123,20 +115,18 @@ dialog:is(#edit-dialog, .modal)[open] { animation: dlg-in .18s ease; }
 
 .filters input:not([type]), .filters input[type='text'], .filters input[type='search'],
 .f input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']), .f select, .f textarea,
-.filters select, .row-form input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']), .row-form select,
+.filters select,
 .lcols input, .lcols textarea, .login input {
   font: inherit; font-size: 14px; color: var(--ink); background-color: #fff; max-width: 100%;
   padding: 10px 14px; border: 1px solid var(--field); border-radius: var(--r-field);
   transition: border-color .15s ease, box-shadow .15s ease;
 }
-.f textarea, .lcols textarea, .row-form textarea { padding: 11px 14px; line-height: 1.5; }
-.filters input:hover, .filters select:hover, .f input:hover, .f select:hover, .f textarea:hover,
-.row-form input:hover, .row-form select:hover, .lcols input:hover, .lcols textarea:hover { border-color: var(--g); }
-.filters input:focus, .filters select:focus, .f input:focus, .f select:focus, .f textarea:focus,
-.row-form input:focus, .row-form select:focus, .lcols input:focus, .lcols textarea:focus, .login input:focus {
+.f textarea, .lcols textarea { padding: 11px 14px; line-height: 1.5; }
+.filters input:hover, .filters select:hover, .f input:hover, .f select:hover, .f textarea:hover, .lcols input:hover, .lcols textarea:hover { border-color: var(--g); }
+.filters input:focus, .filters select:focus, .f input:focus, .f select:focus, .f textarea:focus, .lcols input:focus, .lcols textarea:focus, .login input:focus {
   outline: none; border-color: var(--g); box-shadow: var(--ring);
 }
-.filters select, .f select, .row-form select {
+.filters select, .f select {
   appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 42px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 14 9' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 16px center;
@@ -165,7 +155,7 @@ input[type='checkbox']:hover, input[type='radio']:hover { border-color: var(--go
 input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outline: 2px solid var(--g); outline-offset: 2px; }
 
 /* Sopstvena padajuća lista u dashboardu */
-.f .cs, .row-form .cs { display: block; width: 100%; }
+.f .cs { display: block; width: 100%; }
 .filters .cs { min-width: 150px; }
 /* Tema padajuće liste samo za panel (cselect.css deli i javni sajt, zato se ne menja) */
 body .cs-btn { padding: 10px 14px; border: 1px solid var(--field); border-radius: var(--r-field); }
@@ -343,9 +333,6 @@ dialog:is(#edit-dialog, .modal).closing::backdrop { animation: bd-out .16s ease 
 .ui-chart header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
 .ui-chart h2 { margin: 0; font-size: 17px; font-weight: 800; display: flex; gap: 8px; align-items: center; }
 .ui-chart p { color: var(--muted-2); font-size: 13px; }
-
-.skeleton { color: transparent !important; border-radius: 8px; background: linear-gradient(90deg, #efe6d2 25%, #f7f0e0 50%, #efe6d2 75%); background-size: 200% 100%; animation: sk 1.2s linear infinite; }
-@keyframes sk { to { background-position: -200% 0; } }
 
 /* Prozor za potvrdu (data-confirm) */
 dialog.confirm { border: 0; border-radius: 20px; padding: 24px; width: min(92vw, 400px); background: var(--card); color: var(--text); box-shadow: 0 20px 60px rgba(0,0,0,.35); text-align: center; }
@@ -845,8 +832,7 @@ dialog#g-view.modal { width: min(96vw, 1100px); overflow: hidden; }
   .btn, .seg button { min-height: 44px; }
   .btn.sm { min-height: 40px; }
   .badge { min-height: 32px; }
-  .filters input:not([type='checkbox']):not([type='file']), .f input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']), .f textarea,
-  .row-form input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']), .lcols input, .lcols textarea, .login input { font-size: 16px; }
+  .filters input:not([type='checkbox']):not([type='file']), .f input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']), .f textarea, .lcols input, .lcols textarea, .login input { font-size: 16px; }
   .card { padding: 16px; }
   .ui-ph { gap: 12px; margin-bottom: 16px; }
   .ui-ph-t h1 { font-size: 26px; }
