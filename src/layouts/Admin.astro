@@ -66,7 +66,7 @@ const err = Astro.url.searchParams.get('err');
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css" />
     <script is:inline src="/js/cselect.js?v=2" defer></script>
     <script is:inline src="/js/adminfx.js?v=4" defer></script>
-    <script is:inline src="/js/adminui.js?v=2" defer></script>
+    <script is:inline src="/js/adminui.js?v=3" defer></script>
   </head>
   <body class={bare ? '' : 'has-side'}>
     {
@@ -196,7 +196,7 @@ const err = Astro.url.searchParams.get('err');
           var fd;
           try { fd = new FormData(form, btn); } catch (x) { fd = new FormData(form); if (btn && btn.name) fd.append(btn.name, btn.value); }
           var action = fd.get('action'), reset = fd.get('reset');
-          var swap = SWAP.indexOf(action) !== -1 || !!reset;
+          var swap = SWAP.indexOf(action) !== -1 || !!reset || form.hasAttribute('data-swap');
           if (btn) { btn.classList.add('busy'); btn.disabled = true; }
           try {
             var res = await fetch(act, { method: 'POST', body: fd, credentials: 'same-origin' });
@@ -218,7 +218,13 @@ const err = Astro.url.searchParams.get('err');
               if (nw && cur) {
                 nw.querySelectorAll('.msg').forEach(function (n) { n.remove(); });
                 var warn = cur.querySelector('.warn');
+                // Otvorene sekcije ostaju otvorene, a forme sa nesačuvanim izmenama se prenose netaknute.
+                var opened = Array.prototype.map.call(cur.querySelectorAll('details[id][open]'), function (d) { return d.id; });
+                var keep = window.__adminDirtyForms ? window.__adminDirtyForms() : [];
                 cur.innerHTML = nw.innerHTML;
+                opened.forEach(function (id) { var d = document.getElementById(id); if (d) d.setAttribute('open', ''); });
+                keep.forEach(function (f) { var n = f.id && document.getElementById(f.id); if (n) n.replaceWith(f); });
+                document.dispatchEvent(new Event('admin:swapped'));
                 if (!nw.querySelector('.warn') && warn) { /* upozorenje je nestalo na serveru */ }
                 doc.querySelectorAll('body > script:not([data-keep])').forEach(function (s) {
                   var n = document.createElement('script');

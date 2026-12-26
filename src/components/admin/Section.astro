@@ -1,0 +1,19 @@
+---
+/** Celina strane: na desktopu obična kartica, na telefonu se otvara i zatvara (sekcije pokreće /js/adminui.js). */
+interface Props { id: string; title: string; icon: string; subtitle?: string; count?: number; open?: boolean }
+const { id, title, icon, subtitle, count, open = false } = Astro.props;
+---
+
+<section class={`card sec${open ? '' : ' closed'}`} id={id}>
+  <h2 class="sec-h">
+    <button type="button" aria-expanded={open ? 'true' : 'false'} aria-controls={`${id}-b`}>
+      <i class={`ti ti-${icon}`} aria-hidden="true"></i><span>{title}</span>
+      {count != null && <b class="nbadge">{count}</b>}
+      <i class="ti ti-chevron-down chev" aria-hidden="true"></i>
+    </button>
+  </h2>
+  <div class="sec-b" id={`${id}-b`}>
+    {subtitle && <p class="sec-sub">{subtitle}</p>}
+    <slot />
+  </div>
+</section>

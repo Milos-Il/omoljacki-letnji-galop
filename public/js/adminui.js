@@ -85,4 +85,46 @@
     if (anyDirty()) { e.preventDefault(); e.returnValue = ''; }
   });
   window.__adminDirty = anyDirty;
+  window.__adminDirtyForms = function () { return Array.prototype.filter.call(document.querySelectorAll('form[data-guard].is-dirty'), function (f) { return dirty.has(f); }); };
+
+  /* ---- Prozori: data-open="id", data-close, klik sa strane ---- */
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target : null;
+    if (!t) return;
+    var o = t.closest('[data-open]'), c = t.closest('dialog.modal [data-close]');
+    if (o) { var d = document.getElementById(o.getAttribute('data-open')); if (d) d.showModal(); }
+    else if (c) c.closest('dialog').close();
+    else if (t.matches('dialog.modal')) t.close();
+  });
+  /* Zatvoren bez čuvanja: sledeći put se otvara sa sačuvanim podacima. */
+  document.addEventListener('close', function (e) {
+    if (e.target.matches && e.target.matches('dialog.modal')) e.target.querySelectorAll('form').forEach(function (f) { f.reset(); if (window.csSync) window.csSync(f); });
+  }, true);
+
+  /* ---- Sekcije (.sec): na telefonu se otvaraju i zatvaraju, na desktopu su uvek otvorene ---- */
+  var phone = window.matchMedia('(max-width: 820px)'), KEY = 'sec:' + location.pathname, state = {};
+  try { state = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (x) { /* bez pamćenja */ }
+  function secSet(s, open, save) {
+    s.classList.toggle('closed', !open);
+    if (save) { state[s.id] = open; try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (x) { /* bez pamćenja */ } }
+    s.querySelector('.sec-h button').setAttribute('aria-expanded', String(open || !phone.matches));
+  }
+  function secInit() {
+    document.querySelectorAll('.sec').forEach(function (s) {
+      secSet(s, s.id in state ? state[s.id] : !s.classList.contains('closed'));
+      s.querySelector('.sec-h button').tabIndex = phone.matches ? 0 : -1;
+    });
+  }
+  function secHash() {
+    var s = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (s && s.classList.contains('sec')) { secSet(s, true, true); s.scrollIntoView(); }
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.sec-h button');
+    if (b && phone.matches) { var s = b.closest('.sec'); secSet(s, s.classList.contains('closed'), true); }
+  });
+  secInit(); secHash();
+  phone.addEventListener('change', secInit);
+  document.addEventListener('admin:swapped', secInit);
+  window.addEventListener('hashchange', secHash);
 })();

@@ -1,6 +1,6 @@
 # Redizajn administratorskog panela – evidencija rada
 
-Ažurirano: 2026-12-26 (faza 3 završena, čeka korisnikov test i odobrenje za fazu 4). Opšti kontekst projekta: `PROJECT_CONTEXT.md`.
+Ažurirano: 2026-12-26 (faza 4 završena, čeka korisnikov test i odobrenje za fazu 5). Opšti kontekst projekta: `PROJECT_CONTEXT.md`.
 Ne upisivati lozinke, tokene, secrets ni lične podatke takmičara.
 
 ## 1. Cilj
@@ -55,8 +55,8 @@ Podaci koji već postoje: `created_at`, `status`, `gender`, `distance`, `fee`, `
 |---|---|---|
 | 1 | Globalni theme, CSS promenljive, zajedničke komponente | **završeno** |
 | 2 | Desktop sidebar, mobilna navigacija, globalni layout | **završeno** (odeljak 8a) |
-| 3 | Pregled prijava, statistike, grafikoni, uplata i majice | **završeno**, čeka test korisnika (odeljak 8b) |
-| 4 | Trka | nije početo |
+| 3 | Pregled prijava, statistike, grafikoni, uplata i majice | **završeno** (odeljak 8b) |
+| 4 | Trka | **završeno**, čeka test korisnika (odeljak 8c) |
 | 5 | Univerzalni editor sadržaja + sve stranice Sadržaja | nije početo |
 | 6 | Galerija | nije početo |
 | 7 | Poruke | nije početo |
@@ -105,6 +105,13 @@ Usput: kad server odbije podatke, sadržaj strane se ne zamenjuje, pa uneti poda
 - **Javni sajt:** izmenjene samo `/prijava` (majica) i `/privatnost` (podrazumevani tekst pominje majicu i uplatu). Ako je odeljak „Koje podatke prikupljamo" ranije menjan u panelu, korisnik ga dopunjava ručno.
 - **Testirano lokalno:** nadogradnja stare baze čuva sve prijave; 11/11 novih i 22/22 ranijih provera; širine 360–1920 px. Nije testirano: pravi telefon, Safari, Firefox.
 
+## 8c. Faza 4 – šta je urađeno
+- **Strana Trka:** osnovni podaci sa jasnom oznakom otvorenih/zatvorenih prijava; trke i kategorije kao tabele (do 1200 px kartice), izmena i dodavanje trke u prozoru; opisi u `Accordion`; GPX po trci. Bez izmene baze i API ruta. Boje trka su iste kao na Pregledu (`raceColor`).
+- **GPX:** izbor fajla ga odmah šalje, zamena postojeće staze traži potvrdu. Predlog (nije urađeno): mapa i profil visine u samom panelu; za sada „Pregled" vodi na stranicu trke.
+- **Nove zajedničke komponente:** `Section.astro` (kartica; na telefonu se otvara i zatvara, pamti se u `sessionStorage`, `#id` u adresi je otvara), `Modal.astro` (`data-open`, `data-close`), `RaceForm.astro`, klasa `.dt` za tabelu koja postaje kartice (`data-l` = natpis).
+- **Ajax sloj:** `data-swap` na formi osvežava sadržaj i posle običnog čuvanja; otvoreni `details[id]` ostaju otvoreni; forme sa `data-guard` i `id` sa nesačuvanim izmenama preživljavaju čuvanje druge forme. `data-guard` je uključen na osnovnim podacima i opisima trka.
+- **Testirano lokalno:** 7/7 novih, 12/12 i 22/22 ranijih provera; 10 širina 360–1920 px. Nije testirano: pravi telefon, Safari, Firefox.
+
 ## 9. Rezultati testiranja faze 1
 Lokalna kopija (Wrangler + lokalna D1, izmišljeni podaci), Chromium. Produkcija nije korišćena za testove.
 - Lokalni `npm run build`: prolazi.
@@ -125,7 +132,7 @@ Lokalna kopija (Wrangler + lokalna D1, izmišljeni podaci), Chromium. Produkcija
 - Grane `backup-before-redesign` i `new-branch` se ne diraju.
 
 ## 12. Sledeći konkretan zadatak
-Sačekati da korisnik testira fazu 3 i odobri **fazu 4** (Trka: osnovni podaci sa jasnim statusom prijava, distance i kategorije kao tabele/kartice, opisi u `Accordion`, GPX staze). Stavke sa slika bez postojeće rute (Trkači, Statistika, Uplate, Mejlovi, Postavke) se ne dodaju.
+Sačekati da korisnik testira fazu 4 i odobri **fazu 5** (univerzalni editor za sve strane iz `fields.ts`: izbor strane, sekcije, liste sa prevlačenjem, slike, `data-guard`, uvek dostupno „Sačuvaj izmene"). Pre početka pitati za pregled stranice uživo (live preview). Stavke sa slika bez postojeće rute (Trkači, Statistika, Uplate, Mejlovi, Postavke) se ne dodaju.
 
 Lokalno testiranje: `npm install`, `ADMIN_INITIAL_PASSWORD=…` u `.dev.vars`, `npm run build`, `npx wrangler dev --local` (pravi praznu lokalnu bazu).
-Poslednji commit sa kodom redizajna: „Redesign phase 3…" (vidi `git log`).
+Poslednji commit sa kodom redizajna: „Redesign phase 4…" (vidi `git log`).

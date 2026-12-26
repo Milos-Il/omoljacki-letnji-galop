@@ -1,10 +1,10 @@
 ---
 /** Sekcija koja se otvara/zatvara (animaciju daje /js/adminfx.js). */
-interface Props { title: string; subtitle?: string; icon?: string; open?: boolean }
-const { title, subtitle, icon, open = false } = Astro.props;
+interface Props { id?: string; title: string; subtitle?: string; icon?: string; open?: boolean }
+const { id, title, subtitle, icon, open = false } = Astro.props;
 ---
 
-<details class="ui-acc" open={open}>
+<details class="ui-acc" id={id} open={open}>
   <summary>
     {icon && <span class="ui-acc-ico"><i class={`ti ti-${icon}`} aria-hidden="true"></i></span>}
     <span class="ui-acc-t"><strong>{title}</strong>{subtitle && <small>{subtitle}</small>}</span>

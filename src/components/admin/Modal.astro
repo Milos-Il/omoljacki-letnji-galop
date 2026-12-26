@@ -1,0 +1,13 @@
+---
+/** Prozor. Otvara ga bilo koje dugme sa data-open="id", zatvara data-close, klik sa strane ili Escape (adminui.js). */
+interface Props { id: string; title: string }
+const { id, title } = Astro.props;
+---
+
+<dialog class="modal" id={id} aria-labelledby={`${id}-t`}>
+  <button type="button" class="dlg-x" data-close aria-label="Zatvori">×</button>
+  <div class="dlg-body">
+    <h1 id={`${id}-t`}>{title}</h1>
+    <slot />
+  </div>
+</dialog>

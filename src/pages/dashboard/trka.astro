@@ -1,8 +1,14 @@
 ---
+import Accordion from '../../components/admin/Accordion.astro';
+import EmptyState from '../../components/admin/EmptyState.astro';
+import Modal from '../../components/admin/Modal.astro';
 import PageHeader from '../../components/admin/PageHeader.astro';
+import RaceForm from '../../components/admin/RaceForm.astro';
+import Section from '../../components/admin/Section.astro';
 import Admin from '../../layouts/Admin.astro';
 import { raceDetails, defaultDetail } from '../../data/content';
-import { fmtBib } from '../../lib/util';
+import { raceColor } from '../../lib/palette';
+import { fmtBib, rsd } from '../../lib/util';
 
 const db = (Astro.locals as any).runtime?.env?.DB;
 let ev: any = null;
@@ -10,11 +16,13 @@ let distances: any[] = [];
 let categories: any[] = [];
 const texts: Record<string, string> = {};
 const routes: Record<string, any> = {};
+const regs: Record<number, number> = {}; // broj prijava po trci
 
 if (db) {
   ev = await db.prepare('SELECT name, race_date, registration_open FROM event WHERE id = 1').first();
   distances = (await db.prepare('SELECT * FROM distances ORDER BY sort, id').all()).results;
   categories = (await db.prepare('SELECT * FROM categories ORDER BY age_from').all()).results;
+  for (const r of (await db.prepare('SELECT distance_id, COUNT(*) AS n FROM registrations GROUP BY distance_id').all()).results as any[]) regs[r.distance_id] = r.n;
   for (const r of (await db.prepare('SELECT d.slug, r.km, r.gain, r.loss, r.points, r.updated_at FROM routes r JOIN distances d ON d.id = r.distance_id').all()).results as any[]) routes[r.slug] = r;
   for (const r of (await db.prepare("SELECT key, value FROM content WHERE key LIKE 'race\\_%' ESCAPE '\\'").all()).results as any[]) texts[r.key] = r.value;
 }
@@ -24,160 +32,184 @@ if (db) {
   <PageHeader title="Trka" subtitle="Upravljanje trkama, kategorijama i GPX stazama" icon="run" />
   {!db && <div class="msg err">Baza nije povezana.</div>}
 
-  <div class="card">
-    <h2 style="margin-top:0">Osnovni podaci</h2>
-    <form method="post" action="/api/admin/event" class="f">
-      <div class="grid">
+  <Section id="osnovno" title="Osnovni podaci" icon="settings" open>
+    <form method="post" action="/api/admin/event" class="f" id="f-event" data-swap data-guard>
+      <div class="grid wide">
         <div>
           <label for="ev-name">Naziv trke</label>
-          <input id="ev-name" name="name" type="text" value={ev?.name ?? ''} required style="width:100%" />
+          <input id="ev-name" name="name" type="text" value={ev?.name ?? ''} required maxlength="100" />
         </div>
         <div>
           <label for="ev-date">Datum i vreme starta</label>
-          <input id="ev-date" name="race_date" type="datetime-local" value={ev?.race_date ?? ''} style="width:100%" />
+          <input id="ev-date" name="race_date" type="datetime-local" value={ev?.race_date ?? ''} />
+          <p class="hint">Ako ostane prazno, sajt prikazuje „Uskoro“.</p>
         </div>
       </div>
-      <p style="font-size:13px;color:var(--muted);margin-top:6px">Ako datum ostane prazan, sajt prikazuje „Uskoro“.</p>
-      <label class="check-row">
-        <input type="checkbox" name="registration_open" checked={!!ev?.registration_open} />
-        Prijave su otvorene (uključuje dugme „Prijavi se“ na sajtu)
-      </label>
-      <button type="submit" class="btn gold">Sačuvaj</button>
+      <div class={`reg-open ${ev?.registration_open ? 'is-on' : ''}`}>
+        <span class="st"><i class={`ti ti-${ev?.registration_open ? 'lock-open' : 'lock'}`} aria-hidden="true"></i>{ev?.registration_open ? 'Prijave su otvorene' : 'Prijave su zatvorene'}</span>
+        <label class="switch"><input type="checkbox" name="registration_open" checked={!!ev?.registration_open} /><span>Otvori prijave na sajtu (dugme „Prijavi se“)</span></label>
+      </div>
+      <div class="form-end"><button type="submit" class="btn gold"><i class="ti ti-check" aria-hidden="true"></i>Sačuvaj</button></div>
     </form>
-  </div>
+  </Section>
 
-  <div class="card" id="distance">
-    <h2 style="margin-top:0">Trke (distance)</h2>
-    {
-      distances.map((d) => (
-        <form method="post" action="/api/admin/distance" class="row-form">
-          <input type="hidden" name="id" value={d.id} />
-          <div><label>Naziv</label><input name="name" value={d.name} required /></div>
-          <div><label>Opis</label><input name="label" value={d.label} /></div>
-          <div><label>Distanca</label><input name="distance" value={d.distance} /></div>
-          <div><label>Vreme završetka</label><input name="cutoff" value={d.cutoff} /></div>
-          <div><label>Kotizacija (RSD)</label><input name="fee" inputmode="numeric" value={d.fee ?? ''} /></div>
-          <div><label>Početni startni broj</label><input name="bib_start" inputmode="numeric" value={fmtBib(d.bib_start, d.bib_pad)} placeholder="npr. 1000 ili 0001" /></div>
-          <div><label>Redosled</label><input name="sort" inputmode="numeric" value={d.sort} style="max-width:70px" /></div>
-          <div class="actions">
-            <button type="submit" name="action" value="save" class="btn dark sm">Sačuvaj</button>
-            <button type="submit" name="action" value="delete" class="btn red sm" data-confirm="Obrisati ovu trku?">Obriši</button>
-          </div>
-        </form>
-      ))
-    }
-    <p style="font-size:12px;color:var(--muted);margin:8px 0 0">
-      Početni startni broj: prijavljeni na ovu trku dobijaju prvi slobodan broj od njega naviše. Kada ga postaviš, odmah se dodeljuju brojevi i već prijavljenima koji ga nemaju. Ako kasnije promeniš početni broj, svi postojeći brojevi te trke se pomeraju za istu razliku. Može i sa nulama (npr. 0001), tada se brojevi prikazuju sa vodećim nulama.
-    </p>
-    <h2>Dodaj trku</h2>
-    <form method="post" action="/api/admin/distance" class="row-form">
-      <input type="hidden" name="action" value="add" />
-      <div><label>Naziv</label><input name="name" placeholder="npr. 10 km" required /></div>
-      <div><label>Opis</label><input name="label" placeholder="npr. Trka na 10 km" /></div>
-      <div><label>Distanca</label><input name="distance" placeholder="npr. 10 km" /></div>
-      <div><label>Vreme završetka</label><input name="cutoff" placeholder="npr. 2 sata" /></div>
-      <div><label>Kotizacija (RSD)</label><input name="fee" inputmode="numeric" /></div>
-      <div><label>Početni startni broj</label><input name="bib_start" inputmode="numeric" placeholder="npr. 1000" /></div>
-      <div><label>Redosled</label><input name="sort" inputmode="numeric" value="10" style="max-width:70px" /></div>
-      <div><button type="submit" class="btn gold sm">Dodaj</button></div>
-    </form>
-  </div>
+  <Section id="distance" title="Trke (distance)" icon="run" count={distances.length}>
+    <button type="button" class="btn gold sec-act" data-open="m-trka-nova"><i class="ti ti-plus" aria-hidden="true"></i>Dodaj trku</button>
+    {distances.length === 0 ? <EmptyState icon="run" title="Još nema trka" text="Dodaj prvu trku da bi prijave mogle da se otvore." /> : (
+      <div class="tbl-wrap">
+        <table class="dt">
+          <thead><tr><th>Naziv</th><th>Opis</th><th>Distanca</th><th>Vreme završetka</th><th>Kotizacija</th><th>Početni broj</th><th>Redosled</th><th>Prijavljeno</th><th><span class="sr">Akcije</span></th></tr></thead>
+          <tbody>
+            {distances.map((d, i) => (
+              <tr>
+                <td class="ttl"><span class="race-chip"><span class="dot" style={`background:${raceColor(i)}`}></span>{d.name}</span></td>
+                <td data-l="Opis">{d.label || '—'}</td>
+                <td data-l="Distanca">{d.distance || '—'}</td>
+                <td data-l="Vreme završetka">{d.cutoff || '—'}</td>
+                <td data-l="Kotizacija">{d.fee == null ? <span class="miss">Nije uneta</span> : d.fee === 0 ? 'Besplatno' : rsd(d.fee)}</td>
+                <td data-l="Početni broj">{d.bib_start == null ? <span class="miss">Nije unet</span> : fmtBib(d.bib_start, d.bib_pad)}</td>
+                <td data-l="Redosled">{d.sort}</td>
+                <td data-l="Prijavljeno">{regs[d.id] ?? 0}</td>
+                <td class="act"><div>
+                  <button type="button" class="btn dark sm ico" data-open={`m-trka-${d.id}`} aria-label={`Izmeni: ${d.name}`} title="Izmeni"><i class="ti ti-pencil" aria-hidden="true"></i></button>
+                  <form method="post" action="/api/admin/distance" data-confirm={`Obrisati trku: ${d.name}? Brišu se i njena staza i oznake na fotografijama.`}>
+                    <input type="hidden" name="id" value={d.id} /><input type="hidden" name="action" value="delete" />
+                    <button type="submit" class="btn red sm ico" aria-label={`Obriši: ${d.name}`} title="Obriši"><i class="ti ti-trash" aria-hidden="true"></i></button>
+                  </form>
+                </div></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </Section>
 
-  <div class="card" id="opisi">
-    <h2 style="margin-top:0">Opisi na stranici svake trke</h2>
-    <p style="font-size:13px;color:var(--muted);margin-bottom:10px">
-      Tekstovi sa stranice pojedinačne trke. Prazno polje znači da se koristi početni tekst (prikazan kao nagoveštaj).
-    </p>
-    {
-      distances.map((d) => {
-        const base: any = (raceDetails as any)[d.slug] ?? defaultDetail;
-        const v = (k: string) => texts[`race_${d.slug}_${k}`] ?? '';
-        return (
-          <details style="border-top:1px solid var(--line);padding:10px 0">
-            <summary style="cursor:pointer;font-weight:600">{d.name}{d.label ? ` · ${d.label}` : ''}</summary>
-            <form method="post" action="/api/admin/opis-trke" class="f" style="margin-top:10px">
-              <input type="hidden" name="slug" value={d.slug} />
-              <div style="margin-bottom:10px"><label>Uvod (ispod naslova)</label><textarea name="intro" rows="3" style="width:100%" placeholder={base.intro}>{v('intro')}</textarea></div>
-              <div style="margin-bottom:10px"><label>Za koga je trka</label><textarea name="who" rows="2" style="width:100%" placeholder={base.who}>{v('who')}</textarea></div>
-              <div class="grid" style="margin-bottom:10px">
-                <div><label>Start</label><input name="start" value={v('start')} placeholder={base.start} style="width:100%" /></div>
-                <div><label>Podloga</label><input name="terrain" value={v('terrain')} placeholder={base.terrain} style="width:100%" /></div>
-                <div><label>Uzrast</label><input name="age" value={v('age')} placeholder={base.age} style="width:100%" /></div>
+  <div class="sec-row">
+    <Section id="opisi" title="Opisi na stranici svake trke" icon="file-text" subtitle="Tekstovi sa stranice pojedinačne trke. Prazno polje znači da se koristi početni tekst (prikazan kao nagoveštaj).">
+      {
+        distances.map((d) => {
+          const base: any = (raceDetails as any)[d.slug] ?? defaultDetail;
+          const v = (k: string) => texts[`race_${d.slug}_${k}`] ?? '';
+          const n = ['intro', 'who', 'start', 'terrain', 'age'].filter((k) => v(k)).length;
+          const id = (k: string) => `op-${d.id}-${k}`;
+          return (
+            <Accordion id={`op-${d.id}`} title={d.label ? `${d.name} – ${d.label}` : d.name} subtitle={n ? `Izmenjeno polja: ${n}` : 'Početni tekstovi'}>
+              <form method="post" action="/api/admin/opis-trke" class="f stack" id={`f-op-${d.id}`} data-swap data-guard>
+                <input type="hidden" name="slug" value={d.slug} />
+                <div><label for={id('i')}>Uvod (ispod naslova)</label><textarea id={id('i')} name="intro" rows="3" maxlength="600" placeholder={base.intro}>{v('intro')}</textarea></div>
+                <div><label for={id('w')}>Za koga je trka</label><textarea id={id('w')} name="who" rows="2" maxlength="400" placeholder={base.who}>{v('who')}</textarea></div>
+                <div class="grid">
+                  <div><label for={id('s')}>Start</label><input id={id('s')} name="start" value={v('start')} maxlength="80" placeholder={base.start} /></div>
+                  <div><label for={id('t')}>Podloga</label><input id={id('t')} name="terrain" value={v('terrain')} maxlength="120" placeholder={base.terrain} /></div>
+                  <div><label for={id('a')}>Uzrast</label><input id={id('a')} name="age" value={v('age')} maxlength="80" placeholder={base.age} /></div>
+                </div>
+                <div class="form-end">
+                  {n > 0 && <button type="submit" name="reset" value="1" class="btn sm" data-confirm={`Vratiti početne tekstove za trku: ${d.name}?`}>Vrati početne tekstove</button>}
+                  <button type="submit" class="btn gold sm">Sačuvaj</button>
+                </div>
+              </form>
+            </Accordion>
+          );
+        })
+      }
+    </Section>
+
+    <Section id="staza" title="Staza (GPX)" icon="map-pin" subtitle="GPX snimak iz sata ili aplikacije (Garmin, Strava, Komoot…). Pre slanja se smanjuje i čisti od vremena i drugih ličnih podataka, a na stranici trke se prikazuju mapa, profil visine i preuzimanje.">
+      {
+        distances.map((d) => {
+          const r = routes[d.slug];
+          return (
+            <div class="route-row" data-slug={d.slug} data-name={d.name} data-has={r ? '1' : undefined}>
+              <div class="rt">
+                <strong>{d.name}</strong>
+                <span class={`ui-badge ${r ? 'st-spreman' : ''}`}><i class={`ti ti-${r ? 'route' : 'route-off'}`} aria-hidden="true"></i>{r ? 'GPX' : 'Nema staze'}</span>
               </div>
-              <button type="submit" class="btn dark sm">Sačuvaj</button>
-              <button type="submit" name="reset" value="1" class="btn sm" data-confirm="Vratiti početne tekstove za ovu trku?">Vrati početne tekstove</button>
-            </form>
-          </details>
-        );
-      })
-    }
-  </div>
-
-  <div class="card" id="staza">
-    <h2 style="margin-top:0">Staza (GPX)</h2>
-    <p style="font-size:13px;color:var(--muted);margin-bottom:10px">
-      Otpremi GPX snimak staze za svaku trku (izvezi ga iz sata ili aplikacije: Garmin, Strava, Komoot…). Pregledač ga sam smanji i očisti od vremena i drugih ličnih podataka, izračuna dužinu i uspon, a na stranici trke se prikazuju karta, profil visine i dugme za preuzimanje GPX-a.
-    </p>
-    {
-      distances.map((d) => {
-        const r = routes[d.slug];
-        return (
-          <div class="route-row" data-slug={d.slug} data-name={d.name} style="border-top:1px solid var(--line);padding:12px 0">
-            <strong>{d.name}</strong>
-            {r ? (
-              <span style="margin-left:8px;font-size:13px">
-                {Number(r.km).toFixed(2).replace('.', ',')} km{r.gain != null && `, uspon ${Math.round(r.gain)} m, spust ${Math.round(r.loss)} m`} ({r.points} tačaka)
-                {' · '}<a href={`/staza/${d.slug}.gpx?dl=1`}>Preuzmi GPX</a> {' · '}<a href={`/trke/${d.slug}#staza`} target="_blank" rel="noopener">Pogledaj na sajtu ↗</a>
-              </span>
-            ) : (
-              <span style="margin-left:8px;font-size:13px;color:var(--muted)">Nema staze</span>
-            )}
-            <div class="filters" style="margin:8px 0 0">
-              <input type="file" class="gpx-file" accept=".gpx,application/gpx+xml,application/xml,text/xml" />
-              <button type="button" class="btn dark sm gpx-go">{r ? 'Zameni stazu' : 'Otpremi stazu'}</button>
-              <span class="gpx-st" style="font-size:13px"></span>
               {r && (
-                <form method="post" action="/api/admin/staza" style="display:inline" data-confirm="Obrisati stazu?">
-                  <input type="hidden" name="action" value="delete" />
-                  <input type="hidden" name="slug" value={d.slug} />
-                  <button class="btn red sm" type="submit">Obriši stazu</button>
-                </form>
+                <ul class="rs">
+                  <li><i class="ti ti-ruler-measure" aria-hidden="true"></i>{Number(r.km).toFixed(2).replace('.', ',')} km</li>
+                  {r.gain != null && <li><i class="ti ti-trending-up" aria-hidden="true"></i>uspon {Math.round(r.gain)} m</li>}
+                  {r.gain != null && <li><i class="ti ti-trending-down" aria-hidden="true"></i>spust {Math.round(r.loss)} m</li>}
+                  <li>{r.points} tačaka</li>
+                </ul>
               )}
+              <div class="ra">
+                <input type="file" class="gpx-file sr" tabindex="-1" aria-hidden="true" accept=".gpx,application/gpx+xml,application/xml,text/xml" />
+                <button type="button" class="btn dark sm gpx-go"><i class="ti ti-upload" aria-hidden="true"></i>{r ? 'Zameni' : 'Otpremi stazu'}</button>
+                {r && <a class="btn sm" href={`/trke/${d.slug}#staza`} target="_blank" rel="noopener"><i class="ti ti-eye" aria-hidden="true"></i>Pregled</a>}
+                {r && <a class="btn sm" href={`/staza/${d.slug}.gpx?dl=1`}><i class="ti ti-download" aria-hidden="true"></i>Preuzmi</a>}
+                {r && (
+                  <form method="post" action="/api/admin/staza" data-confirm={`Obrisati stazu za trku: ${d.name}?`}>
+                    <input type="hidden" name="action" value="delete" />
+                    <input type="hidden" name="slug" value={d.slug} />
+                    <button class="btn red sm" type="submit"><i class="ti ti-trash" aria-hidden="true"></i>Ukloni</button>
+                  </form>
+                )}
+              </div>
+              <p class="gpx-st" role="status"></p>
             </div>
-          </div>
-        );
-      })
-    }
+          );
+        })
+      }
+    </Section>
   </div>
 
-  <div class="card" id="kategorije">
-    <h2 style="margin-top:0">Starosne kategorije</h2>
-    <p style="font-size:13px;color:var(--muted);margin-bottom:6px">
-      Kategorija se određuje automatski prema godinama prijavljenog trkača. Pol se vodi posebno.
-    </p>
-    {
-      categories.map((c) => (
-        <form method="post" action="/api/admin/category" class="row-form">
-          <input type="hidden" name="id" value={c.id} />
-          <div><label>Naziv</label><input name="name" value={c.name} required /></div>
-          <div><label>Godine od</label><input name="age_from" inputmode="numeric" value={c.age_from} required /></div>
-          <div><label>Godine do</label><input name="age_to" inputmode="numeric" value={c.age_to} required /></div>
-          <div class="actions">
-            <button type="submit" name="action" value="save" class="btn dark sm">Sačuvaj</button>
-            <button type="submit" name="action" value="delete" class="btn red sm" data-confirm="Obrisati ovu kategoriju?">Obriši</button>
-          </div>
-        </form>
-      ))
-    }
-    <h2>Dodaj kategoriju</h2>
-    <form method="post" action="/api/admin/category" class="row-form">
-      <input type="hidden" name="action" value="add" />
-      <div><label>Naziv</label><input name="name" placeholder="npr. Veterani" required /></div>
-      <div><label>Godine od</label><input name="age_from" inputmode="numeric" required /></div>
-      <div><label>Godine do</label><input name="age_to" inputmode="numeric" required /></div>
-      <div><button type="submit" class="btn gold sm">Dodaj</button></div>
-    </form>
+  <div class="sec-row cat">
+    <Section id="kategorije" title="Starosne kategorije" icon="users" count={categories.length} subtitle="Kategorija se određuje automatski prema godinama takmičara. Pol se vodi posebno.">
+      {categories.length === 0 ? <EmptyState icon="users" title="Još nema kategorija" /> : (
+        <div class="tbl-wrap">
+          <table class="dt">
+            <thead><tr><th>Naziv</th><th>Godine od</th><th>Godine do</th><th><span class="sr">Akcije</span></th></tr></thead>
+            <tbody>
+              {categories.map((c) => (
+                <tr>
+                  <td class="ttl"><strong>{c.name}</strong></td>
+                  <td data-l="Godine od">{c.age_from}</td>
+                  <td data-l="Godine do">{c.age_to}</td>
+                  <td class="act"><div>
+                    <button type="button" class="btn dark sm ico" data-open={`m-kat-${c.id}`} aria-label={`Izmeni: ${c.name}`} title="Izmeni"><i class="ti ti-pencil" aria-hidden="true"></i></button>
+                    <form method="post" action="/api/admin/category" data-confirm={`Obrisati kategoriju: ${c.name}?`}>
+                      <input type="hidden" name="id" value={c.id} /><input type="hidden" name="action" value="delete" />
+                      <button type="submit" class="btn red sm ico" aria-label={`Obriši: ${c.name}`} title="Obriši"><i class="ti ti-trash" aria-hidden="true"></i></button>
+                    </form>
+                  </div></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Section>
+
+    <Section id="nova-kategorija" title="Dodaj kategoriju" icon="circle-plus">
+      <form method="post" action="/api/admin/category" class="f stack">
+        <input type="hidden" name="action" value="add" />
+        <div><label for="kn-n">Naziv</label><input id="kn-n" name="name" placeholder="npr. Veterani" maxlength="40" required /></div>
+        <div class="grid">
+          <div><label for="kn-a">Godine od</label><input id="kn-a" name="age_from" type="number" min="0" max="120" required /></div>
+          <div><label for="kn-b">Godine do</label><input id="kn-b" name="age_to" type="number" min="0" max="120" required /></div>
+        </div>
+        <div class="form-end"><button type="submit" class="btn gold"><i class="ti ti-plus" aria-hidden="true"></i>Dodaj</button></div>
+      </form>
+    </Section>
   </div>
+
+  <Modal id="m-trka-nova" title="Nova trka"><RaceForm /></Modal>
+  {distances.map((d) => <Modal id={`m-trka-${d.id}`} title={`Izmena trke: ${d.name}`}><RaceForm d={d} regs={regs[d.id] ?? 0} /></Modal>)}
+  {categories.map((c) => (
+    <Modal id={`m-kat-${c.id}`} title={`Izmena kategorije: ${c.name}`}>
+      <form method="post" action="/api/admin/category" class="f stack" data-swap>
+        <input type="hidden" name="id" value={c.id} /><input type="hidden" name="action" value="save" />
+        <div><label for={`k${c.id}-n`}>Naziv</label><input id={`k${c.id}-n`} name="name" value={c.name} maxlength="40" required /></div>
+        <div class="grid">
+          <div><label for={`k${c.id}-a`}>Godine od</label><input id={`k${c.id}-a`} name="age_from" type="number" min="0" max="120" value={c.age_from} required /></div>
+          <div><label for={`k${c.id}-b`}>Godine do</label><input id={`k${c.id}-b`} name="age_to" type="number" min="0" max="120" value={c.age_to} required /></div>
+        </div>
+        <p class="hint">Već prijavljeni zadržavaju kategoriju koju imaju. Nova pravila važe za nove prijave i za prijave koje izmeniš.</p>
+        <div class="dlg-act"><button type="button" class="btn" data-close>Otkaži</button><button type="submit" class="btn gold">Sačuvaj</button></div>
+      </form>
+    </Modal>
+  ))}
 </Admin>
 
 <script is:inline>
@@ -263,9 +295,12 @@ if (db) {
 
     document.querySelectorAll('.route-row').forEach(function (row) {
       var go = row.querySelector('.gpx-go'), file = row.querySelector('.gpx-file'), st = row.querySelector('.gpx-st');
-      go.addEventListener('click', async function () {
+      go.addEventListener('click', function () { file.value = ''; file.click(); });
+      file.addEventListener('change', async function () {
         var f = file.files && file.files[0];
-        if (!f) { st.textContent = 'Izaberi GPX fajl.'; return; }
+        if (!f) return;
+        if (row.getAttribute('data-has') && !(await window.adminConfirm('Zameniti postojeću stazu za trku ' + row.getAttribute('data-name') + ' fajlom „' + f.name + '“?', { ok: 'Zameni' }))) return;
+        st.classList.remove('bad');
         go.disabled = true; st.textContent = 'Obrađujem…';
         try {
           if (f.size > 40 * 1024 * 1024) throw new Error('big');
@@ -287,6 +322,7 @@ if (db) {
           st.textContent = 'Gotovo.';
           setTimeout(function () { location.reload(); }, 500);
         } catch (e) {
+          st.classList.add('bad');
           st.textContent = 'Nije uspelo: proveri da je ovo ispravan GPX snimak staze.';
           go.disabled = false;
         }
