@@ -153,6 +153,7 @@ em, i { font-style: normal; }
 .wave { position: absolute; z-index: 1; left: 0; bottom: -1px; width: 100%; height: clamp(34px, 6vw, 90px); fill: #fff; }
 .trail { position: absolute; z-index: 1; right: -8px; bottom: clamp(20px, 4vw, 58px); width: clamp(170px, 30vw, 420px); height: auto; color: var(--gold); pointer-events: none; }
 .trail.left { right: auto; left: -8px; }
+.hero + * { position: relative; z-index: 1; margin-top: -2px; background: #fff; } /* bela sekcija pokriva ivicu fotografije (linija pri uvećanom prikazu) */
 @media (max-width: 767px) {
   .hero { background-position: 74% center; }
   .hero::before { background: linear-gradient(180deg, rgba(6,36,46,.82), rgba(6,36,46,.62)); }
@@ -179,14 +180,14 @@ em, i { font-style: normal; }
 /* ---------- Početna ---------- */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .h3 { font-size: var(--fs-sm); }
-.go { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 14px; padding: 4px 2px; border-bottom: 3px solid var(--gold); font-weight: 800; color: var(--petrol); }
+.go { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 14px; padding: 4px 0; border-bottom: 3px solid var(--gold); font-weight: 800; color: var(--petrol); }
 .go .ti { font-size: 21px; color: var(--gold-ink); transition: transform .18s ease; } .go:hover .ti { transform: translateX(4px); }
 .split { display: grid; grid-template-columns: 1fr 1.12fr; align-items: center; gap: clamp(28px, 5vw, 64px); }
 .brush { width: 100%; height: auto; aspect-ratio: 5 / 3; object-fit: cover; -webkit-mask: url(/img/maska.svg) center / 100% 100% no-repeat; mask: url(/img/maska.svg) center / 100% 100% no-repeat; }
 .home-about { padding-top: clamp(24px, 4vw, 48px); }
 .home-about h2 { font-size: clamp(28px, 3.7vw, 46px); }
 .home-about .strong { margin: 16px 0 10px; font-size: 18px; font-weight: 600; color: var(--petrol); }
-.runners { display: flex; align-items: baseline; gap: 10px; margin-top: 20px; font-weight: 600; } .runners b { font-size: 32px; }
+.runners { display: flex; align-items: center; gap: 10px; margin-top: 20px; font-weight: 600; line-height: 1; } .runners b { font-size: 32px; line-height: 1; }
 
 .lined { display: flex; align-items: center; justify-content: center; gap: clamp(14px, 2.4vw, 28px); text-align: center; }
 .lined::before, .lined::after { content: ''; flex: 0 1 110px; min-width: 24px; height: 3px; border-radius: 2px; background: var(--gold); }
@@ -214,8 +215,7 @@ em, i { font-style: normal; }
   .race-l { margin: 0 0 2px; font-size: 16px; } .race ul { display: flex; flex-wrap: wrap; gap: 0 18px; } .race li { min-height: 28px; gap: 7px; font-size: 15px; } .race li .ti { font-size: 19px; }
 }
 
-.sponsors { padding: 26px 0 34px; border-top: 1px solid var(--line); }
-.sponsors-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; } .sponsors-h .eyebrow { margin: 0; }
+.sponsors { padding: clamp(32px, 4.5vw, 52px) 0; border-top: 1px solid var(--line); }
 .sponsor-row { overflow: hidden; margin: 14px 0 4px; } .sponsor-row ul { display: flex; flex-wrap: wrap; gap: 10px 0; margin: 0 0 0 -19px; padding: 0; list-style: none; }
 .sponsor-row li { display: flex; align-items: center; min-height: 48px; padding: 0 18px; border-left: 1px solid var(--line); font-size: 17px; font-weight: 700; color: var(--petrol); }
 .sponsor-row a { display: flex; align-items: center; min-height: 48px; } .sponsor-row a:hover { text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 3px; text-underline-offset: 5px; }
