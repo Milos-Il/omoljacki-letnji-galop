@@ -1,0 +1,9 @@
+---
+/** Zlatni ukras trase (nije stvarna GPX staza). */
+interface Props { left?: boolean }
+const { left = false } = Astro.props;
+---
+<svg class={`trail${left ? ' left' : ''}`} viewBox="0 0 420 170" fill="none" aria-hidden="true">
+  <path d="M4 166c28-34 58-38 88-46s34-34 66-36 42 22 74 14 34-40 66-46 48 8 68-12 28-24 50-32" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+  <path d="M298 47c-9-13-15-21-15-30a15 15 0 0 1 30 0c0 9-6 17-15 30z" fill="currentColor" /><circle cx="298" cy="17" r="5.5" fill="#082E3A" />
+</svg>

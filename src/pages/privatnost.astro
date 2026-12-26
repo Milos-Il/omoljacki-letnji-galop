@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 
 const { c, img, lst } = Astro.locals;
-const fill = (t: string) => t.replaceAll('{organizator}', c('privacy_org')).replaceAll('{email}', c('site_email'));
+const fill = (t: string) => t.replaceAll('{organizator}', c('privacy_org')).replaceAll('{email}', c('site_email') || '(adresa je na stranici Kontakt)');
 const sections = lst('privacy_sections');
 ---
 
@@ -16,7 +16,7 @@ const sections = lst('privacy_sections');
         sections.map((s, i) => (
           <div style="margin-bottom:28px">
             <h2 class="display" style="font-size:22px;margin-bottom:8px">{i + 1}. {s.title}</h2>
-            {fill(s.text).split(/\n+/).map((para) => <p style="font-size:16px;line-height:1.75;color:#333;margin-bottom:8px">{para}</p>)}
+            {fill(s.text).split(/\n+/).map((para) => <p style="font-size:16px;line-height:1.75;color:var(--text);margin-bottom:8px">{para}</p>)}
           </div>
         ))
       }

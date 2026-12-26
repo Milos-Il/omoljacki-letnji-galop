@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { imageKeys, FIELDS } from '../../../data/fields';
+import { fieldByKey, imageKeys, FIELDS } from '../../../data/fields';
 import { str } from '../../../lib/util';
 
 const MAX = 1_300_000; // bajtova; D1 ograničava red na 2 MB (base64 je ~33% veći)
@@ -36,8 +36,10 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
     const file = fd.get('file');
     if (!(file instanceof File) || file.size === 0 || file.size > MAX) return json({ ok: false, error: 'file' }, 400);
     const buf = await file.arrayBuffer();
-    const h = new Uint8Array(buf, 0, 3);
-    if (!(h[0] === 0xff && h[1] === 0xd8 && h[2] === 0xff)) return json({ ok: false, error: 'file' }, 400);
+    const h = new Uint8Array(buf, 0, 4);
+    const jpeg = h[0] === 0xff && h[1] === 0xd8 && h[2] === 0xff;
+    const png = h[0] === 0x89 && h[1] === 0x50 && h[2] === 0x4e && h[3] === 0x47;
+    if (fieldByKey.get(key)?.png ? !png : !jpeg) return json({ ok: false, error: 'file' }, 400);
     await db
       .prepare(
         "INSERT INTO site_images (key, data, updated_at) VALUES (?, ?, datetime('now')) ON CONFLICT(key) DO UPDATE SET data = excluded.data, updated_at = datetime('now')",

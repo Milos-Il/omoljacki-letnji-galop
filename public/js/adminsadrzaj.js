@@ -208,8 +208,8 @@
       var cf = el.closest('.cf'), go = cf.querySelector('.img-go'); st = cf.querySelector('.img-st');
       go.classList.add('busy'); go.disabled = true; st.textContent = 'Otpremam…';
       try {
-        var bmp = await createImageBitmap(f, { imageOrientation: 'from-image' }), steps = [[1920, 0.82], [1700, 0.75], [1500, 0.68], [1300, 0.62], [1100, 0.58]], blob = null;
-        for (var i = 0; i < steps.length; i++) { blob = await blobOf(bmp, steps[i][0], 'image/jpeg', steps[i][1]); if (blob && blob.size <= 1200000) break; blob = null; }
+        var bmp = await createImageBitmap(f, { imageOrientation: 'from-image' }), png = cf.hasAttribute('data-png'), steps = png ? [[512, 1], [320, 1]] : [[1920, 0.82], [1700, 0.75], [1500, 0.68], [1300, 0.62], [1100, 0.58]], blob = null;
+        for (var i = 0; i < steps.length; i++) { blob = await blobOf(bmp, steps[i][0], png ? 'image/png' : 'image/jpeg', steps[i][1]); if (blob && blob.size <= 1200000) break; blob = null; }
         if (!blob) throw new Error('prevelika');
         await send({ action: 'upload', key: cf.getAttribute('data-key') }, blob);
         cf.querySelector('.img-prev').style.backgroundImage = 'url("/slika/' + cf.getAttribute('data-key') + '?v=' + Date.now() + '")';

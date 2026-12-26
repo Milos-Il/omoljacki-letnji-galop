@@ -17,7 +17,7 @@ if (db) {
   for (const r of (await db.prepare('SELECT key, updated_at FROM site_images').all()).results as any[]) imgVer[r.key] = r.updated_at;
 }
 const groups = groupsFor(page);
-const pageUrl = ({ pocetna: '/', partneri: '/postani-partner', opste: '/kontakt' } as Record<string, string>)[page] ?? `/${page}`;
+const pageUrl = ({ pocetna: '/', partneri: '/postani-partner', opste: '/' } as Record<string, string>)[page] ?? `/${page}`;
 ---
 
 <Admin title={`Sadržaj: ${PAGES[page]}`} active="sadrzaj">
@@ -69,4 +69,4 @@ const pageUrl = ({ pocetna: '/', partneri: '/postani-partner', opste: '/kontakt'
   </div>
 </Admin>
 
-<script is:inline src="/js/adminsadrzaj.js?v=2" defer data-keep></script>
+<script is:inline src="/js/adminsadrzaj.js?v=3" defer data-keep></script>

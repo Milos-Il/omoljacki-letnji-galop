@@ -36,13 +36,16 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
   const bibStart = bibRaw === '' ? null : /^\d{1,7}$/.test(bibRaw) ? Number(bibRaw) : NaN;
   const bibPad = bibRaw === '' ? 0 : bibRaw.length;
 
+  // Polje vis_set postoji samo u obrascu sa prekidačem; bez njega se vidljivost ne menja.
+  const visible = fd.get('vis_set') === null ? null : str(fd, 'visible', 3) === 'on' ? 1 : 0;
+
   if (!name || (fee !== null && Number.isNaN(fee)) || Number.isNaN(bibStart)) return back('err=invalid');
 
   if (action === 'save' && id != null) {
     const old: any = await db.prepare('SELECT bib_start FROM distances WHERE id = ?').bind(id).first();
     await db
-      .prepare('UPDATE distances SET name = ?, label = ?, distance = ?, cutoff = ?, fee = ?, sort = ?, bib_start = ?, bib_pad = ? WHERE id = ?')
-      .bind(name, label, distance, cutoff, fee, sort, bibStart, bibPad, id)
+      .prepare('UPDATE distances SET name = ?, label = ?, distance = ?, cutoff = ?, fee = ?, sort = ?, bib_start = ?, bib_pad = ?, visible = COALESCE(?, visible) WHERE id = ?')
+      .bind(name, label, distance, cutoff, fee, sort, bibStart, bibPad, visible, id)
       .run();
     // Promenjen početni broj: postojeći brojevi se pomeraju za istu razliku (200 -> 2000 znači 200..205 postaje 2000..2005).
     if (old?.bib_start != null && bibStart != null && old.bib_start !== bibStart) {
@@ -69,8 +72,8 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
       slug = `${base}-${i}`;
     }
     await db
-      .prepare('INSERT INTO distances (slug, name, label, distance, cutoff, fee, sort, bib_start, bib_pad) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(slug, name, label, distance || name, cutoff, fee, sort, bibStart, bibPad)
+      .prepare('INSERT INTO distances (slug, name, label, distance, cutoff, fee, sort, bib_start, bib_pad, visible) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(slug, name, label, distance || name, cutoff, fee, sort, bibStart, bibPad, visible ?? 1)
       .run();
     return back('msg=saved');
   }

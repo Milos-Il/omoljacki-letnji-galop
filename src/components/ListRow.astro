@@ -4,7 +4,7 @@ import type { Field } from '../data/fields';
 interface Props { field: Field; item?: Record<string, string> }
 const { field, item = {} } = Astro.props;
 const cols = field.items!;
-const flat = cols.length <= 3 && cols.every((c) => c.type === 'text');
+const flat = cols.length <= 3 && cols.every((c) => c.type === 'text' || c.type === 'link');
 const img = cols.find((c) => c.type === 'image');
 const icon = cols.find((c) => c.type === 'icon');
 const sum = cols[1]?.type === 'text' ? cols.slice(0, 2) : cols.slice(0, 1);
@@ -29,7 +29,7 @@ const sum = cols[1]?.type === 'text' ? cols.slice(0, 2) : cols.slice(0, 1);
             {col.type === 'textarea' ? (
               <textarea data-sub={col.k} rows="3" maxlength="600">{item[col.k] ?? ''}</textarea>
             ) : col.type !== 'image' ? (
-              <input data-sub={col.k} type="text" value={item[col.k] ?? ''} maxlength="200" placeholder={col.type === 'icon' ? 'npr. medal' : ''} data-icon={col.type === 'icon' ? '' : undefined} data-first={i === 0 ? '' : undefined} />
+              <input data-sub={col.k} type="text" value={item[col.k] ?? ''} maxlength="200" placeholder={col.type === 'icon' ? 'npr. medal' : col.type === 'link' ? 'npr. /trke' : ''} data-icon={col.type === 'icon' ? '' : undefined} data-first={i === 0 ? '' : undefined} />
             ) : null}
           </label>
           {col.type === 'image' && (

@@ -51,9 +51,12 @@ const GROUPS: Record<string, Group[]> = {
   pravila: [hero('rules', 'Kratak tekst'), g('Odeljci pravila', 'list-details', 'Naslovi i tekstovi', 'rules')],
   privatnost: [hero('privacy', 'Kratak tekst'), g('Organizator', 'building', 'Koristi se i u Pravilima trke', 'privacy_org'), g('Odeljci', 'list-details', 'Naslovi i tekstovi', 'privacy')],
   opste: [
+    g('Logo i naziv', 'photo', 'Zaglavlje, futer i meni', 'site_logo', 'site_brand'),
+    g('Meni', 'menu-2', 'Stavke i redosled', 'site_nav'),
+    g('Dugme za prijavu', 'pointer', 'Tekst dugmeta na celom sajtu', 'btn_signup'),
     g('Kontakt', 'address-book', 'Lokacija, e-pošta i telefon', 'site_location', 'site_email', 'site_phone'),
     g('Društvene mreže', 'share', 'Instagram, Facebook, TikTok, YouTube', 'site_instagram', 'site_facebook', 'site_tiktok', 'site_youtube'),
-    g('Dno stranice', 'layout-bottombar', 'Rečenica u futeru', 'site_tagline'),
+    g('Futer', 'layout-bottombar', 'Naslovi, linkovi i rečenica pri dnu', 'footer_', 'site_tagline'),
   ],
 };
 

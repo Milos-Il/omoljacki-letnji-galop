@@ -23,6 +23,7 @@ Dokument ne sadrži lozinke, tokene ni lične podatke. Početni nalog panela i n
 - Izmene se šalju **direktno na `main`**; Cloudflare automatski objavljuje.
 - Zaštita od spama (Cloudflare Turnstile) – odloženo.
 - Domen + automatski mejl pri prijavi – odloženo „dok ne završimo sve" (vidi odeljak 9).
+- **Javni sajt: u toku je petrol-zlatni redizajn po fazama. Merodavan je `PUBLIC_REDESIGN_PROGRESS.md`**; opis boja i fonta javnog sajta iznad je stara verzija.
 - Panel: krem/zeleni redizajn završen u 9 faza (vidi `REDESIGN_PROGRESS.md`).
 - Redizajn panela (veliki prompt od 2026-12-25) vodi se fazno; pravila u `REDESIGN_PROGRESS.md`.
 
@@ -133,7 +134,7 @@ Prijava: `/dashboard/login`. Navigacija: Pregled prijava, Trka, Sadržaj (podmen
 
 ## 5. Baza podataka (D1, binding `DB`, baza `galop-db`) [P]
 
-Tabele: `event` (jedan red, id=1: name, race_date, registration_open) · `distances` (slug, name, label, distance, cutoff, fee, sort, bib_start, bib_pad) · `categories` (name, age_from, age_to) · `registrations` (first_name, last_name, distance_id, distance_name, age, gender `M|Z`, phone, category, consent, status `prijavljen|spreman`, created_at, bib, shirt, paid_at, paid_amount) · `settings` (key/value; `session_secret`) · `admin_users` (username NOCASE unique, password_hash, ver, must_change, role, created_at) · `content` (key/value; liste kao JSON) · `site_images` (key, base64 data) · `routes` (distance_id, gpx, points, km, gain, loss, lo, hi) · `albums` (year, title, cover_id) · `photos` (album_id, thumb, full – base64, w, h) · `photo_races` · `messages` (name, email, body, is_read, created_at).
+Tabele: `event` (jedan red, id=1: name, race_date, registration_open) · `distances` (slug, name, label, distance, cutoff, fee, sort, bib_start, bib_pad, visible) · `categories` (name, age_from, age_to) · `registrations` (first_name, last_name, distance_id, distance_name, age, gender `M|Z`, phone, category, consent, status `prijavljen|spreman`, created_at, bib, shirt, paid_at, paid_amount) · `settings` (key/value; `session_secret`) · `admin_users` (username NOCASE unique, password_hash, ver, must_change, role, created_at) · `content` (key/value; liste kao JSON) · `site_images` (key, base64 data) · `routes` (distance_id, gpx, points, km, gain, loss, lo, hi) · `albums` (year, title, cover_id) · `photos` (album_id, thumb, full – base64, w, h) · `photo_races` · `messages` (name, email, body, is_read, created_at).
 `login_attempts` (ip, who, at) · Indeksi: `idx_reg_bib` (jedinstven, parcijalni), `idx_photos_album`.
 **Ne postoje:** polje za email takmičara, istorija promena (audit log), arhiviranje poruka.
 Početno punjenje (samo pri prvom pokretanju): podrazumevane trke iz `site.ts`, kategorije, događaj, korisnik `admin` ako postoji secret `ADMIN_INITIAL_PASSWORD`.
@@ -152,7 +153,7 @@ Napomena: slike i fotografije su u D1 kao base64 (limit reda 2 MB); za veći bro
 
 ## 6. GitHub i Cloudflare [P ako nije drugačije označeno]
 
-- Repo: `https://github.com/Milos-Il/omoljacki-letnji-galop`, grane: `main` (produkcija), `backup-before-redesign` (rezervna kopija, **ne dirati**; nalazi se na `1f4a69c`, poslednjem funkcionalnom stanju pre redizajna), `new-branch` (nisam je ja pravio, poreklo nepoznato [?]).
+- Repo: `https://github.com/Milos-Il/omoljacki-letnji-galop`, grane: `main` (produkcija), `backup-before-public-redesign` (`5197039`, stanje pre redizajna javnog sajta, **ne dirati**), `backup-after-redesign` (**ne dirati**), `backup-before-redesign` (rezervna kopija, **ne dirati**; nalazi se na `1f4a69c`, poslednjem funkcionalnom stanju pre redizajna), `new-branch` (nisam je ja pravio, poreklo nepoznato [?]).
 - Cloudflare **Workers** (ne Pages) sa Git integracijom („Workers Builds"): build `npm run build`, deploy `npx wrangler deploy`, konfiguracija u `wrangler.jsonc` (ime `omoljacki-letnji-galop`, `nodejs_compat`, assets `./dist`, D1 binding `DB` → `galop-db`; ID baze je u fajlu). [K za podešavanje u Cloudflare panelu]
 - Svaki push na `main` pokreće build i objavu na `*.workers.dev`. Jednom je veza pukla; popravljeno ponovnim povezivanjem GitHub aplikacije u GitHub podešavanjima. [K]
 - Ako build padne, korisnik šalje poslednjih 20–30 linija loga (Cloudflare → Workers → Settings → Builds → Build history) ili Workers Logs.

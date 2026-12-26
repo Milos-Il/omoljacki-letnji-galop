@@ -1,0 +1,12 @@
+---
+/** Traka sa pozivom na prijavu. Zlatna je dok se u panelu ne postavi fotografija. */
+import RegisterButton from './RegisterButton.astro';
+import Trail from './Trail.astro';
+interface Props { title: string; image?: string }
+const { title, image = '' } = Astro.props;
+const photo = image.startsWith('/slika/');
+---
+<section class={`cta-gold${photo ? ' photo' : ''}`} style={photo ? `background-image:url(${image})` : undefined}>
+  <div class="container"><h2 class="display">{title}</h2><RegisterButton dark={!photo} /></div>
+  <Trail />
+</section>

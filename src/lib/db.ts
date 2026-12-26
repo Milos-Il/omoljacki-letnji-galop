@@ -6,7 +6,8 @@ export type State = {
   eventName: string;
   raceDate: string | null; // 'YYYY-MM-DDTHH:MM' (lokalno vreme trke) ili null = "Uskoro"
   registrationOpen: boolean;
-  races: Race[];
+  races: Race[]; // trke prikazane na sajtu
+  allRaces: Race[]; // i sakrivene (stara adresa trke, oznake u galeriji)
   count: number;
   live: boolean; // true kada se podaci čitaju iz baze
 };
@@ -40,6 +41,8 @@ const LATER = [
   'ALTER TABLE registrations ADD COLUMN paid_amount INTEGER',
   // Izabrana naslovna fotografija albuma (prazno = prva u albumu)
   'ALTER TABLE albums ADD COLUMN cover_id INTEGER',
+  // Trka se može sakriti sa sajta (0) bez brisanja prijava i staze. Postojeće trke ostaju vidljive.
+  'ALTER TABLE distances ADD COLUMN visible INTEGER NOT NULL DEFAULT 1',
   // Uloga korisnika panela: admin (sve) ili foto (samo Galerija). Postojeći nalozi ostaju administratori.
   "ALTER TABLE admin_users ADD COLUMN role TEXT NOT NULL DEFAULT 'admin'",
 ];
@@ -121,6 +124,7 @@ function fallbackState(): State {
     raceDate: site.raceDate,
     registrationOpen: site.registrationOpen,
     races: defaultRaces,
+    allRaces: defaultRaces,
     count: 0,
     live: false,
   };
@@ -132,7 +136,7 @@ export async function getState(db: any): Promise<State> {
     const ev = await db.prepare('SELECT name, race_date, registration_open FROM event WHERE id = 1').first();
     const ds = await db.prepare('SELECT * FROM distances ORDER BY sort, id').all();
     const cnt = await db.prepare('SELECT COUNT(*) AS n FROM registrations').first();
-    const races: Race[] = (ds.results as any[]).map((d, i) => ({
+    const allRaces: Race[] = (ds.results as any[]).map((d, i) => ({
       id: d.id,
       slug: d.slug,
       big: d.name,
@@ -141,12 +145,15 @@ export async function getState(db: any): Promise<State> {
       cutoff: d.cutoff,
       fee: d.fee != null ? `${d.fee} RSD` : null,
       pos: POS[i % POS.length],
+      visible: d.visible !== 0,
     }));
+    const races = allRaces.filter((r) => r.visible);
     return {
       eventName: ev?.name ?? `${site.name} ${site.year}`,
       raceDate: ev?.race_date ?? null,
-      registrationOpen: !!ev?.registration_open,
+      registrationOpen: !!ev?.registration_open && races.length > 0,
       races,
+      allRaces,
       count: cnt?.n ?? 0,
       live: true,
     };

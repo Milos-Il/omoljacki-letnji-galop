@@ -47,6 +47,14 @@ export function safeBack(v: string, fallback = '/dashboard'): string {
   return v.startsWith('/dashboard') && !v.startsWith('//') ? v : fallback;
 }
 
+/** Adresa iz panela: dozvoljene su strane sajta (/trke), #odeljak, http(s), mailto i tel. Sve ostalo (npr. javascript:) vraća prazno. */
+export function safeHref(v: string): string {
+  const s = v.trim();
+  if (/[\s\\<>"]/.test(s)) return '';
+  if (/^\/(?!\/)/.test(s) || /^#./.test(s) || /^(https?:\/\/[^/]|mailto:.|tel:.)/i.test(s)) return s;
+  return /^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(s) ? `https://${s}` : '';
+}
+
 /** Escapuje tekst za set:html, a novi red pretvara u <br>. */
 export function htmlText(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\r?\n/g, '<br />');

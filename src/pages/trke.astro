@@ -47,7 +47,7 @@ const schedule = lst('schedule_list');
         <div>
           <div class="eyebrow">{c('schedule_eyebrow')}</div>
           <h2 class="display h2">{c('schedule_title')}</h2>
-          <p style="font-size:16px;line-height:1.75;color:#444;margin-top:18px">{c('schedule_text')}</p>
+          <p style="font-size:16px;line-height:1.75;color:var(--text);margin-top:18px">{c('schedule_text')}</p>
           {c('schedule_note') && <p class="note" style="margin-top:14px">{c('schedule_note')}</p>}
         </div>
         <div>
@@ -59,7 +59,7 @@ const schedule = lst('schedule_list');
               </div>
               <div class="txt">
                 <h3 class="display">{t.time}</h3>
-                <p><strong style="color:#111">{t.title}</strong>{t.text && <><br />{t.text}</>}</p>
+                <p><strong style="color:var(--ink)">{t.title}</strong>{t.text && <><br />{t.text}</>}</p>
               </div>
             </div>
           ))}

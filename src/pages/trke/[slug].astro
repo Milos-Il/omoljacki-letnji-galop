@@ -6,10 +6,10 @@ import RaceCard from '../../components/RaceCard.astro';
 import { raceDetails, defaultDetail } from '../../data/content';
 
 const { slug } = Astro.params;
-const { races } = Astro.locals.state;
+const { races, allRaces } = Astro.locals.state;
 const included = Astro.locals.lst('races_included');
 const fmt = (n: number, d = 2) => Number(n).toFixed(d).replace('.', ',');
-const race = races.find((r) => r.slug === slug);
+const race = allRaces.find((r) => r.slug === slug);
 if (!race) return Astro.rewrite('/404');
 
 const db = (Astro.locals as any).runtime?.env?.DB;
@@ -49,7 +49,6 @@ const facts = [
     crumb={`Trke · ${race.big}`}
     title={`${esc(race.label || race.big)}<br />${esc(race.big)}`}
     text={d.intro}
-    bg="/img/hero-park.svg"
   />
 
   <section class="section">
@@ -57,8 +56,8 @@ const facts = [
       <div>
         <div class="eyebrow">Detalji trke</div>
         <h2 class="display h2">Sve što treba da znaš.</h2>
-        <p style="font-size:16px;line-height:1.75;color:#444;margin:20px 0 26px">{d.who}</p>
-        <RegisterButton />
+        <p style="font-size:16px;line-height:1.75;color:var(--text);margin:20px 0 26px">{d.who}</p>
+        {race.visible === false ? <p class="alert">Ova trka trenutno nije u ponudi.</p> : <RegisterButton race={race.slug} />}
         <p class="note" style="margin-top:14px">Datum, start i kotizacija biće objavljeni uskoro.</p>
       </div>
       <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">

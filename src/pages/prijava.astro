@@ -28,7 +28,7 @@ const errors: Record<string, string> = {
   invalid: 'Proveri unete podatke. Sva polja su obavezna.',
   phone: 'Broj telefona nije ispravan.',
   age: 'Unesi godine između 3 i 99.',
-  distance: 'Izabrana trka ne postoji.',
+  distance: 'Izabrana trka trenutno nije u ponudi. Izaberi drugu.',
   shirt: 'Izaberi veličinu majice.',
   consent: 'Za prijavu je potrebna saglasnost.',
   duplicate: 'Ovaj trkač je već prijavljen na ovu trku.',
@@ -59,7 +59,7 @@ const errors: Record<string, string> = {
           ) : (
             <p>Uputstvo za uplatu poslaćemo ti na broj telefona koji si ostavio.</p>
           )}
-          {c('signup_pay_note') && <p style="margin-top:12px;color:#444">{c('signup_pay_note')}</p>}
+          {c('signup_pay_note') && <p style="margin-top:12px;color:var(--text)">{c('signup_pay_note')}</p>}
           <a href="/prijava" class="btn btn-dark" style="margin-top:18px">Nova prijava</a>
         </div>
         </>

@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import CtaBand from '../components/CtaBand.astro';
 import PageHero from '../components/PageHero.astro';
-import RegisterButton from '../components/RegisterButton.astro';
 import { htmlText, initials, TEAM_COLORS } from '../lib/util';
 
 const { c, img, lst } = Astro.locals;
@@ -25,8 +25,8 @@ const team = lst('about_team');
         <div class="eyebrow">{c('about_who_eyebrow')}</div>
         <h2 class="display h2">{c('about_who_title')}</h2>
         <p style="font-size:16px;line-height:1.75;font-weight:500;margin:20px 0 14px">{c('about_who_p1')}</p>
-        <p style="font-size:16px;line-height:1.75;color:#444;margin-bottom:14px">{c('about_who_p2')}</p>
-        <p style="font-size:16px;line-height:1.75;color:#444">{c('about_who_p3')}</p>
+        <p style="font-size:16px;line-height:1.75;color:var(--text);margin-bottom:14px">{c('about_who_p2')}</p>
+        <p style="font-size:16px;line-height:1.75;color:var(--text)">{c('about_who_p3')}</p>
       </div>
       <div class="about-photo" style={`height:480px;background-image:url(${img('about_photo_img')})`} role="img" aria-label="Trkači na stazi"></div>
     </div>
@@ -103,14 +103,5 @@ const team = lst('about_team');
     </div>
   </section>
 
-  <section class="section-tight">
-    <div class="container">
-      <div class="strip" style={`background-image:url(${img('home_strip_img')})`}>
-        <div class="in">
-          <h2 class="display">{c('about_strip_title')}</h2>
-          <RegisterButton />
-        </div>
-      </div>
-    </div>
-  </section>
+  <CtaBand title={c('about_strip_title')} image={img('home_strip_img')} />
 </Base>

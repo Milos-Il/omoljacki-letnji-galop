@@ -2,21 +2,24 @@
 interface Props {
   label?: string;
   small?: boolean;
+  dark?: boolean; // tamno dugme na zlatnoj podlozi
+  race?: string; // slug trke koja se odmah bira u obrascu
   class?: string;
 }
-const { label = 'Prijavi se', small = false, class: extra = '' } = Astro.props;
-const cls = `btn btn-gold${small ? ' btn-sm' : ''} ${extra}`.trim();
-const open = Astro.locals.state?.registrationOpen ?? false;
+const { c, state } = Astro.locals;
+const { label = c('btn_signup'), small = false, dark = false, race, class: extra = '' } = Astro.props;
+const cls = `btn ${dark ? 'btn-dark' : 'btn-gold'}${small ? ' btn-sm' : ''} ${extra}`.trim();
+const open = state?.registrationOpen ?? false;
 ---
 
 {
   open ? (
-    <a href="/prijava" class={cls}>
+    <a href={race ? `/prijava?trka=${encodeURIComponent(race)}` : '/prijava'} class={cls}>
       {label}
-      <i class="ti ti-arrow-right" aria-hidden="true" />
+      {!small && <i class="ti ti-arrow-right" aria-hidden="true" />}
     </a>
   ) : (
-    <span class={`${cls} is-disabled`} aria-disabled="true" title="Prijave uskoro">
+    <span class={`${cls} is-disabled`} aria-disabled="true" title={c('btn_signup_closed')}>
       <i class="ti ti-lock" aria-hidden="true" />
       {label}
     </span>

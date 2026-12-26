@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { FIELDS, PAGES } from '../../../data/fields';
-import { int, str } from '../../../lib/util';
+import { int, safeHref, str } from '../../../lib/util';
 
 export const POST: APIRoute = async ({ request, locals, redirect }) => {
   const db = (locals as any).runtime?.env?.DB;
@@ -45,6 +45,11 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
           continue;
         }
         row[col.k] = typeof raw === 'string' ? raw.replace(/\r\n/g, '\n').trim().slice(0, col.type === 'textarea' ? 600 : 200) : '';
+      }
+      for (const col of cols.filter((x) => x.type === 'link')) {
+        const href = safeHref(row[col.k]);
+        if (row[cols[0].k] && !href && (row[col.k] || col.req)) return back('err=link');
+        row[col.k] = href;
       }
       if (row[cols[0].k]) out.push(row);
     }

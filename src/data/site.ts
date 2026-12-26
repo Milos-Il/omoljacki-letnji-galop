@@ -5,22 +5,13 @@ export const site = {
   name: 'Omoljački letnji galop',
   edition: 4,
   year: 2027,
-  location: 'Omoljica, Pančevo',
   // ISO datum, npr. '2027-07-17T10:00:00+02:00'. Dok je null, sajt prikazuje "Uskoro".
   raceDate: null as string | null,
   // Kada admin otvori prijave, ovo postaje true (kasnije iz baze).
   registrationOpen: false,
-  email: 'info@sajt.rs',
-  phone: '+381 6x xxx xxxx',
-  instagram: 'omo_letnji_galop',
-  social: {
-    instagram: 'https://instagram.com/omo_letnji_galop',
-    facebook: 'https://facebook.com',
-    tiktok: 'https://tiktok.com',
-    youtube: 'https://youtube.com',
-  },
 };
 
+// Početni meni i linkovi u futeru. Menjaju se u panelu: Sadržaj → Opšte.
 export const nav = [
   { href: '/', label: 'Početna' },
   { href: '/o-nama', label: 'O nama' },
@@ -28,7 +19,15 @@ export const nav = [
   { href: '/nagrade', label: 'Nagrade' },
   { href: '/rezultati', label: 'Rezultati' },
   { href: '/galerija', label: 'Galerija' },
-  { href: '/kontakt', label: 'Kontaktirajte nas' },
+  { href: '/kontakt', label: 'Kontakt' },
+];
+
+export const footerLinks = [
+  { href: '/#startni-paket', label: 'Startni paket' },
+  { href: '/kontakt#povratne-informacije', label: 'Povratne informacije' },
+  { href: '/postani-partner', label: 'Postani partner' },
+  { href: '/pravila', label: 'Pravila trke' },
+  { href: '/privatnost', label: 'Politika privatnosti' },
 ];
 
 export type Race = {
@@ -40,6 +39,7 @@ export type Race = {
   cutoff: string;
   fee: string | null; // null = "Uskoro"
   pos: string; // pozicija placeholder slike
+  visible?: boolean; // false = sakrivena sa sajta
 };
 
 export const races: Race[] = [

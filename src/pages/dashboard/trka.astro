@@ -62,7 +62,7 @@ if (db) {
           <tbody>
             {distances.map((d, i) => (
               <tr>
-                <td class="ttl"><span class="race-chip"><span class="dot" style={`background:${raceColor(i)}`}></span>{d.name}</span></td>
+                <td class="ttl"><span class="race-chip"><span class="dot" style={`background:${raceColor(i)}`}></span>{d.name}</span>{d.visible === 0 && <span class="ui-badge hid"><i class="ti ti-eye-off" aria-hidden="true"></i>Sakrivena</span>}</td>
                 <td data-l="Opis">{d.label || '—'}</td>
                 <td data-l="Distanca">{d.distance || '—'}</td>
                 <td data-l="Vreme završetka">{d.cutoff || '—'}</td>

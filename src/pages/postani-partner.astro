@@ -13,7 +13,7 @@ const benefits = lst('partners_benefits');
     <div class="container">
       <div class="eyebrow">{c('partners_eyebrow')}</div>
       <h2 class="display h2">{c('partners_title')}</h2>
-      <p style="font-size:17px;line-height:1.75;color:#444;max-width:760px;margin:18px 0 32px">{c('partners_text')}</p>
+      <p style="font-size:17px;line-height:1.75;color:var(--text);max-width:760px;margin:18px 0 32px">{c('partners_text')}</p>
       <div class="grid grid-230" style="gap:14px">
         {benefits.map((b) => (
           <div class="pill">
@@ -34,7 +34,7 @@ const benefits = lst('partners_benefits');
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <a href="/kontakt" class="btn btn-dark">Kontaktirajte nas</a>
-          <a href={`mailto:${c('site_email')}`} class="btn">{c('site_email')}</a>
+          {c('site_email') && <a href={`mailto:${c('site_email')}`} class="btn">{c('site_email')}</a>}
         </div>
       </div>
     </div>

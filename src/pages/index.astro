@@ -1,6 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
+import CtaBand from '../components/CtaBand.astro';
 import RegisterButton from '../components/RegisterButton.astro';
+import Trail from '../components/Trail.astro';
+import Wave from '../components/Wave.astro';
 import Countdown from '../components/Countdown.astro';
 import RaceCard from '../components/RaceCard.astro';
 import { formatRaceDate } from '../lib/util';
@@ -16,15 +19,18 @@ const pack = lst('home_pack');
   <section class="hero hero-home" style={`background-image:url(${img('home_hero_img')})`}>
     <div class="container">
       <div class="hero-meta">
-        Datum: {dateLabel} <span class="dot"></span> {c('site_location')}
+        <span><i class="ti ti-calendar" aria-hidden="true"></i>{dateLabel}</span>
+        {c('site_location') && <span><i class="ti ti-map-pin" aria-hidden="true"></i>{c('site_location')}</span>}
       </div>
       <h1 class="display hero-title-xl">Omoljački<br />letnji galop</h1>
       <p class="lead">{c('home_hero_lead')}</p>
       <div class="hero-cta">
         <RegisterButton />
-        {!state.registrationOpen && <small>Prijave uskoro</small>}
+        {!state.registrationOpen && <small>{c('btn_signup_closed')}</small>}
       </div>
     </div>
+    <Trail />
+    <Wave />
   </section>
 
   <section class="section">
@@ -93,16 +99,7 @@ const pack = lst('home_pack');
     </div>
   </section>
 
-  <section class="section-tight">
-    <div class="container">
-      <div class="strip" style={`background-image:url(${img('home_strip_img')})`}>
-        <div class="in">
-          <h2 class="display">{c('home_strip_title')}</h2>
-          <RegisterButton />
-        </div>
-      </div>
-    </div>
-  </section>
+  <CtaBand title={c('home_strip_title')} image={img('home_strip_img')} />
 
   <section class="awards" id="nagrade" style={`background-image:url(${img('home_awards_img')})`}>
     <div class="container">

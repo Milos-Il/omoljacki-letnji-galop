@@ -1,50 +1,45 @@
 ---
-import { nav, site } from '../data/site';
+import { safeHref } from '../lib/util';
 import RegisterButton from './RegisterButton.astro';
 
-const icons: Record<string, string> = { '/': 'home-2', '/o-nama': 'users-group', '/trke': 'run', '/nagrade': 'trophy', '/rezultati': 'list-numbers', '/galerija': 'photo', '/kontakt': 'mail' };
+const { c, img, lst } = Astro.locals;
+const nav = lst('site_nav').map((n) => ({ label: n.label, href: safeHref(n.href ?? '') })).filter((n) => n.label && n.href);
+const brand = c('site_brand').split('\n');
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isActive = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'));
 ---
 
 <header class="site-header" id="site-header">
   <div class="inner">
-    <a href="/" class="brand" aria-label={site.name}>
-      <img src="/logo-white.png" alt="" width="44" height="44" />
-      <span class="display">Omoljački<br />letnji galop</span>
+    <a href="/" class="brand" aria-label={brand.join(' ')}>
+      <img src={img('site_logo')} alt="" width="56" height="56" />
+      <span class="display">{brand.map((b) => <span>{b}</span>)}</span>
     </a>
-
     <nav class="main-nav" aria-label="Glavni meni">
-      {nav.map((item) => <a href={item.href} class={isActive(item.href) ? 'active' : ''}>{item.label}</a>)}
+      {nav.map((n) => <a href={n.href} class={isActive(n.href) ? 'active' : ''} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a>)}
     </nav>
-
     <div class="header-actions">
       <RegisterButton small />
-      <button class="menu-btn" id="menu-open" aria-label="Otvori meni" aria-expanded="false">
+      <button type="button" class="menu-btn" id="menu-open" aria-label="Otvori meni" aria-expanded="false" aria-controls="mobile-menu">
         <i class="ti ti-menu-2" aria-hidden="true"></i>
       </button>
     </div>
   </div>
 </header>
 
-<div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Meni" inert>
   <div class="mm-backdrop" id="mm-backdrop"></div>
   <div class="mm-panel">
     <div class="top">
-      <a href="/" class="brand">
-        <img src="/logo-white.png" alt="" width="40" height="40" />
-        <span class="display">Omoljački<br />letnji galop</span>
+      <a href="/" class="brand" aria-label={brand.join(' ')}>
+        <img src={img('site_logo_light')} alt="" width="52" height="52" loading="lazy" />
+        <span class="display">{brand.map((b) => <span>{b}</span>)}</span>
       </a>
-      <button class="menu-btn" id="menu-close" aria-label="Zatvori meni">
-        <i class="ti ti-x" aria-hidden="true"></i>
-      </button>
+      <button type="button" class="menu-btn" id="menu-close" aria-label="Zatvori meni"><i class="ti ti-x" aria-hidden="true"></i></button>
     </div>
     <nav aria-label="Mobilni meni">
-      {nav.map((item, i) => (
-        <a href={item.href} class={isActive(item.href) ? 'active' : ''} style={`--i:${i}`}>
-          <i class={`ti ti-${icons[item.href] ?? 'point'}`} aria-hidden="true"></i>
-          <span>{item.label}</span>
-        </a>
+      {nav.map((n) => (
+        <a href={n.href} class={isActive(n.href) ? 'active' : ''} aria-current={isActive(n.href) ? 'page' : undefined}><span>{n.label}</span><i class="ti ti-chevron-right" aria-hidden="true"></i></a>
       ))}
     </nav>
     <div class="mm-cta"><RegisterButton /></div>
@@ -52,28 +47,35 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
 </div>
 
 <script>
-  const header = document.getElementById('site-header');
+  const root = document.documentElement;
+  const nav = document.querySelector<HTMLElement>('.main-nav');
   const menu = document.getElementById('mobile-menu');
   const openBtn = document.getElementById('menu-open');
   const closeBtn = document.getElementById('menu-close');
 
-  // Providan na vrhu; posle skrolovanja za visinu hedera postaje crn.
-  function onScroll() {
-    if (!header) return;
-    header.classList.toggle('scrolled', window.scrollY > header.offsetHeight);
+  // Ako stavke (npr. dodate u panelu) ne staju u jedan red, prelazi se na dugme za meni.
+  function fit() {
+    if (!nav) return;
+    root.classList.remove('nav-compact');
+    const a = nav.firstElementChild?.getBoundingClientRect(), z = nav.lastElementChild?.getBoundingClientRect();
+    if (a && z && z.right - a.left > nav.clientWidth + 1) root.classList.add('nav-compact');
+    if (menu?.classList.contains('open') && openBtn && !openBtn.offsetWidth) setMenu(false);
   }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-
   function setMenu(open: boolean) {
-    menu?.classList.toggle('open', open);
-    menu?.setAttribute('aria-hidden', String(!open));
+    if (!menu) return;
+    menu.classList.toggle('open', open);
+    menu.inert = !open;
+    document.querySelectorAll<HTMLElement>('body > header, body > main, body > footer').forEach((el) => { el.inert = open; });
     openBtn?.setAttribute('aria-expanded', String(open));
     document.body.style.overflow = open ? 'hidden' : '';
+    (open ? closeBtn : openBtn)?.focus();
   }
+  fit();
+  window.addEventListener('resize', fit);
+  document.fonts?.ready.then(fit);
   openBtn?.addEventListener('click', () => setMenu(true));
   closeBtn?.addEventListener('click', () => setMenu(false));
   document.getElementById('mm-backdrop')?.addEventListener('click', () => setMenu(false));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
-  menu?.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu?.classList.contains('open')) setMenu(false); });
+  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
 </script>

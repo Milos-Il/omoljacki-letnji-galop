@@ -827,6 +827,14 @@ dialog#g-view.modal { width: min(96vw, 1100px); overflow: hidden; }
   body.has-side.solo { padding-bottom: env(safe-area-inset-bottom); } .solo .toast { bottom: calc(16px + env(safe-area-inset-bottom)); }
 }
 
+/* Trka: prekidač „Prikaži na sajtu“ i oznaka sakrivene trke */
+.f .switch.vis { margin-top: 18px; }
+.ui-badge.hid { display: flex; width: max-content; margin-top: 6px; }
+
+/* Logo u editoru sadržaja: ceo, na podlozi na kojoj se prikazuje */
+.cf-img .img-prev.logo { background-size: contain; background-repeat: no-repeat; background-position: center; background-color: #fff; }
+.cf-img .img-prev.logo.on-dark { background-color: #07343B; }
+
 /* ---------- Gore desno: zvonce i meni korisnika ---------- */
 .ubar { position: absolute; z-index: 35; top: 26px; right: max(32px, calc((100vw - 1968px) / 2 + 32px)); display: flex; align-items: center; gap: 8px; }
 .ub { position: relative; }

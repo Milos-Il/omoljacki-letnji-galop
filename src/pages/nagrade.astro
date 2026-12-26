@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import CtaBand from '../components/CtaBand.astro';
 import PageHero from '../components/PageHero.astro';
-import RegisterButton from '../components/RegisterButton.astro';
 import { htmlText } from '../lib/util';
 
 const { c, img, lst } = Astro.locals;
@@ -33,14 +33,5 @@ const awardsList = lst('awards_list');
     </div>
   </section>
 
-  <section class="section-tight">
-    <div class="container">
-      <div class="strip" style={`background-image:url(${img('home_strip_img')})`}>
-        <div class="in">
-          <h2 class="display">{c('home_strip_title')}</h2>
-          <RegisterButton />
-        </div>
-      </div>
-    </div>
-  </section>
+  <CtaBand title={c('home_strip_title')} image={img('home_strip_img')} />
 </Base>

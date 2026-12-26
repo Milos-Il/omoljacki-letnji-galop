@@ -4,7 +4,14 @@ import PageHero from '../components/PageHero.astro';
 
 const { c, img, lst } = Astro.locals;
 const faq = lst('contact_faq');
-const ig = c('site_instagram');
+const ig = c('site_instagram').replace(/^@/, '');
+// Prazni podaci iz panela se ne prikazuju.
+const contacts = [
+  { icon: 'mail', t: 'E-pošta', v: c('site_email'), href: `mailto:${c('site_email')}` },
+  { icon: 'phone', t: 'Telefon', v: c('site_phone'), href: `tel:${c('site_phone').replace(/[^\d+]/g, '')}` },
+  { icon: 'brand-instagram', t: 'Instagram', v: ig && `@${ig}`, href: `https://instagram.com/${encodeURIComponent(ig)}` },
+  { icon: 'map-pin', t: 'Lokacija', v: c('site_location'), href: '' },
+].filter((x) => x.v);
 
 const sent = Astro.url.searchParams.get('sent');
 const err = Astro.url.searchParams.get('err');
@@ -16,22 +23,12 @@ const err = Astro.url.searchParams.get('err');
   <section class="section">
     <div class="container grid grid-280" style="align-items:start">
       <div class="grid" style="gap:14px">
-        <div class="pill">
-          <div class="icon-box"><i class="ti ti-mail" aria-hidden="true"></i></div>
-          <div><div class="t">E-pošta</div><div class="s"><a href={`mailto:${c('site_email')}`}>{c('site_email')}</a></div></div>
-        </div>
-        <div class="pill">
-          <div class="icon-box"><i class="ti ti-phone" aria-hidden="true"></i></div>
-          <div><div class="t">Telefon</div><div class="s">{c('site_phone')}</div></div>
-        </div>
-        <div class="pill">
-          <div class="icon-box"><i class="ti ti-brand-instagram" aria-hidden="true"></i></div>
-          <div><div class="t">Instagram</div><div class="s"><a href={`https://instagram.com/${ig}`}>@{ig}</a></div></div>
-        </div>
-        <div class="pill">
-          <div class="icon-box"><i class="ti ti-map-pin" aria-hidden="true"></i></div>
-          <div><div class="t">Lokacija</div><div class="s">{c('site_location')}</div></div>
-        </div>
+        {contacts.map((x) => (
+          <div class="pill">
+            <div class="icon-box"><i class={`ti ti-${x.icon}`} aria-hidden="true"></i></div>
+            <div><div class="t">{x.t}</div><div class="s">{x.href ? <a href={x.href}>{x.v}</a> : x.v}</div></div>
+          </div>
+        ))}
       </div>
 
       <div id="povratne-informacije">

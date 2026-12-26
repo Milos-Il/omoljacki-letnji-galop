@@ -31,7 +31,7 @@ export const POST: APIRoute = async ({ request, locals, redirect, cookies, url }
   if (sizes.length && !sizes.includes(shirt)) return fail('shirt');
   if (str(fd, 'consent') !== 'on') return fail('consent');
 
-  const dist = await db.prepare('SELECT id, name, fee FROM distances WHERE id = ?').bind(distanceId).first();
+  const dist = await db.prepare('SELECT id, name, fee FROM distances WHERE id = ? AND visible = 1').bind(distanceId).first();
   if (!dist) return fail('distance');
 
   const dup = await db

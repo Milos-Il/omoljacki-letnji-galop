@@ -21,7 +21,7 @@ const photos: any[] = (
 ).results;
 
 const used = new Set(photos.flatMap((p) => p.races.split(',').filter(Boolean)));
-const races = Astro.locals.state.races.filter((r) => r.id != null && used.has(String(r.id)));
+const races = Astro.locals.state.allRaces.filter((r) => r.id != null && used.has(String(r.id)));
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 ---
 

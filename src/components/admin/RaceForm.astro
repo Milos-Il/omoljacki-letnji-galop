@@ -18,6 +18,9 @@ const k = d ? `d${d.id}` : 'dn';
     <div><label for={`${k}-b`}>Početni startni broj</label><input id={`${k}-b`} name="bib_start" inputmode="numeric" value={d ? fmtBib(d.bib_start, d.bib_pad) : ''} placeholder="npr. 1000 ili 0001" maxlength="7" /></div>
     <div><label for={`${k}-s`}>Redosled</label><input id={`${k}-s`} name="sort" inputmode="numeric" value={d?.sort ?? 10} maxlength="4" /></div>
   </div>
+  <input type="hidden" name="vis_set" value="1" />
+  <label class="switch vis"><input type="checkbox" name="visible" checked={d ? d.visible !== 0 : true} /><span>Prikaži na sajtu</span></label>
+  <p class="hint">Isključena trka se ne nudi na sajtu ni u obrascu za prijavu. Postojeće prijave, staza i stranica trke ostaju sačuvane.</p>
   <p class="hint">
     Kotizacija: 0 znači besplatna trka, a prazno da još nije određena. Prijavljeni dobijaju prvi slobodan broj od početnog naviše; može i sa nulama (0001).
     {regs > 0 && ` Na ovu trku je prijavljeno: ${regs}. Ako promeniš početni broj, svi njihovi brojevi se pomeraju za istu razliku.`}

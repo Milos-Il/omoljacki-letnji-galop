@@ -1,72 +1,59 @@
 ---
-import { site } from '../data/site';
+import { safeHref } from '../lib/util';
+import Trail from './Trail.astro';
 
-const { c } = Astro.locals;
-const ig = c('site_instagram');
-
-const year = new Date().getFullYear();
-const thumbs = [
-  { img: '/img/hero-park.svg', pos: '10% 70%' },
-  { img: '/img/rain.svg', pos: 'center' },
-  { img: '/img/hero-park.svg', pos: '90% 55%' },
-  { img: '/img/strip.svg', pos: 'center' },
-  { img: '/img/hero-park.svg', pos: '50% 60%' },
-  { img: '/img/road.svg', pos: 'center' },
-];
+const { c, img, lst, state } = Astro.locals;
+const links = (key: string) => lst(key).map((n) => ({ label: n.label, href: safeHref(n.href ?? '') })).filter((n) => n.label && n.href);
+const cols = [
+  { title: c('footer_nav_title'), items: links('site_nav') },
+  // Trke se uzimaju iz sistema, pa se dodata ili sakrivena trka odmah vidi i ovde.
+  { title: c('footer_races_title'), items: state.races.map((r) => ({ label: r.label || r.big, href: `/trke/${r.slug}` })) },
+  { title: c('footer_links_title'), items: links('footer_links') },
+].filter((x) => x.items.length);
+const brand = c('site_brand').split('\n');
+const email = c('site_email'), phone = c('site_phone'), ig = c('site_instagram').replace(/^@/, '');
+const social = [
+  { icon: 'instagram', name: 'Instagram', href: ig && `https://instagram.com/${encodeURIComponent(ig)}` },
+  { icon: 'facebook', name: 'Facebook', href: safeHref(c('site_facebook')) },
+  { icon: 'tiktok', name: 'TikTok', href: safeHref(c('site_tiktok')) },
+  { icon: 'youtube', name: 'YouTube', href: safeHref(c('site_youtube')) },
+].filter((s) => s.href);
 ---
 
 <footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
-      <div>
-        <div class="footer-brand">
-          <img src="/logo-white.png" alt="" width="52" height="52" />
-          <span class="display">Omoljački<br />letnji galop</span>
-        </div>
-        <div class="footer-addr display" style="font-size:15px;">{c('site_location')}</div>
-        <div class="footer-contact">
-          <a href={`mailto:${c('site_email')}`}>{c('site_email')}</a><br />
-          <a href={`tel:${c('site_phone').replace(/\s/g, '')}`}>{c('site_phone')}</a>
-        </div>
-        <div class="socials">
-          <a href={`https://instagram.com/${ig}`} aria-label="Instagram"><i class="ti ti-brand-instagram"></i></a>
-          <a href={c('site_facebook')} aria-label="Facebook"><i class="ti ti-brand-facebook"></i></a>
-          <a href={c('site_tiktok')} aria-label="TikTok"><i class="ti ti-brand-tiktok"></i></a>
-          <a href={c('site_youtube')} aria-label="YouTube"><i class="ti ti-brand-youtube"></i></a>
-        </div>
-      </div>
-
-      <div class="footer-col">
-        <h4>Istraži</h4>
-        <a href="/o-nama">O nama</a>
-        <a href="/trke">Sve trke</a>
-        <a href="/trke">5 km</a>
-        <a href="/trke">10 km</a>
-        <a href="/trke">21 km</a>
-        <a href="/trke">Dečija trka</a>
-        <a href="/#startni-paket">Startni paket</a>
-        <a href="/rezultati">Rezultati</a>
-        <a href="/galerija">Galerija</a>
-      </div>
-
-      <div class="footer-col">
-        <h4>Brzi linkovi</h4>
-        <a href="/nagrade">Nagrade</a>
-        <a href="/kontakt">Kontakt</a>
-        <a href="/kontakt#povratne-informacije">Povratne informacije</a>
-        <a href="/postani-partner">Postani partner</a>
-        <a href="/pravila">Pravila trke</a>
-        <a href="/privatnost">Politika privatnosti</a>
-      </div>
-
-      <div class="footer-col">
-        <h4>Prati nas na Instagramu<br />@{ig}</h4>
-        <div class="insta-grid">
-          {thumbs.map((t) => <div style={`background-image:url(${t.img});background-position:${t.pos}`} />)}
-        </div>
+      <a href="/" class="footer-brand" aria-label={brand.join(' ')}>
+        <img src={img('site_logo_light')} alt="" width="84" height="84" loading="lazy" />
+        <span class="display">{brand.map((b) => <span>{b}</span>)}</span>
+      </a>
+      {cols.map((col) => (
+        <details class="footer-col" open>
+          <summary>{col.title}<i class="ti ti-chevron-down" aria-hidden="true"></i></summary>
+          <ul>{col.items.map((i) => <li><a href={i.href}>{i.label}</a></li>)}</ul>
+        </details>
+      ))}
+      <div class="footer-col footer-contact">
+        <h2>{c('footer_contact_title')}</h2>
+        <ul>
+          {email && <li><a href={`mailto:${email}`}><i class="ti ti-mail" aria-hidden="true"></i>{email}</a></li>}
+          {phone && <li><a href={`tel:${phone.replace(/[^\d+]/g, '')}`}><i class="ti ti-phone" aria-hidden="true"></i>{phone}</a></li>}
+          {c('site_location') && <li><i class="ti ti-map-pin" aria-hidden="true"></i>{c('site_location')}</li>}
+        </ul>
+        {social.length > 0 && <div class="socials">{social.map((s) => <a href={s.href} aria-label={s.name} title={s.name}><i class={`ti ti-brand-${s.icon}`} aria-hidden="true"></i></a>)}</div>}
       </div>
     </div>
-
-    <div class="footer-bottom">© {year} {site.name}. {c('site_tagline')}</div>
+    <div class="footer-bottom">© {new Date().getFullYear()} {brand.join(' ')}{c('site_tagline') && `. ${c('site_tagline')}`}</div>
   </div>
+  <Trail />
 </footer>
+
+<script>
+  // Na telefonu su kolone futera sklopljene, na širem ekranu uvek otvorene.
+  const wide = window.matchMedia('(min-width: 768px)');
+  const cols = document.querySelectorAll<HTMLDetailsElement>('.site-footer details');
+  const sync = () => cols.forEach((d) => { d.open = wide.matches; });
+  sync();
+  wide.addEventListener('change', sync);
+  cols.forEach((d) => d.querySelector('summary')?.addEventListener('click', (e) => { if (wide.matches) e.preventDefault(); }));
+</script>
