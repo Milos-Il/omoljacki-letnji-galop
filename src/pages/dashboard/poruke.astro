@@ -1,29 +1,73 @@
 ---
+import EmptyState from '../../components/admin/EmptyState.astro';
 import PageHeader from '../../components/admin/PageHeader.astro';
 import Admin from '../../layouts/Admin.astro';
-import { formatDbDate } from '../../lib/util';
+import { formatLocal, initials, toLocal } from '../../lib/util';
 
 const db = (Astro.locals as any).runtime?.env?.DB;
-const messages: any[] = db ? (await db.prepare('SELECT * FROM messages ORDER BY id DESC LIMIT 200').all()).results : [];
+const MAX = 1000;
+const messages: any[] = db ? (await db.prepare('SELECT id, name, email, body, is_read, created_at FROM messages ORDER BY id DESC LIMIT ?').bind(MAX).all()).results : [];
+const today = toLocal(new Date().toISOString().slice(0, 19)).slice(0, 10);
+// Danas samo vreme, inače datum.
+const short = (s: string) => (toLocal(s).slice(0, 10) === today ? toLocal(s).slice(11) : formatLocal(s).slice(0, 11));
+const TONES = ['#194D2B', '#347A40', '#8A5A00', '#B45309', '#1D5FA8', '#6B4E9B', '#0B6E68'];
+const tone = (s: string) => TONES[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % TONES.length];
+const unread = messages.filter((m) => !m.is_read).length;
 ---
 
 <Admin title="Poruke" active="poruke">
-  <PageHeader title="Poruke" subtitle="Poruke i upiti posetilaca sajta" icon="message-circle" />
+  <PageHeader title="Poruke" subtitle="Poruke i upiti posetilaca sajta" icon="message-circle">
+    <a href="/dashboard/poruke" class="btn" id="mx-reload"><i class="ti ti-refresh" aria-hidden="true"></i>Osveži</a>
+  </PageHeader>
   {!db && <div class="msg err">Baza nije povezana.</div>}
-  {db && messages.length === 0 && <div class="msg">Još nema poruka sa kontakt forme.</div>}
-  {
-    messages.map((m) => (
-      <div class={`msgbox${m.is_read ? '' : ' unread'}`}>
-        <div class="meta">
-          <strong>{m.name}</strong> · <a href={`mailto:${m.email}`}>{m.email}</a> · {formatDbDate(m.created_at)}
+
+  <div class="mx" id="mx">
+    <section class="card mx-list" aria-label="Lista poruka">
+      <div class="mx-top">
+        <input type="search" id="mx-q" placeholder="Pretraži poruke…" aria-label="Pretraži poruke" autocomplete="off" />
+        <div class="seg" role="group" aria-label="Prikaz" id="mx-f">
+          <button type="button" data-f="" class="on" aria-pressed="true">Sve (<span data-n="all">{messages.length}</span>)</button>
+          <button type="button" data-f="new" aria-pressed="false">Nove (<span data-n="new">{unread}</span>)</button>
+          <button type="button" data-f="read" aria-pressed="false">Pročitane (<span data-n="read">{messages.length - unread}</span>)</button>
         </div>
-        <div class="body">{m.body}</div>
-        <form method="post" action="/api/admin/message" style="display:flex;gap:6px">
-          <input type="hidden" name="id" value={m.id} />
-          {!m.is_read && <button type="submit" name="action" value="read" class="btn dark sm">Označi kao pročitano</button>}
-          <button type="submit" name="action" value="delete" class="btn red sm" data-confirm="Obrisati poruku?">Obriši</button>
-        </form>
       </div>
-    ))
-  }
+      <ul>
+        {messages.map((m) => (
+          <li data-id={m.id} class={m.is_read ? '' : 'new'}>
+            <a href={`#p${m.id}`}>
+              <span class="av" style={`background:${tone(m.name)}`} aria-hidden="true">{initials(m.name)}</span>
+              <span class="tx"><strong>{m.name}</strong><span>{m.body.slice(0, 140)}</span></span>
+              <span class="mt"><time>{short(m.created_at)}</time><b class="dot-new">Nova</b></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div id="mx-none" hidden={messages.length > 0}><EmptyState icon="mail" title={messages.length ? 'Nema takvih poruka' : 'Još nema poruka'} text={messages.length ? undefined : 'Ovde stižu poruke sa kontakt forme na sajtu.'} /></div>
+      {messages.length === MAX && <p class="hint">Prikazano je poslednjih {MAX} poruka.</p>}
+    </section>
+
+    <section class="card mx-view" aria-label="Izabrana poruka" tabindex="-1">
+      <div class="mx-empty"><EmptyState icon="mail-opened" title="Izaberi poruku" text="Kad je otvoriš, označava se kao pročitana." /></div>
+      {messages.map((m) => (
+        <article id={`msg-${m.id}`} hidden data-s={`${m.name} ${m.email} ${m.body}`.toLowerCase()}>
+          <button type="button" class="btn sm mx-back"><i class="ti ti-arrow-left" aria-hidden="true"></i>Sve poruke</button>
+          <header>
+            <span class="av" style={`background:${tone(m.name)}`} aria-hidden="true">{initials(m.name)}</span>
+            <div>
+              <h2>{m.name}</h2>
+              <p><i class="ti ti-mail" aria-hidden="true"></i><a href={`mailto:${m.email}`}>{m.email}</a><button type="button" class="mx-copy" data-copy={m.email} aria-label="Kopiraj e-adresu" title="Kopiraj"><i class="ti ti-copy" aria-hidden="true"></i></button></p>
+              <p><i class="ti ti-calendar" aria-hidden="true"></i>{formatLocal(m.created_at)}</p>
+            </div>
+          </header>
+          <div class="body">{m.body}</div>
+          <div class="mx-act">
+            <button type="button" class="btn mx-unread"><i class="ti ti-mail" aria-hidden="true"></i>Vrati u nove</button>
+            <button type="button" class="btn red mx-del"><i class="ti ti-trash" aria-hidden="true"></i>Obriši</button>
+          </div>
+        </article>
+      ))}
+    </section>
+  </div>
 </Admin>
+
+<script is:inline src="/js/adminporuke.js?v=1" defer data-keep></script>

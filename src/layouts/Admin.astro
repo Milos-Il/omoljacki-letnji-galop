@@ -96,7 +96,7 @@ const err = Astro.url.searchParams.get('err');
                 </div>
               </details>
               <a href="/dashboard/galerija" class={active === 'galerija' ? 'on' : ''} aria-current={cur('galerija')}><i class="ti ti-photo"></i><span>Galerija</span></a>
-              <a href="/dashboard/poruke" class={active === 'poruke' ? 'on' : ''} aria-current={cur('poruke')}><i class="ti ti-message"></i><span>Poruke</span>{unread > 0 && <b class="nbadge">{unread}</b>}</a>
+              <a href="/dashboard/poruke" class={active === 'poruke' ? 'on' : ''} aria-current={cur('poruke')}><i class="ti ti-message"></i><span>Poruke</span><b class="nbadge js-unread" hidden={unread === 0}>{unread}</b></a>
               <a href="/dashboard/korisnici" class={active === 'korisnici' ? 'on' : ''} aria-current={cur('korisnici')}><i class="ti ti-user-cog"></i><span>Korisnici</span></a>
               <div class="nav-bottom">
                 <a href="/" target="_blank" rel="noopener"><i class="ti ti-external-link"></i><span>Sajt</span></a>
@@ -137,7 +137,7 @@ const err = Astro.url.searchParams.get('err');
           {bottom.map(([key, href, icon, label]) => (
             <a href={href} class={active === key ? 'on' : ''} aria-current={cur(key)}>
               <i class={`ti ti-${icon}`} aria-hidden="true"></i><span>{label}</span>
-              {key === 'poruke' && unread > 0 && <b class="nbadge">{unread}</b>}
+              {key === 'poruke' && <b class="nbadge js-unread" hidden={unread === 0}>{unread}</b>}
             </a>
           ))}
         </nav>

@@ -1,6 +1,6 @@
 # Redizajn administratorskog panela – evidencija rada
 
-Ažurirano: 2026-12-26 (faza 6 završena, čeka korisnikov test i odobrenje za fazu 7). Opšti kontekst projekta: `PROJECT_CONTEXT.md`.
+Ažurirano: 2026-12-26 (faza 7 završena, čeka korisnikov test i odobrenje za fazu 8). Opšti kontekst projekta: `PROJECT_CONTEXT.md`.
 Ne upisivati lozinke, tokene, secrets ni lične podatke takmičara.
 
 ## 1. Cilj
@@ -58,8 +58,8 @@ Podaci koji već postoje: `created_at`, `status`, `gender`, `distance`, `fee`, `
 | 3 | Pregled prijava, statistike, grafikoni, uplata i majice | **završeno** (odeljak 8b) |
 | 4 | Trka | **završeno** (odeljak 8c) |
 | 5 | Univerzalni editor sadržaja + sve stranice Sadržaja | **završeno** (odeljak 8d) |
-| 6 | Galerija | **završeno**, čeka test korisnika (odeljak 8e) |
-| 7 | Poruke | nije početo |
+| 6 | Galerija | **završeno** (odeljak 8e) |
+| 7 | Poruke | **završeno**, čeka test korisnika (odeljak 8f) |
 | 8 | Korisnici | nije početo |
 | 9 | Završno testiranje, ispravke, optimizacija | nije početo |
 Posle svake faze: provera koda, build/test ako dostupni, provera očuvanja funkcija, commit, push na `main`, izveštaj (izmene, fajlovi, šta testirati), čekanje odobrenja, ažuriranje ovog dokumenta.
@@ -130,6 +130,14 @@ Usput: kad server odbije podatke, sadržaj strane se ne zamenjuje, pa uneti poda
 - **Ajax sloj:** posle zamene sadržaja adresa prati prikazano stanje (npr. novootvoren album).
 - **Testirano lokalno:** 7/7 novih i sve ranije provere; 7 širina 360–1920 px; nadogradnja stare baze. Nije testirano: pravi telefon, Safari, Firefox.
 
+## 8f. Faza 7 – šta je urađeno
+- **Poruke kao inbox:** dve kolone na desktopu; do 1000 px lista, pa cela poruka. Izbor ide preko `#p<id>` u adresi, pa „nazad" na telefonu vraća na listu. Kod: `public/js/adminporuke.js`.
+- **Pročitano (odluka korisnika):** otvaranje poruku označava kao pročitanu; „Vrati u nove" je nova radnja `unread` u `api/admin/message.ts`. Bez izmene baze. Ako čuvanje ne uspe, poruka ostaje nova.
+- **Broj novih** u meniju i donjoj traci (`.js-unread`) menja se odmah (rešeno iz odeljka 11).
+- Pretraga po imenu, adresi i tekstu; filteri Sve/Nove/Pročitane; kopiranje adrese. Bez odgovaranja, prosleđivanja i arhiviranja (nema backend-a).
+- Prikazuje se poslednjih 1000 poruka (ranije 200).
+- **Testirano lokalno:** 6/6 novih, uz ranije funkcionalne provere, navigaciju i Pregled prijava; HTML iz poruke se ne izvršava; 8 širina 360–1920 px. Nije testirano: pravi telefon, Safari, Firefox.
+
 ## 9. Rezultati testiranja faze 1
 Lokalna kopija (Wrangler + lokalna D1, izmišljeni podaci), Chromium. Produkcija nije korišćena za testove.
 - Lokalni `npm run build`: prolazi.
@@ -145,12 +153,11 @@ Lokalna kopija (Wrangler + lokalna D1, izmišljeni podaci), Chromium. Produkcija
 - **Čeka odobrenje:** ograničenje broja neuspešnih prijava (Turnstile ili brojač; brojač traži bazu).
 
 ## 11. Poznati problemi (postojali i pre redizajna)
-- „Označi kao pročitano" sačuva, ali se poruka i broj u meniju osveže tek posle učitavanja strane (faza 7).
 - `adminfx.js` menja `HTMLDialogElement.prototype.close` za sve prozore (animacija, do 320 ms).
 - Grane `backup-before-redesign` i `new-branch` se ne diraju.
 
 ## 12. Sledeći konkretan zadatak
-Sačekati da korisnik testira fazu 6 i odobri **fazu 7** (Poruke: dve kolone na desktopu, lista pa cela poruka na telefonu, pretraga, Sve/Nove/Pročitane; bez odgovaranja, prosleđivanja i arhiviranja). Rešiti i osvežavanje broja nepročitanih iz odeljka 11. Stavke sa slika bez postojeće rute (Trkači, Statistika, Uplate, Mejlovi, Postavke) se ne dodaju.
+Sačekati da korisnik testira fazu 7 i odobri **fazu 8** (Korisnici: kartice/tabela sa inicijalima, oznaka „Ti", datum, dodavanje sa prikazom lozinke, promena lozinke u prozoru; bez emaila i uloga), a zatim fazu 9 (završno testiranje). Stavke sa slika bez postojeće rute (Trkači, Statistika, Uplate, Mejlovi, Postavke) se ne dodaju.
 
 Lokalno testiranje: `npm install`, `ADMIN_INITIAL_PASSWORD=…` u `.dev.vars`, `npm run build`, `npx wrangler dev --local` (pravi praznu lokalnu bazu).
-Poslednji commit sa kodom redizajna: „Redesign phase 6…" (vidi `git log`).
+Poslednji commit sa kodom redizajna: „Redesign phase 7…" (vidi `git log`).
