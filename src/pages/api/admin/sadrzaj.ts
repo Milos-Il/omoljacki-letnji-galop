@@ -24,8 +24,8 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
   const stmts = fields.map((f) => {
     const raw = fd.get(f.key);
     const v = typeof raw === 'string' ? raw.replace(/\r\n/g, '\n').trim().slice(0, f.type === 'text' ? 300 : 2000) : '';
-    // Prazno ili isto kao početni tekst = koristi se početni tekst.
-    return !v || v === f.def
+    // Prazno ili isto kao početni tekst = koristi se početni tekst (osim polja gde prazno znači „ne prikazuj“).
+    return (!v && !(f.blank && f.def)) || v === f.def
       ? db.prepare('DELETE FROM content WHERE key = ?').bind(f.key)
       : db.prepare('INSERT INTO content (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').bind(f.key, v);
   });
@@ -49,8 +49,10 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
       if (row[cols[0].k]) out.push(row);
     }
     const json = JSON.stringify(out);
+    // Početna lista u istom obliku kao snimljena (isti redosled polja), da se vraćena početna lista prepozna.
+    const def = JSON.stringify(f.defList!.map((r) => Object.fromEntries(cols.map((col) => [col.k, (r[col.k] ?? '').trim()]))));
     stmts.push(
-      json === JSON.stringify(f.defList)
+      json === def
         ? db.prepare('DELETE FROM content WHERE key = ?').bind(f.key)
         : db.prepare('INSERT INTO content (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').bind(f.key, json),
     );

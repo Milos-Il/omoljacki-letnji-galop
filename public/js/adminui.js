@@ -63,6 +63,7 @@
   var dirty = new WeakMap(), sent = new WeakMap(), rev = 0;
   function clean(f) { dirty.delete(f); f.classList.remove('is-dirty'); }
   document.addEventListener('input', function (e) {
+    if (e.target.type === 'file') return; // fajlovi se šalju odmah, nisu deo forme
     var f = e.target.form || (e.target.closest && e.target.closest('form'));
     if (f && f.hasAttribute('data-guard')) { dirty.set(f, ++rev); f.classList.add('is-dirty'); }
   });

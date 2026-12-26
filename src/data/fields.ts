@@ -9,6 +9,7 @@ export type Field = {
   type: 'text' | 'textarea' | 'image' | 'list';
   def: string;
   hint?: string;
+  blank?: boolean; // prazno polje znači „ne prikazuj“ (inače se vraća početni tekst)
   // Samo za type 'list': kolone jedne stavke i početne stavke. Prva kolona je obavezna.
   items?: ListCol[];
   defList?: Record<string, string>[];
@@ -97,7 +98,7 @@ export const FIELDS: Field[] = [
     { time: '11:00', title: 'Dečija trka', text: '' },
     { time: '12:30', title: 'Dodela nagrada', text: '' },
   ], 'Dodaj stavku', 'Redosled menjaš strelicama. Početni raspored je okviran, prilagodi ga svojoj trci.'),
-  { page: 'trke', key: 'schedule_note', label: 'Raspored: napomena (prazno = bez napomene)', type: 'text', def: 'Satnica je okvirna i biće potvrđena pre trke.' },
+  { page: 'trke', key: 'schedule_note', label: 'Raspored: napomena (prazno = bez napomene)', type: 'text', blank: true, def: 'Satnica je okvirna i biće potvrđena pre trke.' },
   { page: 'trke', key: 'races_cta_title', label: 'Naslov poziva na kontakt', type: 'text', def: 'Nisi siguran koju distancu da izabereš?' },
   { page: 'trke', key: 'races_cta_text', label: 'Tekst poziva na kontakt', type: 'text', def: 'Javi nam se i pomoći ćemo ti da izabereš trku po meri.' },
 
@@ -108,7 +109,7 @@ export const FIELDS: Field[] = [
   { page: 'nagrade', key: 'awards_eyebrow', label: 'Mala oznaka iznad naslova', type: 'text', def: 'Šta se osvaja' },
   { page: 'nagrade', key: 'awards_title', label: 'Naslov', type: 'text', def: 'Nagrade za sve' },
   list('nagrade', 'awards_list', 'Nagrade', [{ k: 'title', label: 'Naziv', type: 'text' }, { k: 'text', label: 'Opis', type: 'textarea' }, icon], rows(awardsList, (x) => ({ ...x })), 'Dodaj nagradu', 'Ikonica je ime sa tabler-icons.io (npr. trophy, medal).'),
-  { page: 'nagrade', key: 'awards_note', label: 'Napomena ispod nagrada (prazno = bez napomene)', type: 'text', def: 'Nagrade su primera radi. Konačna lista biće objavljena pre trke.' },
+  { page: 'nagrade', key: 'awards_note', label: 'Napomena ispod nagrada (prazno = bez napomene)', type: 'text', blank: true, def: 'Nagrade su primera radi. Konačna lista biće objavljena pre trke.' },
 
   // ---- Rezultati
   { page: 'rezultati', key: 'results_hero_img', label: 'Pozadina na vrhu stranice', type: 'image', def: '/img/rain.svg' },
@@ -116,7 +117,7 @@ export const FIELDS: Field[] = [
   { page: 'rezultati', key: 'results_eyebrow', label: 'Mala oznaka iznad naslova', type: 'text', def: 'Arhiva' },
   { page: 'rezultati', key: 'results_title', label: 'Naslov', type: 'text', def: 'Prošla izdanja' },
   list('rezultati', 'results_editions', 'Izdanja', [{ k: 'year', label: 'Godina', type: 'text' }, { k: 'label', label: 'Naziv (npr. 3. izdanje)', type: 'text' }, { k: 'link', label: 'Veza do rezultata (prazno = „Uskoro“)', type: 'text' }], [{ year: '2026', label: '3. izdanje', link: '' }, { year: '2025', label: '2. izdanje', link: '' }, { year: '2024', label: '1. izdanje', link: '' }], 'Dodaj izdanje'),
-  { page: 'rezultati', key: 'results_note', label: 'Napomena (prazno = bez napomene)', type: 'text', def: 'Rezultati prošlih izdanja biće dodati kada ih unesemo u sistem.' },
+  { page: 'rezultati', key: 'results_note', label: 'Napomena (prazno = bez napomene)', type: 'text', blank: true, def: 'Rezultati prošlih izdanja biće dodati kada ih unesemo u sistem.' },
 
   // ---- Kontakt
   { page: 'kontakt', key: 'contact_hero_img', label: 'Pozadina na vrhu stranice', type: 'image', def: '/img/rain.svg' },

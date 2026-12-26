@@ -1,8 +1,10 @@
 ---
+import Accordion from '../../../components/admin/Accordion.astro';
+import ContentField from '../../../components/admin/ContentField.astro';
 import PageHeader from '../../../components/admin/PageHeader.astro';
 import Admin from '../../../layouts/Admin.astro';
-import ListRow from '../../../components/ListRow.astro';
-import { FIELDS, PAGES } from '../../../data/fields';
+import { PAGES } from '../../../data/fields';
+import { groupsFor } from '../../../data/groups';
 
 const page = Astro.params.page ?? '';
 if (!(page in PAGES)) return Astro.rewrite('/404');
@@ -14,221 +16,56 @@ if (db) {
   for (const r of (await db.prepare('SELECT key, value FROM content').all()).results as any[]) text[r.key] = r.value;
   for (const r of (await db.prepare('SELECT key, updated_at FROM site_images').all()).results as any[]) imgVer[r.key] = r.updated_at;
 }
-const textFields = FIELDS.filter((f) => f.page === page && f.type !== 'image' && f.type !== 'list');
-const listFields = FIELDS.filter((f) => f.page === page && f.type === 'list');
-const getList = (f: any): Record<string, string>[] => {
-  if (text[f.key] == null) return f.defList;
-  try { return JSON.parse(text[f.key]); } catch { return f.defList; }
-};
-const imgFields = FIELDS.filter((f) => f.page === page && f.type === 'image');
+const groups = groupsFor(page);
 const pageUrl = ({ pocetna: '/', partneri: '/postani-partner', opste: '/kontakt' } as Record<string, string>)[page] ?? `/${page}`;
 ---
 
 <Admin title={`Sadržaj: ${PAGES[page]}`} active="sadrzaj">
-  <PageHeader title={`Sadržaj – ${PAGES[page]}`} subtitle="Uređivanje sadržaja stranice" icon="file-text">
-    <a href={pageUrl} target="_blank" rel="noopener" class="btn"><i class="ti ti-eye" aria-hidden="true"></i>Pregled sajta</a>
+  <PageHeader title={`Sadržaj – ${PAGES[page]}`} subtitle="Uređivanje sadržaja koji se prikazuje na sajtu" icon="file-text">
+    <a href={pageUrl} target="_blank" rel="noopener" class="btn"><i class="ti ti-external-link" aria-hidden="true"></i>Otvori stranicu</a>
   </PageHeader>
-  <p style="margin-bottom:18px;color:var(--muted)">
-    Izmene se odmah vide na sajtu. Prazno polje znači da se koristi početni tekst.
-  </p>
 
-  <div class="card">
-    <h2 style="margin-top:0">Tekstovi i liste</h2>
-    <form method="post" action="/api/admin/sadrzaj" class="f" id="content-form">
-      <input type="hidden" name="page" value={page} />
-      {
-        textFields.map((f) => {
-          const val = text[f.key] ?? f.def;
-          return (
-            <div style="margin-bottom:16px">
-              <label for={f.key}>{f.label}{text[f.key] != null && ' (izmenjeno)'}</label>
-              {f.type === 'textarea' ? (
-                <textarea id={f.key} name={f.key} rows={Math.min(8, Math.max(2, Math.ceil(val.length / 90)))} style="width:100%">{val}</textarea>
-              ) : (
-                <input id={f.key} name={f.key} type="text" value={val} maxlength="300" style="width:100%" />
-              )}
-              {text[f.key] != null && (
-                <button type="submit" name="reset" value={f.key} class="btn sm" style="margin-top:4px" formnovalidate>Vrati početni tekst</button>
-              )}
-            </div>
-          );
-        })
-      }
-      {
-        listFields.map((f) => (
-          <div class="lblock" data-key={f.key} style="margin-bottom:22px">
-            <h3 style="font-size:15px;margin:0 0 4px">{f.label}{text[f.key] != null && ' (izmenjeno)'}</h3>
-            {f.hint && <div style="font-size:12px;color:var(--muted);margin-bottom:6px">{f.hint}</div>}
-            <div class="lrows">
-              {getList(f).map((item) => <ListRow field={f} item={item} />)}
-            </div>
-            <template><ListRow field={f} /></template>
-            <button type="button" class="btn sm ladd" style="margin-top:6px">+ {f.addLabel}</button>
-            {text[f.key] != null && (
-              <button type="submit" name="reset" value={f.key} class="btn sm" style="margin-top:6px;margin-left:6px" formnovalidate>Vrati početnu listu</button>
-            )}
-          </div>
-        ))
-      }
-      <button type="submit" class="btn gold">Sačuvaj</button>
-    </form>
-  </div>
-
-  {imgFields.length > 0 && <div class="card">
-    <h2 style="margin-top:0">Slike</h2>
-    <p style="color:var(--muted);font-size:13px;margin-bottom:12px">
-      Izaberi fotografiju (JPEG ili PNG), automatski se smanjuje pre slanja. Stranicu osveži posle otpremanja.
-    </p>
-    {
-      imgFields.map((f) => (
-        <div class="img-row" data-key={f.key}>
-          <div class="img-prev" style={`background-image:url(${imgVer[f.key] ? `/slika/${f.key}?v=${encodeURIComponent(imgVer[f.key])}` : f.def})`}></div>
-          <div>
-            <strong>{f.label}</strong>{imgVer[f.key] && ' (izmenjeno)'}
-            {f.hint && <div style="font-size:12px;color:var(--muted)">{f.hint}</div>}
-            <div class="filters" style="margin:8px 0 0">
-              <input type="file" accept="image/jpeg,image/png,image/webp" class="img-file" />
-              <button type="button" class="btn dark sm img-go">Otpremi</button>
-              <span class="img-st" style="font-size:13px"></span>
-            </div>
-          </div>
-          {imgVer[f.key] && (
-            <form method="post" action="/api/admin/slika">
-              <input type="hidden" name="action" value="reset" />
-              <input type="hidden" name="key" value={f.key} />
-              <button class="btn sm" type="submit">Vrati početnu sliku</button>
-            </form>
-          )}
+  <div class="ed" id="editor" data-url={pageUrl}>
+    <div class="ed-main">
+      <div class="ed-top">
+        <div class="f"><label for="page-sel">Stranica</label>
+          <select id="page-sel" autocomplete="off">
+            {Object.entries(PAGES).map(([slug, label]) => <option value={slug} selected={slug === page}>{label}</option>)}
+          </select>
         </div>
-      ))
-    }
-  </div>}
+        <div class="seg ed-tabs" role="group" aria-label="Prikaz">
+          <button type="button" class="on" aria-pressed="true" data-tab="edit"><i class="ti ti-pencil" aria-hidden="true"></i>Uredi</button>
+          <button type="button" aria-pressed="false" data-tab="view"><i class="ti ti-eye" aria-hidden="true"></i>Pregled</button>
+        </div>
+      </div>
+
+      <form method="post" action="/api/admin/sadrzaj" class="f" id="content-form" data-guard>
+        <input type="hidden" name="page" value={page} />
+        {groups.map((grp, i) => (
+          <Accordion id={`g-${page}-${i}`} title={grp.title} subtitle={grp.sub} icon={grp.icon} open={i === 0}>
+            {grp.fields.map((f) => <ContentField f={f} value={text[f.key]} imgVer={imgVer[f.key]} />)}
+          </Accordion>
+        ))}
+        <div class="savebar">
+          <span class="s-ok"><i class="ti ti-circle-check" aria-hidden="true"></i>Sve je sačuvano</span>
+          <span class="s-no"><i class="ti ti-alert-circle" aria-hidden="true"></i>Nesačuvane izmene</span>
+          <button type="submit" class="btn gold"><i class="ti ti-check" aria-hidden="true"></i>Sačuvaj izmene</button>
+        </div>
+      </form>
+    </div>
+
+    <aside class="ed-view card" aria-label="Pregled stranice">
+      <div class="ed-view-h">
+        <h2><i class="ti ti-device-desktop" aria-hidden="true"></i>Pregled</h2>
+        <div class="seg" role="group" aria-label="Širina pregleda">
+          <button type="button" class="on" aria-pressed="true" data-dev="390">Telefon</button>
+          <button type="button" aria-pressed="false" data-dev="1280">Računar</button>
+        </div>
+      </div>
+      <p class="hint">Sačuvano stanje sajta. Osvežava se kad sačuvaš.</p>
+      <div class="ed-frame"><iframe title={`Pregled: ${PAGES[page]}`} sandbox="allow-same-origin allow-scripts"></iframe></div>
+    </aside>
+  </div>
 </Admin>
 
-<style is:global>
-  .lrow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; padding: 10px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
-  .lcols { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-  .lcols .wide { grid-column: 1 / -1; }
-  .lcols input, .lcols textarea { width: 100%; }
-  .lcols label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
-  .limg { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .limg-prev { max-height: 44px; max-width: 120px; object-fit: contain; border: 1px solid var(--line); background: #fff; padding: 3px; border-radius: 8px; }
-  .lctl { display: flex; flex-direction: column; gap: 4px; }
-  @media (max-width: 640px) { .lrow { grid-template-columns: 1fr; } .lctl { flex-direction: row; } }
-  .img-row { display: grid; grid-template-columns: 140px 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
-  .img-row:last-child { border-bottom: 0; }
-  .img-prev { width: 140px; height: 90px; background-size: cover; background-position: center; background-color: var(--head); border-radius: 12px; border: 1px solid var(--line); }
-  @media (max-width: 640px) { .img-row { grid-template-columns: 1fr; } }
-</style>
-
-<script is:inline>
-  (function () {
-    var form = document.getElementById('content-form');
-    if (form) {
-      form.querySelectorAll('.lblock').forEach(function (b) {
-        var rows = b.querySelector('.lrows'), tpl = b.querySelector('template');
-        b.querySelector('.ladd').addEventListener('click', function () {
-          rows.appendChild(tpl.content.cloneNode(true));
-        });
-        b.addEventListener('click', function (e) {
-          var btn = e.target.closest('button[data-act]');
-          if (!btn) return;
-          var row = btn.closest('.lrow'), act = btn.getAttribute('data-act');
-          if (act === 'del') row.remove();
-          if (act === 'up' && row.previousElementSibling) rows.insertBefore(row, row.previousElementSibling);
-          if (act === 'down' && row.nextElementSibling) rows.insertBefore(row.nextElementSibling, row);
-        });
-      });
-      // Logo u stavci liste: smanji u pregledaču, otpremi odmah, a u polje upiši ključ.
-      form.addEventListener('change', async function (e) {
-        var fileEl = e.target.closest('.limg-file');
-        if (!fileEl || !fileEl.files[0]) return;
-        var box = fileEl.closest('.limg'), st = box.querySelector('.limg-st');
-        st.textContent = 'Otpremam…';
-        try {
-          var f = fileEl.files[0];
-          var bmp = await createImageBitmap(f, { imageOrientation: 'from-image' });
-          var k = Math.min(1, 400 / Math.max(bmp.width, bmp.height));
-          var c = document.createElement('canvas');
-          c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
-          var x = c.getContext('2d');
-          var png = f.type === 'image/png' || f.type === 'image/webp';
-          if (!png) { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); }
-          x.drawImage(bmp, 0, 0, c.width, c.height);
-          var blob = await new Promise(function (r) { c.toBlob(r, png ? 'image/png' : 'image/jpeg', 0.85); });
-          var fd = new FormData();
-          fd.append('action', 'logo'); fd.append('file', blob, 'l');
-          var res = await fetch('/api/admin/slika', { method: 'POST', body: fd });
-          var j = await res.json();
-          if (!j.ok) throw new Error('x');
-          box.querySelector('input[data-sub]').value = j.key;
-          var pv = box.querySelector('.limg-prev'); pv.src = '/slika/' + j.key; pv.hidden = false;
-          box.querySelector('.limg-clear').hidden = false;
-          st.textContent = 'Spremno. Klikni „Sačuvaj“.';
-        } catch (err) { st.textContent = 'Nije uspelo (slika je prevelika ili nije dozvoljenog tipa).'; }
-        fileEl.value = '';
-      });
-      form.addEventListener('click', function (e) {
-        var b = e.target.closest('.limg-clear');
-        if (!b) return;
-        var box = b.closest('.limg');
-        box.querySelector('input[data-sub]').value = '';
-        var pv = box.querySelector('.limg-prev'); pv.hidden = true; pv.removeAttribute('src');
-        b.hidden = true;
-      });
-      // Pri slanju se polja imenuju prema redosledu na ekranu.
-      form.addEventListener('submit', function () {
-        form.querySelectorAll('.lblock').forEach(function (b) {
-          var key = b.getAttribute('data-key');
-          var rows = b.querySelectorAll('.lrows .lrow');
-          rows.forEach(function (row, i) {
-            row.querySelectorAll('[data-sub]').forEach(function (el) { el.name = key + '__' + i + '__' + el.getAttribute('data-sub'); });
-          });
-          var n = form.querySelector('input[name="' + key + '__n"]');
-          if (!n) { n = document.createElement('input'); n.type = 'hidden'; n.name = key + '__n'; form.appendChild(n); }
-          n.value = rows.length;
-        });
-      });
-    }
-  })();
-</script>
-
-<script is:inline>
-  (function () {
-    function toBlob(c, q) { return new Promise(function (r) { c.toBlob(r, 'image/jpeg', q); }); }
-    async function prepare(file) {
-      var bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
-      var steps = [[1920, 0.82], [1700, 0.75], [1500, 0.68], [1300, 0.62], [1100, 0.58]];
-      var blob = null;
-      for (var i = 0; i < steps.length; i++) {
-        var k = Math.min(1, steps[i][0] / Math.max(bmp.width, bmp.height));
-        var c = document.createElement('canvas');
-        c.width = Math.max(1, Math.round(bmp.width * k));
-        c.height = Math.max(1, Math.round(bmp.height * k));
-        var x = c.getContext('2d');
-        x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-        x.drawImage(bmp, 0, 0, c.width, c.height);
-        blob = await toBlob(c, steps[i][1]);
-        if (blob && blob.size <= 1200000) return blob;
-      }
-      throw new Error('prevelika');
-    }
-    document.querySelectorAll('.img-row').forEach(function (row) {
-      var go = row.querySelector('.img-go'), file = row.querySelector('.img-file'), st = row.querySelector('.img-st');
-      if (!go) return;
-      go.addEventListener('click', async function () {
-        if (!file.files || !file.files[0]) { st.textContent = 'Izaberi fotografiju.'; return; }
-        go.disabled = true; st.textContent = 'Otpremam…';
-        try {
-          var blob = await prepare(file.files[0]);
-          var fd = new FormData();
-          fd.append('action', 'upload'); fd.append('key', row.getAttribute('data-key')); fd.append('file', blob, 'i.jpg');
-          var r = await fetch('/api/admin/slika', { method: 'POST', body: fd });
-          var j = await r.json();
-          if (j.ok) { st.textContent = 'Gotovo.'; setTimeout(function () { location.reload(); }, 600); }
-          else { st.textContent = 'Nije uspelo.'; go.disabled = false; }
-        } catch (e) { st.textContent = 'Nije uspelo.'; go.disabled = false; }
-      });
-    });
-  })();
-</script>
+<script is:inline src="/js/adminsadrzaj.js?v=1" defer data-keep></script>

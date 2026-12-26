@@ -1,35 +1,50 @@
 ---
 import type { Field } from '../data/fields';
+/** Stavka liste u editoru. Kratke stavke (samo tekst, do 3 polja) su u jednom redu, ostale se otvaraju olovkom. */
 interface Props { field: Field; item?: Record<string, string> }
 const { field, item = {} } = Astro.props;
+const cols = field.items!;
+const flat = cols.length <= 3 && cols.every((c) => c.type === 'text');
+const img = cols.find((c) => c.type === 'image');
+const icon = cols.find((c) => c.type === 'icon');
+const sum = cols[1]?.type === 'text' ? cols.slice(0, 2) : cols.slice(0, 1);
 ---
 
-<div class="lrow">
+<div class={`lrow${flat ? ' flat' : ''}`}>
+  <button type="button" class="lhandle" aria-label="Pomeri stavku: prevuci ili koristi strelice gore i dole" title="Prevuci"><i class="ti ti-grip-vertical" aria-hidden="true"></i></button>
+  {!flat && (
+    <button type="button" class="lsum" aria-expanded="false">
+      {img && <img class="lsum-img" src={item[img.k] ? `/slika/${item[img.k]}` : undefined} alt="" hidden={!item[img.k]} loading="lazy" />}
+      {icon && <i class={`ti ti-${item[icon.k] || 'point'} lsum-ico`} aria-hidden="true"></i>}
+      <span class="lsum-t" data-sum={sum.map((c) => c.k).join(',')}>{sum.map((c) => item[c.k]).filter(Boolean).join(' – ') || 'Nova stavka'}</span>
+      <i class="ti ti-pencil" aria-hidden="true"></i>
+    </button>
+  )}
   <div class="lcols">
     {
-      field.items!.map((col) => (
+      cols.map((col, i) => (
         <div class={col.type === 'textarea' ? 'wide' : ''}>
-          <label>{col.label}</label>
-          {col.type === 'image' ? (
+          <label>
+            <span class={flat && cols.length === 1 ? 'sr' : ''}>{col.label}</span>
+            {col.type === 'textarea' ? (
+              <textarea data-sub={col.k} rows="3" maxlength="600">{item[col.k] ?? ''}</textarea>
+            ) : col.type !== 'image' ? (
+              <input data-sub={col.k} type="text" value={item[col.k] ?? ''} maxlength="200" placeholder={col.type === 'icon' ? 'npr. medal' : ''} data-icon={col.type === 'icon' ? '' : undefined} data-first={i === 0 ? '' : undefined} />
+            ) : null}
+          </label>
+          {col.type === 'image' && (
             <div class="limg">
-              <img class="limg-prev" src={item[col.k] ? `/slika/${item[col.k]}` : ''} alt="" hidden={!item[col.k]} />
+              <img class="limg-prev" src={item[col.k] ? `/slika/${item[col.k]}` : undefined} alt="" hidden={!item[col.k]} />
               <input data-sub={col.k} type="hidden" value={item[col.k] ?? ''} />
-              <input type="file" class="limg-file" accept="image/jpeg,image/png,image/webp" />
-              <span class="limg-st" style="font-size:12px"></span>
+              <input type="file" class="limg-file sr" tabindex="-1" aria-hidden="true" accept="image/jpeg,image/png,image/webp" />
+              <button type="button" class="btn dark sm limg-go"><i class="ti ti-upload" aria-hidden="true"></i>Izaberi logo</button>
               <button type="button" class="btn sm limg-clear" hidden={!item[col.k]}>Ukloni logo</button>
+              <span class="limg-st" role="status"></span>
             </div>
-          ) : col.type === 'textarea' ? (
-            <textarea data-sub={col.k} rows="2" maxlength="600">{item[col.k] ?? ''}</textarea>
-          ) : (
-            <input data-sub={col.k} type="text" value={item[col.k] ?? ''} maxlength="200" placeholder={col.type === 'icon' ? 'npr. medal' : ''} />
           )}
         </div>
       ))
     }
   </div>
-  <div class="lctl">
-    <button type="button" data-act="up" aria-label="Gore" class="btn sm">↑</button>
-    <button type="button" data-act="down" aria-label="Dole" class="btn sm">↓</button>
-    <button type="button" data-act="del" aria-label="Ukloni" class="btn red sm">✕</button>
-  </div>
+  <button type="button" class="btn red sm ico ldel" aria-label="Obriši stavku" title="Obriši"><i class="ti ti-trash" aria-hidden="true"></i></button>
 </div>

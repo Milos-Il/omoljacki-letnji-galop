@@ -1,6 +1,6 @@
 # Redizajn administratorskog panela – evidencija rada
 
-Ažurirano: 2026-12-26 (faza 4 završena, čeka korisnikov test i odobrenje za fazu 5). Opšti kontekst projekta: `PROJECT_CONTEXT.md`.
+Ažurirano: 2026-12-26 (faza 5 završena, čeka korisnikov test i odobrenje za fazu 6). Opšti kontekst projekta: `PROJECT_CONTEXT.md`.
 Ne upisivati lozinke, tokene, secrets ni lične podatke takmičara.
 
 ## 1. Cilj
@@ -56,8 +56,8 @@ Podaci koji već postoje: `created_at`, `status`, `gender`, `distance`, `fee`, `
 | 1 | Globalni theme, CSS promenljive, zajedničke komponente | **završeno** |
 | 2 | Desktop sidebar, mobilna navigacija, globalni layout | **završeno** (odeljak 8a) |
 | 3 | Pregled prijava, statistike, grafikoni, uplata i majice | **završeno** (odeljak 8b) |
-| 4 | Trka | **završeno**, čeka test korisnika (odeljak 8c) |
-| 5 | Univerzalni editor sadržaja + sve stranice Sadržaja | nije početo |
+| 4 | Trka | **završeno** (odeljak 8c) |
+| 5 | Univerzalni editor sadržaja + sve stranice Sadržaja | **završeno**, čeka test korisnika (odeljak 8d) |
 | 6 | Galerija | nije početo |
 | 7 | Poruke | nije početo |
 | 8 | Korisnici | nije početo |
@@ -112,6 +112,15 @@ Usput: kad server odbije podatke, sadržaj strane se ne zamenjuje, pa uneti poda
 - **Ajax sloj:** `data-swap` na formi osvežava sadržaj i posle običnog čuvanja; otvoreni `details[id]` ostaju otvoreni; forme sa `data-guard` i `id` sa nesačuvanim izmenama preživljavaju čuvanje druge forme. `data-guard` je uključen na osnovnim podacima i opisima trka.
 - **Testirano lokalno:** 7/7 novih, 12/12 i 22/22 ranijih provera; 10 širina 360–1920 px. Nije testirano: pravi telefon, Safari, Firefox.
 
+## 8d. Faza 5 – šta je urađeno
+- **Jedan editor za svih 11 strana** (`dashboard/sadrzaj/[page].astro`), bez hardkodovanih polja: polja i dalje dolaze iz `fields.ts`, a `src/data/groups.ts` ih samo raspoređuje u celine po početku ključa. Novo polje bez celine ide u „Ostalo".
+- **Komponente:** `ContentField.astro` (tekst, duži tekst, slika, lista), `ListRow.astro` (kratke stavke u redu, ostale se otvaraju olovkom), `public/js/adminsadrzaj.js`.
+- **Liste:** prevlačenje mišem i prstom, strelice na tastaturi. Stavka bez prvog polja se više ne gubi tiho, nego se prijavi; potpuno prazna se preskače.
+- **Nesačuvane izmene:** `data-guard`, traka „Sačuvaj izmene" uvek vidljiva. Slike se čuvaju odmah, ostalo tek na dugme. Vraćanje početnog teksta ili liste važi tek posle čuvanja i ne dira ostala polja.
+- **Pregled (odluka korisnika: sačuvano stanje, ne uživo):** prava javna strana u `iframe`-u, Telefon/Računar, osvežava se posle čuvanja. `sandbox` bez `allow-forms`, da se iz pregleda ne pošalje prava prijava. Ispod 1240 px je iza dugmeta Uredi/Pregled.
+- **Izmene u `api/admin/sadrzaj.ts`:** polja sa `blank: true` (tri napomene) mogu stvarno da budu prazna, kao što im piše u nazivu; vraćena početna lista se prepoznaje kao početna.
+- **Testirano lokalno:** 8/8 novih i sve ranije provere (7, 12, 22, 17); 11 strana × 8 širina; čuvanje bez izmena ne menja nijednu javnu stranu. Nije testirano: pravi telefon (posebno prevlačenje prstom), Safari, Firefox.
+
 ## 9. Rezultati testiranja faze 1
 Lokalna kopija (Wrangler + lokalna D1, izmišljeni podaci), Chromium. Produkcija nije korišćena za testove.
 - Lokalni `npm run build`: prolazi.
@@ -132,7 +141,7 @@ Lokalna kopija (Wrangler + lokalna D1, izmišljeni podaci), Chromium. Produkcija
 - Grane `backup-before-redesign` i `new-branch` se ne diraju.
 
 ## 12. Sledeći konkretan zadatak
-Sačekati da korisnik testira fazu 4 i odobri **fazu 5** (univerzalni editor za sve strane iz `fields.ts`: izbor strane, sekcije, liste sa prevlačenjem, slike, `data-guard`, uvek dostupno „Sačuvaj izmene"). Pre početka pitati za pregled stranice uživo (live preview). Stavke sa slika bez postojeće rute (Trkači, Statistika, Uplate, Mejlovi, Postavke) se ne dodaju.
+Sačekati da korisnik testira fazu 5 i odobri **fazu 6** (Galerija: kartice albuma, mreža fotografija, pretraga i filter po godini, više fajlova sa napretkom, uvećan pregled, grupno brisanje). Naslovna fotografija po izboru traži novu kolonu u bazi – pitati. Stavke sa slika bez postojeće rute (Trkači, Statistika, Uplate, Mejlovi, Postavke) se ne dodaju.
 
 Lokalno testiranje: `npm install`, `ADMIN_INITIAL_PASSWORD=…` u `.dev.vars`, `npm run build`, `npx wrangler dev --local` (pravi praznu lokalnu bazu).
-Poslednji commit sa kodom redizajna: „Redesign phase 4…" (vidi `git log`).
+Poslednji commit sa kodom redizajna: „Redesign phase 5…" (vidi `git log`).
