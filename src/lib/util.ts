@@ -54,6 +54,9 @@ export function htmlText(s: string): string {
 
 export const initials = (name: string) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+/** Inicijali korisničkog imena: 'foto.marko' -> 'FM', 'admin' -> 'AD' */
+export const userInitials = (u: string) =>
+  (u.split(/[._-]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').padEnd(2, u[1] ?? '')).slice(0, 2).toUpperCase();
 export const TEAM_COLORS: [string, string][] = [['#2F4F2B', '#fff'], ['#B8322A', '#fff'], ['#243C7A', '#fff'], ['#F2A413', '#111']];
 
 /** Startni broj sa vodećim nulama prema širini trke (npr. 7 -> '0007'). */

@@ -116,7 +116,7 @@ Dugme „Prijavi se" je onemogućeno dok prijave nisu otvorene (`event.registrat
 
 ## 4. Administratorski panel [P]
 
-Prijava: `/dashboard/login`. Navigacija: Pregled prijava, Trka, Sadržaj (podmeni), Galerija, Poruke, Korisnici, Sajt ↗, Odjava (desktop: krem sidebar pune visine; telefon: zaglavlje, panel zdesna i donja traka sa 4 stavke).
+Prijava: `/dashboard/login`. Navigacija: Pregled prijava, Trka, Sadržaj (podmeni), Galerija, Poruke, Korisnici, Sajt ↗; gore desno (`UserBar.astro`) zvonce sa poslednjim aktivnostima (samo administrator) i meni korisnika sa Odjavom (desktop: krem sidebar pune visine; telefon: zaglavlje, panel zdesna i donja traka sa 4 stavke).
 
 - **Prijave** (`/dashboard`): statistike (ukupno, prijavljeni, spremni, M/Ž i broj po trkama sa brojem spremnih), filteri uživo (pretraga ime/prezime/telefon, trka, pol, kategorija, status segmentirano) bez osvežavanja (`#results`), tabela sa kolonom checkbox-ova, masovne akcije („Označi kao Spreman", „Vrati u Prijavljen", „Obriši označene"), izmena prijave u **prozoru** (`<dialog id="edit-dialog">`, sadržaj učitava `/dashboard/prijava/[id]`), CSV izvoz („Excel", separator `;`, zaštita od formula), promena statusa klikom na značku.
 - **Trka** (`/dashboard/trka`): osnovni podaci (naziv, datum/vreme starta, otvaranje prijava), distance (naziv, oznaka, dužina, limit, kotizacija, početni startni broj, redosled; dodavanje/izmena/brisanje – brisanje nije moguće dok postoje prijave), opisi po trci (`race_<slug>_<intro|who|start|terrain|age>`), staza GPX (otprema, klijentsko parsiranje i pojednostavljenje ≤3000 tačaka, statistika, brisanje), starosne kategorije (CRUD).

@@ -1,0 +1,40 @@
+---
+/** Gore desno: zvonce sa poslednjim aktivnostima (samo administrator) i meni korisnika sa odjavom. Otvaranje: data-pop u adminui.js. */
+import type { Activity } from '../../lib/admin';
+import { ROLES } from '../../lib/roles';
+import { userInitials } from '../../lib/util';
+interface Props { username: string; role: keyof typeof ROLES; activity: Activity[] | null }
+const { username, role, activity } = Astro.props;
+const KIND = { reg: ['user-plus', 'Nova prijava'], pay: ['cash', 'Evidentirana uplata'], msg: ['message', 'Nova poruka'] } as const;
+---
+
+<div class="ubar" id="ubar">
+  {activity && (
+    <div class="ub">
+      <button type="button" class="ub-bell" data-pop="nt" aria-expanded="false" aria-controls="nt" aria-label="Poslednje aktivnosti">
+        <i class="ti ti-bell" aria-hidden="true"></i><b id="nt-dot" hidden></b>
+      </button>
+      <div class="ub-pop" id="nt" hidden>
+        <h2>Poslednje aktivnosti</h2>
+        <ul id="nt-list">
+          {activity.map((a) => (
+            <li data-at={a.at}><a href={a.href}><i class={`ti ti-${KIND[a.kind][0]}`} aria-hidden="true"></i><span><b>{KIND[a.kind][1]}</b>{a.text}</span><time>{a.ago}</time></a></li>
+          ))}
+          {activity.length === 0 && <li class="none">Još nema aktivnosti.</li>}
+        </ul>
+        <a href="/dashboard" class="ub-all">Pregled prijava<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+      </div>
+    </div>
+  )}
+  <div class="ub">
+    <button type="button" class="ub-me" data-pop="um" aria-expanded="false" aria-controls="um" aria-label={`Moj nalog: ${username}`}>
+      <span class="av" aria-hidden="true">{userInitials(username)}</span>
+      <span class="ub-n"><strong>{username}</strong><small>{ROLES[role].label}</small></span>
+      <i class="ti ti-chevron-down" aria-hidden="true"></i>
+    </button>
+    <div class="ub-pop sm" id="um" hidden>
+      <p><strong>{username}</strong>{ROLES[role].label}</p>
+      <form method="post" action="/api/admin/logout"><button type="submit"><i class="ti ti-logout" aria-hidden="true"></i>Odjava</button></form>
+    </div>
+  </div>
+</div>

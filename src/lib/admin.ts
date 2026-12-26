@@ -69,6 +69,22 @@ const ago = (utc: string) => {
   return `pre ${d} ${d % 10 === 1 && d % 100 !== 11 ? 'dan' : 'dana'}`;
 };
 
+export type Activity = { kind: 'reg' | 'pay' | 'msg'; at: string; text: string; href: string; ago: string };
+
+/** Poslednje prijave, uplate i poruke za zvonce. */
+export async function getActivity(db: any, limit = 8): Promise<Activity[]> {
+  const res = await db.batch([
+    db.prepare("SELECT 'reg' AS kind, id, created_at AS at, first_name || ' ' || last_name || ' (' || distance_name || ')' AS text FROM registrations ORDER BY id DESC LIMIT ?").bind(limit),
+    db.prepare("SELECT 'pay' AS kind, id, paid_at AS at, first_name || ' ' || last_name AS text FROM registrations WHERE paid_at IS NOT NULL ORDER BY paid_at DESC LIMIT ?").bind(limit),
+    db.prepare("SELECT 'msg' AS kind, id, created_at AS at, name AS text FROM messages ORDER BY id DESC LIMIT ?").bind(limit),
+  ]);
+  return res
+    .flatMap((r: any) => r.results)
+    .sort((a: any, b: any) => (a.at < b.at ? 1 : -1))
+    .slice(0, limit)
+    .map((a: any) => ({ kind: a.kind, at: a.at, text: a.text, ago: ago(a.at), href: a.kind === 'msg' ? `/dashboard/poruke#p${a.id}` : `/dashboard/prijava/${a.id}` }));
+}
+
 /** Svi podaci za Pregled prijava. Sve se računa iz stvarnih prijava, ništa nije unapred upisano. */
 export async function getOverview(db: any) {
   const regs = (await db.prepare('SELECT first_name, last_name, distance_id, distance_name, gender, status, shirt, created_at, paid_at, paid_amount FROM registrations').all()).results as any[];

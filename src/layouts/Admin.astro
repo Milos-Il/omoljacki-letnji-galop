@@ -1,6 +1,8 @@
 ---
 import '../styles/admin.css';
+import UserBar from '../components/admin/UserBar.astro';
 import { PAGES } from '../data/fields';
+import { getActivity, type Activity } from '../lib/admin';
 import { homeOf, MIN_PASSWORD } from '../lib/roles';
 
 interface Props {
@@ -37,12 +39,14 @@ const me = Astro.locals.admin;
 const full = me?.role === 'admin';
 const home = me ? homeOf(me.role) : '/dashboard';
 let unread = 0;
+let activity: Activity[] | null = full ? [] : null;
 if (!bare && full) {
   try {
     const db = (Astro.locals as any).runtime?.env?.DB;
     if (db) {
       const r = await db.prepare('SELECT COUNT(*) AS c FROM messages WHERE is_read = 0').first();
       unread = Number((r as any)?.c ?? 0);
+      activity = await getActivity(db);
     }
   } catch {}
 }
@@ -73,7 +77,7 @@ const err = Astro.url.searchParams.get('err');
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css" />
     <script is:inline src="/js/cselect.js?v=2" defer></script>
     <script is:inline src="/js/adminfx.js?v=4" defer></script>
-    <script is:inline src="/js/adminui.js?v=5" defer></script>
+    <script is:inline src="/js/adminui.js?v=6" defer></script>
   </head>
   <body class={bare ? '' : full ? 'has-side' : 'has-side solo'}>
     {
@@ -115,9 +119,6 @@ const err = Astro.url.searchParams.get('err');
               )}
               <div class="nav-bottom">
                 <a href="/" target="_blank" rel="noopener"><i class="ti ti-external-link"></i><span>Sajt</span></a>
-                <form method="post" action="/api/admin/logout">
-                  <button type="submit"><i class="ti ti-logout"></i><span>Odjava</span></button>
-                </form>
               </div>
             </nav>
             <div class="side-art" aria-hidden="true"><div></div></div>
@@ -126,6 +127,7 @@ const err = Astro.url.searchParams.get('err');
         </header>
       )
     }
+    {!bare && me && <UserBar username={me.username} role={me.role} activity={activity} />}
     {
       bare && (
         <div class="bare-brand">
@@ -242,6 +244,8 @@ const err = Astro.url.searchParams.get('err');
                 // Adresa prati ono što je prikazano (npr. novi album), bez poruke.
                 url.searchParams.delete('msg'); url.searchParams.delete('err');
                 history.replaceState(null, '', url.pathname + url.search + location.hash);
+                var nl = doc.getElementById('nt-list'), ol = document.getElementById('nt-list');
+                if (nl && ol) ol.innerHTML = nl.innerHTML;
                 document.dispatchEvent(new Event('admin:swapped'));
                 if (!nw.querySelector('.warn') && warn) { /* upozorenje je nestalo na serveru */ }
                 doc.querySelectorAll('body > script:not([data-keep])').forEach(function (s) {

@@ -102,6 +102,27 @@
     if (e.target.matches && e.target.matches('dialog.modal')) e.target.querySelectorAll('form').forEach(function (f) { f.reset(); if (window.csSync) window.csSync(f); });
   }, true);
 
+  /* ---- Gore desno: zvonce i meni korisnika (data-pop="id") ---- */
+  function pop(b, on) { b.setAttribute('aria-expanded', String(on)); document.getElementById(b.getAttribute('data-pop')).hidden = !on; }
+  function popOpen() { return document.querySelector('[data-pop][aria-expanded="true"]'); }
+  /* Tačkica: aktivnosti novije od poslednjeg otvaranja zvonca u ovom pregledaču */
+  function news(seen) {
+    var dot = document.getElementById('nt-dot'), at = Array.prototype.map.call(document.querySelectorAll('#nt-list li[data-at]'), function (l) { return l.getAttribute('data-at'); }), last = '';
+    if (!dot) return;
+    try { if (seen && at[0]) localStorage.setItem('nt-seen', at[0]); last = localStorage.getItem('nt-seen') || ''; } catch (x) { /* bez pamćenja */ }
+    var n = 0;
+    document.querySelectorAll('#nt-list li[data-at]').forEach(function (l) { var f = l.getAttribute('data-at') > last; if (f) n++; if (!seen) l.classList.toggle('fresh', f); });
+    dot.hidden = !n; dot.parentNode.setAttribute('aria-label', 'Poslednje aktivnosti' + (n ? ', ima novih' : ''));
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-pop]'), o = popOpen();
+    if (o && o !== b && !document.getElementById(o.getAttribute('data-pop')).contains(e.target)) pop(o, false);
+    if (b) { var on = b !== o; if (on && b.getAttribute('data-pop') === 'nt') { news(false); news(true); } pop(b, on); }
+    else if (o && e.target.closest && e.target.closest('.ub-pop a')) pop(o, false);
+  });
+  document.addEventListener('keydown', function (e) { var o = popOpen(); if (e.key === 'Escape' && o) { pop(o, false); o.focus(); } });
+  news(false); document.addEventListener('admin:swapped', function () { news(false); });
+
   /* ---- Lozinke: prikaz i predlog ---- */
   function eye(id, on) {
     var i = document.getElementById(id), b = document.querySelector('[data-eye="' + id + '"]');

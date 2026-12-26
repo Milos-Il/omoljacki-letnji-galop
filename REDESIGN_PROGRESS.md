@@ -155,6 +155,13 @@ Usput: kad server odbije podatke, sadržaj strane se ne zamenjuje, pa uneti poda
 - **Završna provera (lokalno, Chromium):** 17 strana × 7 širina bez preliva, bez grešaka u konzoli, sve funkcionalne provere iz svih faza, nadogradnja stare baze. Javni sajt u odnosu na stanje pre faze 1: razlikuju se samo `/prijava` (majica) i `/privatnost` (tekst); `/galerija` samo ako je izabrana naslovna fotografija.
 - **Nije moglo ovde:** Safari i Firefox, pravi telefon.
 
+## 8i. Dopuna posle faze 9 – zvonce i meni korisnika (2026-12-26)
+- Na korisnikov zahtev **Odjava je premeštena iz levog menija** u meni korisnika gore desno (inicijali, ime, uloga, strelica). Važi za sve strane i za telefon (u zaglavlju). Starije napomene o Odjavi u levom meniju više ne važe.
+- **Zvonce** otvara poslednjih 8 aktivnosti (prijave, uplate, poruke; `getActivity` u `lib/admin.ts`), svaka vodi na svoju stranu. Tačkica = novije od poslednjeg otvaranja, pamti se u pregledaču (`localStorage`), bez izmene baze. Fotograf nema zvonce i podaci mu se ne šalju.
+- Spisak se osvežava pri učitavanju strane i posle čuvanja, ne uživo.
+- Testirano lokalno (Chromium): 13 provera, 7 strana × 10 širina bez preklapanja, funkcionalni testovi 22/22, uloge 5/5.
+- Grana `backup-after-redesign` je korisnikova rezervna kopija: ne dirati.
+
 ## 9. Rezultati testiranja faze 1
 Lokalna kopija (Wrangler + lokalna D1, izmišljeni podaci), Chromium. Produkcija nije korišćena za testove.
 - Lokalni `npm run build`: prolazi.

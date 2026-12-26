@@ -6,14 +6,13 @@ import StatCard from '../../components/admin/StatCard.astro';
 import StatusBadge from '../../components/admin/StatusBadge.astro';
 import Admin from '../../layouts/Admin.astro';
 import { MIN_PASSWORD, ROLES, type Role } from '../../lib/roles';
-import { formatLocal } from '../../lib/util';
+import { formatLocal, userInitials } from '../../lib/util';
 
 const db = (Astro.locals as any).runtime?.env?.DB;
 const me = Astro.locals.admin;
 const users: any[] = db ? (await db.prepare('SELECT id, username, role, must_change, created_at FROM admin_users ORDER BY id').all()).results : [];
 const n = (r: Role) => users.filter((u) => u.role === r).length;
 const roles = Object.entries(ROLES) as [Role, (typeof ROLES)[Role]][];
-const ini = (s: string) => (s.split(/[._-]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').padEnd(2, s[1] ?? '')).slice(0, 2).toUpperCase();
 ---
 
 <Admin title="Korisnici" active="korisnici">
@@ -33,7 +32,7 @@ const ini = (s: string) => (s.split(/[._-]+/).filter(Boolean).slice(0, 2).map((w
         <tbody>
           {users.map((u) => (
             <tr>
-              <td class="ttl"><span class="us-n"><span class="av" aria-hidden="true">{ini(u.username)}</span><strong>{u.username}</strong>{u.id === me?.id && <StatusBadge status="ja" />}</span></td>
+              <td class="ttl"><span class="us-n"><span class="av" aria-hidden="true">{userInitials(u.username)}</span><strong>{u.username}</strong>{u.id === me?.id && <StatusBadge status="ja" />}</span></td>
               <td data-l="Uloga"><StatusBadge status={u.role} />{u.must_change ? <span class="miss us-w">Još ima početnu lozinku</span> : null}</td>
               <td data-l="Dodat">{formatLocal(u.created_at).slice(0, 11)}</td>
               <td class="act"><div>

@@ -827,6 +827,52 @@ dialog#g-view.modal { width: min(96vw, 1100px); overflow: hidden; }
   body.has-side.solo { padding-bottom: env(safe-area-inset-bottom); } .solo .toast { bottom: calc(16px + env(safe-area-inset-bottom)); }
 }
 
+/* ---------- Gore desno: zvonce i meni korisnika ---------- */
+.ubar { position: absolute; z-index: 35; top: 26px; right: max(32px, calc((100vw - 1968px) / 2 + 32px)); display: flex; align-items: center; gap: 8px; }
+.ub { position: relative; }
+.ub-bell { position: relative; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--text); font-size: 26px; cursor: pointer; }
+.ub-bell b { position: absolute; top: 7px; right: 8px; width: 13px; height: 13px; border: 2px solid var(--bg); border-radius: 50%; background: var(--orange); }
+.ub-bell b[hidden], .ub-pop[hidden] { display: none; }
+.ub-me { display: flex; align-items: center; gap: 10px; padding: 3px 8px 3px 3px; border: 0; border-radius: 999px; background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+.ub-bell:hover, .ub-me:hover, .ub-bell[aria-expanded='true'], .ub-me[aria-expanded='true'] { background: var(--head); }
+.ub-bell:focus-visible, .ub-me:focus-visible { outline: 2px solid var(--g); outline-offset: 2px; }
+.ub-me .av { width: 44px; height: 44px; background: var(--g-dark); }
+.ub-n { max-width: 130px; line-height: 1.25; }
+.ub-n strong, .ub-n small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ub-n strong { font-size: 14.5px; } .ub-n small { font-size: 13px; color: var(--muted); }
+.ub-me > .ti { font-size: 18px; transition: transform .2s ease; } .ub-me[aria-expanded='true'] > .ti { transform: rotate(180deg); }
+.ub-pop { position: absolute; top: calc(100% + 8px); right: 0; width: 370px; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: 0 18px 50px rgba(32,37,31,.22); animation: dlg-in .16s ease; }
+.ub-pop.sm { width: 220px; padding: 8px; }
+.ub-pop h2, .wrap .ub-pop h2 { margin: 0; padding: 15px 18px 11px; font-size: 16px; font-weight: 800; }
+.ub-pop ul { max-height: min(430px, 60vh); margin: 0; padding: 0; overflow-y: auto; list-style: none; border-block: 1px solid var(--line); }
+.ub-pop li + li { border-top: 1px solid var(--line); }
+.ub-pop li a { display: flex; align-items: center; gap: 12px; padding: 11px 18px; text-decoration: none; font-size: 13.5px; }
+.ub-pop li a:hover { background: #FBF5E9; } .ub-pop li.fresh a { background: var(--amber-tint); }
+.ub-pop a:focus-visible, .ub-pop.sm button:focus-visible { outline: 2px solid var(--g); outline-offset: -3px; }
+.ub-pop li .ti { font-size: 21px; color: var(--g); }
+.ub-pop li span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .ub-pop li b { display: block; }
+.ub-pop time { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.ub-pop .none { padding: 22px 18px; text-align: center; color: var(--muted); }
+.ub-all { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 13px; font-size: 14px; font-weight: 700; color: var(--g-dark); text-decoration: none; }
+.ub-pop.sm p { padding: 6px 10px 10px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; } .ub-pop.sm p strong { display: block; font-size: 14.5px; color: var(--text); }
+.ub-pop.sm form { margin: 0; padding-top: 6px; border-top: 1px solid var(--line); }
+.ub-pop.sm button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: none; font: inherit; font-weight: 700; color: #C81E1E; cursor: pointer; }
+.ub-pop.sm button:hover { background: var(--red-tint); } .ub-pop.sm .ti { font-size: 21px; }
+@media (min-width: 821px) {
+  /* Mesto za zvonce i korisnika u redu sa naslovom */
+  .wrap > .ui-ph, .wrap > h1:first-child, .wrap > .warn, .wrap > .msg { margin-right: 276px; }
+  .solo .wrap > .ui-ph { margin-right: 220px; }
+}
+@media (max-width: 820px) {
+  .ubar { top: calc(17px + env(safe-area-inset-top)); right: 60px; gap: 2px; }
+  .ub-bell { width: 42px; height: 44px; } .ub-bell b { border-color: var(--side); right: 6px; }
+  .ub-me { padding: 2px; } .ub-me .av { width: 38px; height: 38px; font-size: 13px; } .ub-n, .ub-me > .ti { display: none; }
+  .ub-pop { right: -48px; width: min(94vw, 370px); } .ub:first-child:not(:last-child) .ub-pop { right: -92px; }
+  .ub-pop.sm { width: 220px; }
+  .top .in { gap: 8px; } .top .brand { gap: 9px; } .top .brand img { width: 50px; height: 50px; }
+  .top .in > .brand .brand-t { font-size: 16px; } .top .brand-t small { font-size: 12px; }
+}
+
 /* Telefon: mete za prst i 16px u poljima (manje od toga iPhone zumira stranicu pri unosu) */
 @media (max-width: 820px) {
   .btn, .seg button { min-height: 44px; }
