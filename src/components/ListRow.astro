@@ -24,14 +24,22 @@ const sum = cols[1]?.type === 'text' ? cols.slice(0, 2) : cols.slice(0, 1);
     {
       cols.map((col, i) => (
         <div class={col.type === 'textarea' ? 'wide' : ''}>
+          {col.type === 'icon' ? (
+            <div class="icol">
+              <span>{col.label}</span>
+              <input data-sub={col.k} data-icon type="hidden" value={item[col.k] ?? ''} />
+              <button type="button" class="btn dark sm ic-go"><i class={`ti ti-${item[col.k] || 'icons'}`} aria-hidden="true"></i><span>{item[col.k] ? 'Promeni ikonicu' : 'Izaberi ikonicu'}</span></button>
+            </div>
+          ) : (
           <label>
             <span class={flat && cols.length === 1 ? 'sr' : ''}>{col.label}</span>
             {col.type === 'textarea' ? (
               <textarea data-sub={col.k} rows="3" maxlength="600">{item[col.k] ?? ''}</textarea>
             ) : col.type !== 'image' ? (
-              <input data-sub={col.k} type="text" value={item[col.k] ?? ''} maxlength="200" placeholder={col.type === 'icon' ? 'npr. medal' : col.type === 'link' ? 'npr. /trke' : ''} data-icon={col.type === 'icon' ? '' : undefined} data-first={i === 0 ? '' : undefined} />
+              <input data-sub={col.k} type="text" value={item[col.k] ?? ''} maxlength="200" placeholder={col.type === 'link' ? 'npr. /trke ili https://…' : ''} data-first={i === 0 ? '' : undefined} />
             ) : null}
           </label>
+          )}
           {col.type === 'image' && (
             <div class="limg">
               <img class="limg-prev" src={item[col.k] ? `/slika/${item[col.k]}` : undefined} alt="" hidden={!item[col.k]} />

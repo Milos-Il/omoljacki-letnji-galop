@@ -1,40 +1,50 @@
 ---
-const raceDate = Astro.locals.state?.raceDate ?? '';
+/** Odbrojavanje do starta. Vreme iz panela je po srpskom vremenu, pa se šalje kao jedinstven trenutak (isti za svakog posetioca). */
+import { raceInstant } from '../lib/util';
+import Trail from './Trail.astro';
+const { c, state } = Astro.locals;
+const at = raceInstant(state.raceDate);
+const left = at == null ? 0 : Math.max(0, at - Date.now());
+const mode = at == null ? 'wait' : left > 0 ? 'run' : 'done';
+const pad = (n: number) => String(Math.floor(n)).padStart(2, '0');
+const tiles = [
+  ['d', 'Dana', pad(left / 864e5)],
+  ['h', 'Sati', pad((left % 864e5) / 36e5)],
+  ['m', 'Minuta', pad((left % 36e5) / 6e4)],
+  ['s', 'Sekundi', pad((left % 6e4) / 1e3)],
+];
 ---
-
-<div class="countdown-box">
-  <div class="countdown-title">
-    <h2 class="display">Pripremi se za trku godine</h2>
+<section class="count" id="countdown" data-at={mode === 'run' ? at : undefined}>
+  <div class="container">
+    {mode === 'run' && (
+      <div class="count-run">
+        <h2 class="display lined">{c('home_count_title')}</h2>
+        <div class="count-tiles" role="timer">
+          {tiles.map(([u, l, v]) => <div><b class="display" data-unit={u}>{v}</b><span>{l}</span></div>)}
+        </div>
+      </div>
+    )}
+    <h2 class="display lined count-msg" hidden={mode === 'run'}>{c(mode === 'wait' ? 'home_count_wait' : 'home_count_done')}</h2>
   </div>
-  <div class="countdown-tiles" id="countdown" data-date={raceDate}>
-    <div class="tile"><div class="n display" data-unit="d">00</div><div class="l">Dana</div></div>
-    <div class="tile"><div class="n display" data-unit="h">00</div><div class="l">Sati</div></div>
-    <div class="tile"><div class="n display" data-unit="m">00</div><div class="l">Minuta</div></div>
-    <div class="tile"><div class="n display" data-unit="s">00</div><div class="l">Sekundi</div></div>
-  </div>
-  <p class="countdown-note">
-    {raceDate ? 'Do starta je ostalo još malo.' : 'Odbrojavanje počinje kada objavimo datum.'}
-  </p>
-</div>
+  <Trail left />
+</section>
 
 <script>
   const el = document.getElementById('countdown');
-  const iso = el?.getAttribute('data-date');
-  if (el && iso) {
-    const target = new Date(iso).getTime();
-    const pad = (n: number) => String(n).padStart(2, '0');
-    const set = (unit: string, v: number) => {
-      const node = el.querySelector(`[data-unit="${unit}"]`);
-      if (node) node.textContent = pad(v);
-    };
+  const at = Number(el?.dataset.at);
+  if (el && at) {
+    const set = (u: string, v: number) => { const n = el.querySelector(`[data-unit="${u}"]`); if (n) n.textContent = String(Math.floor(v)).padStart(2, '0'); };
     const tick = () => {
-      const diff = Math.max(0, target - Date.now());
-      set('d', Math.floor(diff / 86400000));
-      set('h', Math.floor((diff % 86400000) / 3600000));
-      set('m', Math.floor((diff % 3600000) / 60000));
-      set('s', Math.floor((diff % 60000) / 1000));
+      const left = at - Date.now();
+      if (left <= 0) {
+        clearInterval(timer);
+        el.querySelector('.count-run')?.remove();
+        el.querySelector('.count-msg')?.removeAttribute('hidden');
+        return;
+      }
+      set('d', left / 864e5); set('h', (left % 864e5) / 36e5); set('m', (left % 36e5) / 6e4); set('s', (left % 6e4) / 1e3);
     };
+    const timer = setInterval(tick, 1000);
     tick();
-    setInterval(tick, 1000);
   }
 </script>

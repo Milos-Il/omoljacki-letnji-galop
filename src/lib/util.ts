@@ -47,6 +47,14 @@ export function safeBack(v: string, fallback = '/dashboard'): string {
   return v.startsWith('/dashboard') && !v.startsWith('//') ? v : fallback;
 }
 
+/** Vreme trke iz panela ('YYYY-MM-DDTHH:MM' po srpskom vremenu) kao jedinstven trenutak u milisekundama. */
+export function raceInstant(iso: string | null): number | null {
+  const wall = Date.parse(`${iso}:00Z`);
+  if (!iso || isNaN(wall)) return null;
+  const off = (t: number) => Date.parse(`${LOCAL.format(new Date(t)).replace(' ', 'T')}:00Z`) - Math.floor(t / 6e4) * 6e4;
+  return wall - off(wall - off(wall)); // dva koraka zbog letnjeg i zimskog računanja
+}
+
 /** Adresa iz panela: dozvoljene su strane sajta (/trke), #odeljak, http(s), mailto i tel. Sve ostalo (npr. javascript:) vraća prazno. */
 export function safeHref(v: string): string {
   const s = v.trim();

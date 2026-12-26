@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import { htmlText } from '../lib/util';
+import { htmlText, rsd } from '../lib/util';
 import { cleanSizes } from '../lib/content';
 
 const state = Astro.locals.state;
@@ -51,7 +51,7 @@ const errors: Record<string, string> = {
           {hasPay ? (
             <dl class="pay-list">
               {reg?.d && <><dt>Trka</dt><dd>{reg.d}</dd></>}
-              {reg && <><dt>Iznos kotizacije</dt><dd>{reg.f != null ? `${reg.f} RSD` : 'Iznos biće objavljen uskoro'}</dd></>}
+              {reg && <><dt>Iznos kotizacije</dt><dd>{reg.f != null ? rsd(reg.f) : 'Iznos biće objavljen uskoro'}</dd></>}
               {c('signup_pay_recipient') && <><dt>Primalac</dt><dd>{c('signup_pay_recipient')}</dd></>}
               {c('signup_pay_account') && <><dt>Račun</dt><dd>{c('signup_pay_account')}</dd></>}
               {c('signup_pay_purpose') && <><dt>Svrha uplate</dt><dd>{fill(c('signup_pay_purpose'))}</dd></>}

@@ -1,117 +1,116 @@
 ---
 import Base from '../layouts/Base.astro';
+import Countdown from '../components/Countdown.astro';
 import CtaBand from '../components/CtaBand.astro';
+import RaceList from '../components/RaceList.astro';
 import RegisterButton from '../components/RegisterButton.astro';
 import Trail from '../components/Trail.astro';
 import Wave from '../components/Wave.astro';
-import Countdown from '../components/Countdown.astro';
-import RaceCard from '../components/RaceCard.astro';
-import { formatRaceDate } from '../lib/util';
+import { formatRaceDate, htmlText, safeHref } from '../lib/util';
 
-const state = Astro.locals.state;
-const dateLabel = formatRaceDate(state.raceDate);
-const { c, img, lst } = Astro.locals;
+const { c, img, lst, state } = Astro.locals;
+const on = (key: string) => c(key) === '1';
 const sponsors = lst('home_sponsors');
 const pack = lst('home_pack');
+const awards = lst('home_awards_list');
 ---
 
 <Base>
-  <section class="hero hero-home" style={`background-image:url(${img('home_hero_img')})`}>
+  <section class={`hero hero-home${on('home_hero_right') ? ' right' : ''}`} style={`background-image:url(${img('home_hero_img')})`}>
     <div class="container">
-      <div class="hero-meta">
-        <span><i class="ti ti-calendar" aria-hidden="true"></i>{dateLabel}</span>
-        {c('site_location') && <span><i class="ti ti-map-pin" aria-hidden="true"></i>{c('site_location')}</span>}
-      </div>
-      <h1 class="display hero-title-xl">Omoljački<br />letnji galop</h1>
-      <p class="lead">{c('home_hero_lead')}</p>
-      <div class="hero-cta">
-        <RegisterButton />
-        {!state.registrationOpen && <small>{c('btn_signup_closed')}</small>}
+      <div class="hero-in">
+        <h1 class="display hero-title-xl" set:html={htmlText(c('home_hero_title'))} />
+        <p class="lead">{c('home_hero_lead')}</p>
+        <div class="hero-meta">
+          <span><i class="ti ti-calendar" aria-hidden="true"></i>{formatRaceDate(state.raceDate)}</span>
+          {c('site_location') && <span><i class="ti ti-map-pin" aria-hidden="true"></i>{c('site_location')}</span>}
+        </div>
+        <div class="hero-cta">
+          <RegisterButton />
+          {!state.registrationOpen && <small>{c('btn_signup_closed')}</small>}
+        </div>
       </div>
     </div>
     <Trail />
     <Wave />
   </section>
 
-  <section class="section">
-    <div class="container grid grid-280">
-      <div class="about-photo" style={`background-image:url(${img('home_about_img')})`} role="img" aria-label="Trkači na stazi"></div>
-      <div class="about-text">
+  <section class="section home-about">
+    <div class="container split">
+      <div>
         <div class="eyebrow">{c('home_about_eyebrow')}</div>
         <h2 class="display h2">{c('home_about_title')}</h2>
         <p class="strong">{c('home_about_strong')}</p>
-        <p class="body">{c('home_about_body')}</p>
-        <a href="/o-nama" class="btn btn-gold" style="margin-top:12px">Saznaj više</a>
-        <div class="runners-count">
-          <div class="avatars">
-            <i style="background:#2f4f2b"></i><i style="background:#b8322a"></i><i style="background:#243c7a"></i><i style="background:#f2a413"></i>
-          </div>
-          <div>
-            <div class="num display">{state.count > 0 ? state.count : 'Uskoro'}</div>
-            <div class="lbl">Prijavljeni trkači</div>
-          </div>
+        <p>{c('home_about_body')}</p>
+        <a href="/o-nama" class="go">{c('home_about_btn')}<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+        {on('home_runners_show') && state.count > 0 && <p class="runners"><b class="display">{state.count}</b>{c('home_runners_label')}</p>}
+      </div>
+      <img class="brush" src={img('home_about_img')} alt={c('home_about_alt')} width="1000" height="600" loading="lazy" decoding="async" />
+    </div>
+  </section>
+
+  {on('home_count_show') && <Countdown />}
+
+  <section class="section" id="trke">
+    <div class="container">
+      <div class="eyebrow">{c('home_races_eyebrow')}</div>
+      <h2 class="display h2">{c('home_races_title')}</h2>
+      <RaceList races={state.races} empty={c('home_races_empty')} />
+    </div>
+  </section>
+
+  {on('home_sponsors_show') && (
+    <section class="sponsors">
+      <div class="container">
+        <div class="sponsors-h">
+          <div class="eyebrow">{c('home_sponsors_eyebrow')}</div>
+          <h2 class="display h3">{c('home_sponsors_title')}</h2>
         </div>
+        {sponsors.length > 0 && (
+          <div class="sponsor-row"><ul>
+            {sponsors.map((s) => {
+              const href = safeHref(s.url ?? '');
+              const inner = s.logo ? <img src={`/slika/${s.logo}`} alt={s.name} loading="lazy" /> : s.name;
+              return <li>{href ? <a href={href} target="_blank" rel="noopener">{inner}</a> : inner}</li>;
+            })}
+          </ul></div>
+        )}
+        <a href="/postani-partner" class="go">{c('home_sponsors_btn')}<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
       </div>
-    </div>
-  </section>
+    </section>
+  )}
 
-  <section class="section-tight">
-    <div class="container"><Countdown /></div>
-  </section>
-
-  <section class="section-tight" id="trke">
-    <div class="container">
-      <div class="eyebrow">Kategorije trka</div>
-      <h2 class="display h2" style="margin-bottom:30px">Izaberi trku. Trči svojim tempom.</h2>
-      <div class="grid grid-230">
-        {state.races.map((race) => <RaceCard race={race} />)}
-      </div>
-    </div>
-  </section>
-
-  <section class="section-tight sponsors">
-    <div class="container">
-      <div class="eyebrow">Sponzori i partneri</div>
-      <h2 class="display h2">Zajedno gradimo.</h2>
-      <div class="sponsor-grid">
-        {sponsors.map((s) => <div>{s.logo ? <img src={`/slika/${s.logo}`} alt={s.name} loading="lazy" /> : s.name}</div>)}
-      </div>
-      <p style="margin-top:22px"><a href="/postani-partner" style="font-weight:600;text-decoration:underline">Postani partner →</a></p>
-    </div>
-  </section>
-
-  <section class="section-tight" id="startni-paket">
-    <div class="container">
-      <div class="center" style="margin-bottom:34px">
-        <div class="eyebrow">Startni paket</div>
+  {on('home_pack_show') && pack.length > 0 && (
+    <section class="pack" id="startni-paket">
+      <div class="pack-img"><img src={img('home_pack_img')} alt={c('home_pack_alt')} width="1200" height="800" loading="lazy" decoding="async" /></div>
+      <div class="pack-in">
+        <div class="eyebrow">{c('home_pack_eyebrow')}</div>
         <h2 class="display h2">{c('home_pack_title')}</h2>
+        <ul>
+          {pack.map((p) => (
+            <li><i class={`ti ti-${p.icon || 'check'}`} aria-hidden="true"></i><div><h3>{p.title}</h3>{p.text && <p>{p.text}</p>}</div></li>
+          ))}
+        </ul>
       </div>
-      <div class="grid grid-230">
-        {pack.map((p) => (
-          <div class="pack-card">
-            <i class={`ti ti-${p.icon} ghost`} aria-hidden="true"></i>
-            <div class="icon-box"><i class={`ti ti-${p.icon}`} aria-hidden="true"></i></div>
-            <h3 class="display">{p.title}</h3>
-            <p>{p.text}</p>
-          </div>
-        ))}
+    </section>
+  )}
+
+  {on('home_awards_show') && (
+    <section class="section home-awards" id="nagrade">
+      <div class="container split">
+        <div>
+          <div class="eyebrow">{c('home_awards_eyebrow')}</div>
+          <h2 class="display h2">{c('home_awards_title')}</h2>
+          <p>{c('home_awards_text')}</p>
+          {awards.length > 0 && (
+            <ul class="trio">{awards.map((a) => <li><i class={`ti ti-${a.icon || 'trophy'}`} aria-hidden="true"></i>{a.title}</li>)}</ul>
+          )}
+          <a href="/nagrade" class="go">{c('home_awards_btn')}<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <img class="brush" src={img('home_awards_img')} alt={c('home_awards_alt')} width="1200" height="800" loading="lazy" decoding="async" />
       </div>
-    </div>
-  </section>
+    </section>
+  )}
 
   <CtaBand title={c('home_strip_title')} image={img('home_strip_img')} />
-
-  <section class="awards" id="nagrade" style={`background-image:url(${img('home_awards_img')})`}>
-    <div class="container">
-      <div class="kick">ZASLUŽI NAGRADU!</div>
-      <h2 class="display">{c('home_awards_title')}</h2>
-      <p>{c('home_awards_text')}</p>
-      <div class="chips">
-        <span class="chip"><i class="ti ti-trophy"></i> Prva tri mesta</span>
-        <span class="chip"><i class="ti ti-medal"></i> Medalja za sve koji završe</span>
-        <span class="chip"><i class="ti ti-users-group"></i> Nagrade po kategorijama</span>
-      </div>
-      <RegisterButton label="Prijavi se!" />
-    </div>
-  </section>
 </Base>

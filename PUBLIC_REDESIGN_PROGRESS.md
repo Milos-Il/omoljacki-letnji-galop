@@ -15,9 +15,9 @@ Glavni plan je korisnikov prompt „Главни промпт — редизај
 | Faza | Obim | Stanje |
 |---|---|---|
 | 0 | Analiza, rezervna grana | Završena |
-| 1 | Zajednički dizajn sistem, zaglavlje, meni, futer, prekidač za trke | Završena, čeka korisnikov test |
-| 2 | Početna | Čeka odobrenje |
-| 3 | Trke i stranica trke | – |
+| 1 | Zajednički dizajn sistem, zaglavlje, meni, futer, prekidač za trke | Završena, odobrena |
+| 2 | Početna i birač ikonica | Završena, čeka korisnikov test |
+| 3 | Trke i stranica trke | Čeka odobrenje |
 | 4 | Prijava, uplata, kontakt | – |
 | 5 | O nama, nagrade, galerija, rezultati | – |
 | 6 | Partneri, pravila, privatnost, 404 | – |
@@ -50,13 +50,37 @@ Glavni plan je korisnikov prompt „Главни промпт — редизај
 ### Testirano lokalno (Chromium, probna baza)
 15 strana × 12 širina (320–1920 px), prijave otvorene i zatvorene: bez vodoravnog pomeranja, preklapanja i prelamanja zaglavlja; axe WCAG A/AA bez nalaza; meni, futer, polja u panelu, opasne adrese, logo, prekidač i odbijanje na serveru; raniji testovi panela (funkcionalni, uloge, zvonce); nadogradnja stare baze. **Nije testirano:** Safari, Firefox, pravi telefon.
 
+## 3a. Faza 2 – urađeno
+- `src/pages/index.astro` napisan po maketi: vrh (tekst levo ili desno), o trci, odbrojavanje, trke, sponzori, startni paket, nagrade, zlatna traka. Visina na telefonu je sa oko 9.500 spala na oko 4.200 px.
+- `RaceList` prikazuje sve vidljive trke u istom obliku (testirano 0–7 trka), na telefonu kao redove. `Countdown` ima tri stanja: bez datuma, traje, posle starta; `raceInstant` u `util.ts` pretvara srpsko vreme u jedinstven trenutak. Kotizacija se piše `3.500 RSD`, 0 je „Besplatno“ (`db.ts`).
+- Privremene ilustracije: `pejzaz-pocetna.svg`, `startni-paket.svg`, `medalja.svg`; neravne ivice fotografija su maske `maska.svg` i `maska-ivica.svg`, pa rade sa svakom fotografijom.
+- **Birač ikonica** (`public/js/adminikone.js`, prozor `m-ikona`): srpske reči za oko 110 izabranih ikonica i pretraga svih Tabler naziva iz istog CSS-a koji ih crta. Važi za sve liste sa ikonicom. Server propušta samo `[a-z0-9-]`.
+- **Novi tip polja `toggle`** (`1`/`0` u tabeli `content`).
+
+### Nova polja (Sadržaj → Početna)
+| Ključevi | Značenje |
+|---|---|
+| `home_hero_title`, `home_hero_right` | Glavni naslov; tekst na desnoj strani fotografije |
+| `home_about_alt`, `home_about_btn`, `home_runners_show`, `home_runners_label` | Opis fotografije, tekst veze, broj prijavljenih |
+| `home_count_show`, `_title`, `_wait`, `_done` | Odbrojavanje i poruke po stanjima |
+| `home_races_eyebrow`, `_title`, `_empty` | Naslov iznad trka i prazno stanje |
+| `home_sponsors_show`, `_eyebrow`, `_title`, `_btn` | Sponzori; stavka liste ima i `url` |
+| `home_pack_show`, `_img`, `_alt`, `_eyebrow` | Startni paket |
+| `home_awards_show`, `_eyebrow`, `_alt`, `_list`, `_btn` | Nagrade |
+
+`home_awards_img` je ranije bila pozadina odeljka, sada je fotografija pored teksta. Stari ključevi i njihovi početni tekstovi nisu menjani.
+
+### Testirano lokalno (Chromium, probna baza)
+13 širina (320–1920 px) sa i bez datuma i sa 1, 2, 3, 5 i 7 trka; axe WCAG A/AA; odbrojavanje u tri vremenske zone, letnje vreme, prelaz u trenutku starta, bez JavaScript-a; prekidači, vraćanje na početno, birač ikonica (računar i telefon), veza sponzora, neispravan unos; raniji testovi panela i faze 1. **Nije testirano:** Safari, Firefox, pravi telefon.
+
 ## 4. Poznato, rešava se u svojoj fazi
-- Unutrašnjost strana je stari raspored u novim bojama. Početna je na telefonu dugačka (faza 2).
-- Odbrojavanje pokazuje 00 bez datuma i zavisi od vremenske zone posetioca (faza 2).
+- Unutrašnjost strana je stari raspored u novim bojama.
+- Odbrojavanje u panelu (Pregled prijava) i dalje računa po satu računara na kom je otvoren; javno je ispravljeno.
+- `RaceCard` (stare kartice sa istom ilustracijom) koriste još `/trke` i stranica trke; zamenjuje ih `RaceList` u fazi 3.
 - „Datum, start i kotizacija biće objavljeni uskoro“ je fiksno na stranici trke; iste ilustracije za sve trke; GPX za 5 km u produkciji je iz Mančestera (faza 3).
 - Obrazac se posle greške vraća prazan (faza 4).
 - Opisi za Google i dalje pominju fiksne distance (faza 7).
 - Grane van `main` padaju u Cloudflare build-u i ostave crvenu oznaku na commit-u; na sajt to ne utiče.
 
 ## 5. Sledeće
-Faza 2 (početna, maketa `00_Pocetna.png`): predlog je da u nju uđe i vizuelni birač ikonica za liste u panelu. Čeka se odobrenje.
+Faza 3 (makete `02_Trke.png`, `03_Trka_5km.png`, `04_Ostale_trke…`). Čeka se odobrenje.

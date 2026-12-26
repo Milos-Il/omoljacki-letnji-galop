@@ -1,6 +1,7 @@
 import { races as defaultRaces, site } from '../data/site';
 import type { Race } from '../data/site';
 import { hashPassword } from './auth';
+import { rsd } from './util';
 
 export type State = {
   eventName: string;
@@ -143,7 +144,7 @@ export async function getState(db: any): Promise<State> {
       label: d.label,
       distance: d.distance,
       cutoff: d.cutoff,
-      fee: d.fee != null ? `${d.fee} RSD` : null,
+      fee: d.fee == null ? null : d.fee === 0 ? 'Besplatno' : rsd(d.fee),
       pos: POS[i % POS.length],
       visible: d.visible !== 0,
     }));

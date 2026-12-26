@@ -8,14 +8,15 @@ let rows: Record<string, string>[] = f.defList ?? [];
 if (f.type === 'list' && value != null) { try { rows = JSON.parse(value); } catch { /* ostaje početna lista */ } }
 const val = value ?? f.def;
 const changed = f.type === 'image' ? !!imgVer : value != null;
-const what = { text: 'tekst', textarea: 'tekst', image: 'sliku', list: 'listu' }[f.type];
+const what = { text: 'tekst', textarea: 'tekst', image: 'sliku', list: 'listu', toggle: '' }[f.type];
 ---
 
 <div class={`cf cf-${f.type}${changed ? ' changed' : ''}`} data-key={f.key} data-png={f.png ? '' : undefined} data-def={f.type === 'list' ? undefined : f.def}>
   <div class="cf-h">
-    {f.type === 'list' || f.type === 'image' ? <strong>{f.label}</strong> : <label for={f.key}>{f.label}</label>}
-    <span class="cf-c"><span class="tag">Izmenjeno</span><button type="button" class="cf-reset">Vrati {f.type === 'image' || f.type === 'list' ? 'početnu' : 'početni'} {what}</button></span>
+    {f.type === 'toggle' ? <label class="switch"><input type="checkbox" name={f.key} value="1" checked={val === '1'} /><span>{f.label}</span></label> : f.type === 'list' || f.type === 'image' ? <strong>{f.label}</strong> : <label for={f.key}>{f.label}</label>}
+    <span class="cf-c"><span class="tag">Izmenjeno</span><button type="button" class="cf-reset">{f.type === 'toggle' ? 'Vrati na početno' : `Vrati ${f.type === 'image' || f.type === 'list' ? 'početnu' : 'početni'} ${what}`}</button></span>
   </div>
+  {f.type === 'toggle' && <input type="hidden" name={`${f.key}__t`} value="1" />}
   {f.type === 'textarea' && <textarea id={f.key} name={f.key} maxlength="2000" rows={Math.min(8, Math.max(2, Math.ceil(val.length / 80)))}>{val}</textarea>}
   {f.type === 'text' && <input id={f.key} name={f.key} type="text" value={val} maxlength="300" placeholder={f.blank ? 'Prazno, ne prikazuje se' : f.def} />}
   {f.type === 'image' && (

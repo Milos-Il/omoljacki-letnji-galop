@@ -8,11 +8,13 @@ const hero = (prefix: string, sub = 'Naslov, tekst i pozadina') => g('Vrh strani
 
 const GROUPS: Record<string, Group[]> = {
   pocetna: [
-    hero('home', 'Kratak tekst i pozadina'),
-    g('O trci', 'info-circle', 'Predstavljanje trke', 'home_about'),
+    hero('home'),
+    g('O trci', 'info-circle', 'Predstavljanje trke i broj prijavljenih', 'home_about', 'home_runners'),
+    g('Odbrojavanje', 'clock', 'Naslov i poruke', 'home_count'),
+    g('Trke', 'run', 'Naslov iznad trka', 'home_races'),
     g('Sponzori i partneri', 'heart-handshake', 'Nazivi i logotipi', 'home_sponsors'),
-    g('Startni paket', 'gift', 'Šta trkači dobijaju', 'home_pack'),
-    g('Nagrade', 'trophy', 'Odeljak o nagradama', 'home_awards'),
+    g('Startni paket', 'gift', 'Fotografija i šta trkači dobijaju', 'home_pack'),
+    g('Nagrade', 'trophy', 'Tekst, fotografija i istaknute nagrade', 'home_awards'),
     g('Traka „Jesi li spreman?“', 'flag', 'Naslov i pozadina trake', 'home_strip'),
   ],
   'o-nama': [

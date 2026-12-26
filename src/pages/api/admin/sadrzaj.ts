@@ -21,7 +21,10 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
     return back('msg=saved');
   }
 
-  const stmts = fields.map((f) => {
+  // Prekidač: '__t' stiže uz svaki prikazan prekidač, pa se isključen razlikuje od onog kog nema u obrascu.
+  const toggles = fields.filter((f) => f.type === 'toggle' && fd.get(`${f.key}__t`) !== null);
+  const stmts = fields.filter((f) => f.type !== 'toggle' || toggles.includes(f)).map((f) => {
+    if (f.type === 'toggle') fd.set(f.key, fd.get(f.key) === null ? '0' : '1');
     const raw = fd.get(f.key);
     const v = typeof raw === 'string' ? raw.replace(/\r\n/g, '\n').trim().slice(0, f.type === 'text' ? 300 : 2000) : '';
     // Prazno ili isto kao početni tekst = koristi se početni tekst (osim polja gde prazno znači „ne prikazuj“).
@@ -42,6 +45,11 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
         const raw = fd.get(`${f.key}__${i}__${col.k}`);
         if (col.type === 'image') {
           row[col.k] = typeof raw === 'string' && /^sp_[a-f0-9]{16}$/.test(raw) ? raw : '';
+          continue;
+        }
+        if (col.type === 'icon') {
+          const name = typeof raw === 'string' ? raw.trim().replace(/^ti-/, '') : '';
+          row[col.k] = /^[a-z0-9-]{1,60}$/.test(name) ? name : '';
           continue;
         }
         row[col.k] = typeof raw === 'string' ? raw.replace(/\r\n/g, '\n').trim().slice(0, col.type === 'textarea' ? 600 : 200) : '';

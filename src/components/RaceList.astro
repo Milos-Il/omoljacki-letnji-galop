@@ -1,0 +1,22 @@
+---
+/** Trke jedna pored druge, sve u istom obliku (bez isticanja). Na telefonu su kompaktni redovi. */
+import type { Race } from '../data/site';
+interface Props { races: Race[]; empty?: string; heading?: 'h2' | 'h3' }
+const { races, empty = '', heading: H = 'h3' } = Astro.props;
+---
+{races.length > 0 ? (
+  <div class="races"><div class="races-in">
+    {races.map((r) => (
+      <a class="race" href={`/trke/${r.slug}`}>
+        <H class={`display${/\S{6,}/.test(r.big) || r.big.length > 9 ? ' long' : ''}`}>{r.big}</H>
+        <div class="race-b">
+          {r.label && <p class="race-l">{r.label}</p>}
+          <ul>
+            {r.cutoff && <li><i class="ti ti-clock" aria-hidden="true"></i><span class="sr">Vremenski limit: </span>{r.cutoff}</li>}
+            <li><i class="ti ti-coins" aria-hidden="true"></i><span class="sr">Kotizacija: </span>{r.fee ?? 'Uskoro'}</li>
+          </ul>
+        </div>
+      </a>
+    ))}
+  </div></div>
+) : empty && <p class="alert">{empty}</p>}

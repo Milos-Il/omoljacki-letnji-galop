@@ -127,8 +127,9 @@
       } catch (x) { window.adminToast('Nije uspelo. Proveri vezu i pokušaj ponovo.', 'err'); }
       return;
     }
-    if (!(await window.adminConfirm(list ? 'Vratiti početnu listu? Važi tek kad sačuvaš izmene.' : 'Vratiti početni tekst? Važi tek kad sačuvaš izmene.', { ok: 'Vrati' }))) return;
+    if (!(await window.adminConfirm(list ? 'Vratiti početnu listu? Važi tek kad sačuvaš izmene.' : 'Vratiti na početno? Važi tek kad sačuvaš izmene.', { ok: 'Vrati' }))) return;
     if (list) { var rows = list.querySelector('.lrows'); rows.textContent = ''; rows.appendChild(list.querySelector('.tpl-def').content.cloneNode(true)); }
+    else if (cf.matches('.cf-toggle')) cf.querySelector('[type=checkbox]').checked = cf.getAttribute('data-def') === '1';
     else cf.querySelector('[name]').value = cf.getAttribute('data-def');
     touch();
   }
@@ -161,7 +162,8 @@
   form.addEventListener('admin:saved', function () {
     each(form.querySelectorAll('.cf:not(.cf-image)'), function (cf) {
       var l = cf.querySelector('.lblock'), diff;
-      if (l) diff = values(l.querySelectorAll('.lrows .lrow')) !== values(l.querySelector('.tpl-def').content.querySelectorAll('.lrow'));
+      if (cf.matches('.cf-toggle')) diff = cf.querySelector('[type=checkbox]').checked !== (cf.getAttribute('data-def') === '1');
+      else if (l) diff = values(l.querySelectorAll('.lrows .lrow')) !== values(l.querySelector('.tpl-def').content.querySelectorAll('.lrow'));
       else {
         var el = cf.querySelector('[name]'), def = cf.getAttribute('data-def'), v = el.value.trim();
         if (!v && !el.placeholder.startsWith('Prazno')) el.value = v = def; /* prazno = početni tekst */

@@ -1,6 +1,7 @@
 ---
 import Accordion from '../../../components/admin/Accordion.astro';
 import ContentField from '../../../components/admin/ContentField.astro';
+import Modal from '../../../components/admin/Modal.astro';
 import PageHeader from '../../../components/admin/PageHeader.astro';
 import Admin from '../../../layouts/Admin.astro';
 import { PAGES } from '../../../data/fields';
@@ -67,6 +68,14 @@ const pageUrl = ({ pocetna: '/', partneri: '/postani-partner', opste: '/' } as R
       <div class="ed-frame"><iframe title={`Pregled: ${PAGES[page]}`} sandbox="allow-same-origin allow-scripts"></iframe></div>
     </aside>
   </div>
+
+  <Modal id="m-ikona" title="Izaberi ikonicu">
+    <div class="f"><label for="ik-q">Pretraga</label><input id="ik-q" type="search" autocomplete="off" placeholder="npr. voda, medalja, sat…" /></div>
+    <p class="hint ik-info" role="status"></p>
+    <div class="ik-grid"></div>
+    <div class="dlg-act"><button type="button" class="btn ik-none">Bez ikonice</button><button type="button" class="btn" data-close>Otkaži</button></div>
+  </Modal>
 </Admin>
 
-<script is:inline src="/js/adminsadrzaj.js?v=3" defer data-keep></script>
+<script is:inline src="/js/adminsadrzaj.js?v=4" defer data-keep></script>
+<script is:inline src="/js/adminikone.js?v=1" defer data-keep></script>
