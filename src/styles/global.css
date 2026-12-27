@@ -400,6 +400,7 @@ fieldset { min-width: 0; margin: 0; padding: 0; border: 0; } legend { padding: 0
 .pay-box h2 { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 22px; } .pay-box h2 .ti { font-size: 25px; color: var(--gold-deep); } .pay-t { margin-bottom: 10px; font-size: 15.5px; }
 .pay-list { margin: 0; } .pay-list > div { display: grid; grid-template-columns: minmax(110px, 34%) minmax(0, 1fr); align-items: center; gap: 0 12px; min-height: 44px; padding: 0 0 0 10px; border-bottom: 1px solid var(--line); } .pay-list > div:last-child { border-bottom: 0; }
 .pay-list dt { font-size: 15px; color: var(--muted); } .pay-list dd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; font-size: 16px; font-weight: 700; color: var(--petrol); } .pay-list dd span { min-width: 0; padding: 6px 0; line-height: 1.35; overflow-wrap: anywhere; }
+.pay-list > div:has(+ .sum-r) { border-color: transparent; }
 .pay-list > .sum-r { border-color: transparent; border-radius: var(--r-s); background: var(--gold-soft); } .sum-r dt { color: var(--petrol); }
 .cp { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--r-s); background: none; color: var(--petrol); font-size: 20px; cursor: pointer; } .cp:hover { background: var(--tint); } .sum-r .cp:hover { background: rgba(8,46,58,.1); } .cp[hidden], .cp-all[hidden], .qr-dl[hidden] { display: none; }
 .cp-all { display: flex; width: 100%; max-width: 340px; margin: 16px auto 0; }
