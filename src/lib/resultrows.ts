@@ -52,11 +52,11 @@ const statusOf = (s: string): Row['status'] => {
   if (/^(dsq|dq$|disk|diskvalif)/.test(k)) return 'DSQ';
   return '';
 };
-/** Pol iz kolone „Pol“ ili iz početka naziva kategorije: „Muška - 40 plus“, „Ž30“, „F40“. */
+/** Pol iz kolone „Pol“ ili iz početka naziva kategorije: „Muška - 40 plus“, „Ž30“, „F40“, „Dečaci“, „Devojčice“. */
 export function genderOf(s: string): Row['gender'] {
   const k = norm(s);
-  if (/^(musk|male|men|m(?![a-z]))/.test(k)) return 'M';
-  if (/^(zensk|zene|female|women|[zfw](?![a-z]))/.test(k)) return 'Z';
+  if (/^(musk|male|men|boys|deca[ck]|momc|m(?![a-z]))/.test(k)) return 'M';
+  if (/^(zensk|zene|female|women|girls|devojc|[zfw](?![a-z]))/.test(k)) return 'Z';
   return '';
 }
 /** '0:18:05', '18:05', '1:03:39.5' -> sekunde. */

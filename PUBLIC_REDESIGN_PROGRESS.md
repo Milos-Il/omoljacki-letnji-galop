@@ -156,8 +156,8 @@ Kod pročitan čitačem sa ekrana na 13 širina i iz preuzete slike; kopiranje; 
 |---|---|
 | 1. Struktura baze i izdanja | Završena, odobrena |
 | 2. Panel i uvoz (XLSX i CSV u tri koraka, ručni unos, izvoz, objavljivanje) | Završena, odobrena |
-| 3. Javna strana rezultata | Završena, čeka korisnikov test |
-| 4. Završno testiranje | Nije odobrena |
+| 3. Javna strana rezultata | Završena, odobrena |
+| 4. Završno testiranje | Završena, čeka korisnikov test |
 
 - **Tri nove tabele** (`src/lib/results.ts`): `result_editions`, `result_races`, `results`. Nemaju vezu sa `distances`, `categories` i `registrations`, pa izmena tekuće trke ne dira arhivu. Postojeće tabele nisu menjane.
 - **Nacrt i objavljeno su odvojeni redovi:** `results.live` = 0 je radna verzija, 1 je objavljena. Objavljivanje (podfaza 2) kopira 0 u 1; javna strana sme da čita samo `live = 1`. `result_races.dirty` = 1 znači da se nacrt razlikuje od objavljenog.
@@ -170,6 +170,8 @@ Kod pročitan čitačem sa ekrana na 13 širina i iz preuzete slike; kopiranje; 
 - Kad je `names = 0`, ime se ne čita iz baze, ne ulazi u HTML i ne može da se pretraži (samo startni broj). Prekidač važi odmah, bez ponovnog objavljivanja.
 - **Pregled nacrta:** `/rezultati?nacrt=ID` radi samo za prijavljenog administratora (`locals.preview` u middleware-u), bez keša i indeksiranja; ostali vide običnu stranu.
 - Polja u Sadržaju: postojeća `results_*` su zadržana, dodati su natpisi, poruke, strane, napomena, izvor i ikonica. Lista `results_editions` prikazuje samo godine koje nemaju objavljene rezultate u sistemu.
+- **Podfaza 4, završno testiranje:** ceo tok u Chromium-u i WebKit-u 2.52 (Safari motor, na Linux-u), uvoz i izvoz kroz LibreOffice, nezavisnost arhive od tekuće trke, istekla prijava, dvoklik, zahtev sa drugog sajta, 5000 redova lokalno. Ispravljeno: tabela na `/rezultati` nije se videla do skrolovanja (animacija pojavljivanja je sada isključena za `.rez`); „Dečaci“ i „Devojčice“ daju pol pri uvozu. Nije testirano: Firefox, pravi telefon, velik uvoz na produkciji.
+- Testove animacije pojavljivanja raditi bez `prefers-reduced-motion`, inače se sakriven sadržaj ne primeti.
 - Fajlovi sa rezultatima sadrže imena takmičara i ne smeju u repozitorijum.
 - Panel: `/dashboard/rezultati`, API `/api/admin/izdanja` (samo administrator).
 - **Odluke korisnika:** pol se prepoznaje iz kategorije uz proveru u pregledu; DNF, DNS i DSQ se čuvaju bez plasmana, na dnu; „Muška - apsolutna“ svuda umesto „Muški Apsolutna“.

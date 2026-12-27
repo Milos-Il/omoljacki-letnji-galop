@@ -73,7 +73,7 @@ const ld = event ? eventData({ state, c, origin, image: ogImage, description, or
           });
         }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
         var stagger = ['grid', 'sponsor-grid', 'faq', 'photo-grid'];
-        document.querySelectorAll('main section:not(.hero) .container').forEach(function (c) {
+        document.querySelectorAll('main section:not(.hero):not(.rez) .container').forEach(function (c) {
           Array.prototype.forEach.call(c.children, function (el) {
             var many = stagger.some(function (k) { return el.classList.contains(k); });
             if (many && el.children.length) {
