@@ -155,8 +155,8 @@ Kod pročitan čitačem sa ekrana na 13 širina i iz preuzete slike; kopiranje; 
 | Podfaza | Status |
 |---|---|
 | 1. Struktura baze i izdanja | Završena, odobrena |
-| 2. Panel i uvoz (XLSX i CSV u tri koraka, ručni unos, izvoz, objavljivanje) | Završena, čeka korisnikov test |
-| 3. Javna strana rezultata | Nije odobrena |
+| 2. Panel i uvoz (XLSX i CSV u tri koraka, ručni unos, izvoz, objavljivanje) | Završena, odobrena |
+| 3. Javna strana rezultata | Završena, čeka korisnikov test |
 | 4. Završno testiranje | Nije odobrena |
 
 - **Tri nove tabele** (`src/lib/results.ts`): `result_editions`, `result_races`, `results`. Nemaju vezu sa `distances`, `categories` i `registrations`, pa izmena tekuće trke ne dira arhivu. Postojeće tabele nisu menjane.
@@ -166,7 +166,10 @@ Kod pročitan čitačem sa ekrana na 13 širina i iz preuzete slike; kopiranje; 
 - **Uvoz u tri koraka** (`/dashboard/rezultati/uvoz`, `src/scripts/uvoz.ts`): fajl se čita u pregledaču (`src/lib/sheet.ts`, bez biblioteke), kolone prepoznaje i redove proverava `src/lib/resultrows.ts`, a ista provera se ponavlja na serveru (`/api/admin/rezultati-uvoz`; `dry: true` samo broji). Podrazumevano ažurira po startnom broju, bez broja po imenu i vremenu. Uvoz menja samo nacrt. Najviše 5000 redova.
 - **Izvoz i šablon:** `/api/admin/rezultati-izvoz?trka=ID&f=csv|xlsx`, `?sablon=1`. Izvozi se nacrt; izvezen fajl može ponovo da se uveze.
 - `src/lib/text.ts`: `norm()` izjednačava ćirilicu, latinicu i dijakritike za pretragu; istu funkciju treba da koristi javna strana.
-- `PUBLIC_READY` u `src/lib/results.ts` u podfazi 3 postaviti na `true` (sklanja napomenu da se tabela na sajtu još ne vidi).
+- **Podfaza 3, javna strana** (`/rezultati`, podaci iz `publicResults()` u `src/lib/results.ts`): čita samo `live = 1` trka sa `published_at`. Parametri: `godina`, `trka` (naziv kao adresa, npr. `5-km`), `pol`, `kat`, `q`, `strana` (50 redova). Radi bez JavaScript-a; uz njega se menjaju samo delovi sa `data-p`. Filteri ne menjaju plasman, medalja prati ukupni plasman.
+- Kad je `names = 0`, ime se ne čita iz baze, ne ulazi u HTML i ne može da se pretraži (samo startni broj). Prekidač važi odmah, bez ponovnog objavljivanja.
+- **Pregled nacrta:** `/rezultati?nacrt=ID` radi samo za prijavljenog administratora (`locals.preview` u middleware-u), bez keša i indeksiranja; ostali vide običnu stranu.
+- Polja u Sadržaju: postojeća `results_*` su zadržana, dodati su natpisi, poruke, strane, napomena, izvor i ikonica. Lista `results_editions` prikazuje samo godine koje nemaju objavljene rezultate u sistemu.
 - Fajlovi sa rezultatima sadrže imena takmičara i ne smeju u repozitorijum.
 - Panel: `/dashboard/rezultati`, API `/api/admin/izdanja` (samo administrator).
 - **Odluke korisnika:** pol se prepoznaje iz kategorije uz proveru u pregledu; DNF, DNS i DSQ se čuvaju bez plasmana, na dnu; „Muška - apsolutna“ svuda umesto „Muški Apsolutna“.

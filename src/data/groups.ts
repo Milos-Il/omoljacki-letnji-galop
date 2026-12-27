@@ -35,7 +35,13 @@ const GROUPS: Record<string, Group[]> = {
     g('Stranica svake trke', 'file-description', 'Zajednički naslovi i poruke', 'rp_'),
   ],
   nagrade: [hero('awards'), g('Nagrade', 'trophy', 'Naslov i lista', 'awards_eyebrow', 'awards_title', 'awards_list', 'awards_empty', 'awards_note'), g('Medalja', 'medal', 'Tekst i fotografija', 'awards_medal')],
-  rezultati: [hero('results'), g('Izdanja', 'history', 'Arhiva rezultata', 'results')],
+  rezultati: [
+    hero('results'),
+    g('Izbor i pretraga', 'search', 'Opis, natpisi i poruke iznad tabele', 'results_intro', 'results_l_', 'results_all_', 'results_p_', 'results_none', 'results_reset'),
+    g('Ispod tabele', 'table', 'Strane, napomena, oznake i izvor', 'results_prev', 'results_next', 'results_info', 'results_status', 'results_source'),
+    g('Dok nema rezultata', 'hourglass', 'Ikonica i naslov poruke', 'results_empty'),
+    g('Ostala izdanja', 'history', 'Godine čiji rezultati nisu u sistemu', 'results'),
+  ],
   galerija: [hero('gallery'), g('Albumi', 'photo', 'Naslovi, filter i poruke', 'gallery')],
   kontakt: [
     hero('contact', 'Kratak tekst i pozadina'),

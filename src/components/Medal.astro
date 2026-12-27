@@ -1,0 +1,6 @@
+---
+/** Medalja za prva tri mesta u ukupnom poretku. Broj je tekst, pa ga čitaju i čitači ekrana. */
+interface Props { place: number }
+const { place } = Astro.props;
+---
+<span class={`medal m${place}`}><svg viewBox="0 0 40 48" aria-hidden="true"><path class="rib" d="M11 28 7 46l7-4 5 5 2-14zM29 28l4 18-7-4-5 5-2-14z" /><circle class="rim" cx="20" cy="18" r="17.5" /><circle class="disc" cx="20" cy="18" r="13.5" /></svg><b>{place}</b></span>

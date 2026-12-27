@@ -75,13 +75,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
     context.locals.c = content.c;
     context.locals.img = content.img;
     context.locals.lst = content.lst;
-    // Pregled strane posle prijave u panelu. Nesačuvana polja stižu POST-om, važe samo za taj prikaz i nigde se ne upisuju.
-    if (db && route === '/prijava' && context.url.searchParams.has('pregled')) {
+    // Pregled nacrta rezultata (samo administrator) i strane posle prijave u panelu. Nesačuvana polja stižu POST-om, važe samo za taj prikaz i nigde se ne upisuju.
+    if (db && ((route === '/prijava' && context.url.searchParams.has('pregled')) || (route === '/rezultati' && context.url.searchParams.has('nacrt')))) {
       try {
         const u = await signedIn(db, context.cookies.get('adm')?.value);
         if (u?.role === 'admin' && !u.mustChange) {
           context.locals.preview = true;
-          if (context.request.method === 'POST') context.locals.c = withDraft(content.c, await context.request.formData());
+          if (route === '/prijava' && context.request.method === 'POST') context.locals.c = withDraft(content.c, await context.request.formData());
         }
       } catch (e) {
         console.error('Preview failed', e);

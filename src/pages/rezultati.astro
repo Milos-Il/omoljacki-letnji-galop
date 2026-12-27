@@ -1,40 +1,183 @@
 ---
 import Icon from '../components/Icon.astro';
+import Medal from '../components/Medal.astro';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import { publicResults, type PublicResults } from '../lib/results';
 import { htmlText, safeHref } from '../lib/util';
 
 const { c, img, lst } = Astro.locals;
-const editions = lst('results_editions').map((e) => ({ ...e, href: safeHref(e.link ?? '') }) as Record<string, string>);
-const any = editions.some((e) => e.href);
+const db = (Astro.locals as any).runtime?.env?.DB;
+const qs = Astro.url.searchParams;
+// Nacrt vidi samo prijavljen administrator: preview postavlja middleware posle provere naloga.
+const draft = Astro.locals.preview ? Number(qs.get('nacrt')) || null : null;
+if (draft) Astro.response.headers.set('Cache-Control', 'private, no-store');
+let d: PublicResults | null = null;
+if (db) {
+  try { d = await publicResults(db, qs, draft); } catch (e) { console.error('Results failed', e); }
+}
+
+// Izdanja iz Sadržaja: godina koja već ima objavljene rezultate bira se gore, pa se ovde ne ponavlja.
+const have = new Set(draft ? [] : d?.years.map(String) ?? []);
+const editions = draft ? [] : lst('results_editions').filter((e) => !have.has((e.year ?? '').trim())).map((e) => ({ ...e, href: safeHref(e.link ?? '') }) as Record<string, string>);
+const blank = !d && !editions.some((e) => e.href);
+
+/** Adresa sa trenutnim izborom i izmenama; prazna vrednost izbacuje parametar. */
+const link = (o: Record<string, string | number>) => {
+  const v: Record<string, string | number> = draft ? { nacrt: draft } : { godina: d!.race.year, trka: d!.race.slug };
+  const p = new URLSearchParams();
+  for (const [k, x] of Object.entries({ ...v, pol: d!.gender, kat: d!.cat, q: d!.q, ...o })) if (x !== '') p.set(k, String(x));
+  return `/rezultati?${p}`;
+};
+const filtered = d && (d.gender || d.cat || d.q);
+const source = d ? safeHref(d.race.source_url) : '';
+const G: Record<string, string> = { M: 'Muški', Z: 'Ženski' };
+const pageList = d ? Array.from({ length: d.pages }, (_, i) => i + 1).filter((p) => p === 1 || p === d!.pages || Math.abs(p - d!.page) <= 1) : [];
 ---
 
-<Base seo="results">
+<Base seo="results" noindex={!!draft}>
   <PageHero crumb="Rezultati" title={htmlText(c('results_hero_title'))} text={c('results_hero_text')} bg={img('results_hero_img')} />
 
-  <section class="section">
-    <div class="container">
-      {editions.length > 0 && (
-        <>
-          <div class="eyebrow">{c('results_eyebrow')}</div>
-          <h2 class="display h2">{c('results_title')}</h2>
-          <ul class="eds">
-            {editions.map((e) => (
-              <li>
-                <b class="display">{e.year}</b><span>{e.label}</span>
-                {e.href ? <a class="btn btn-gold btn-sm" href={e.href} aria-label={`${c('results_btn')}: ${e.year}`}>{c('results_btn')}</a> : <em>{c('results_soon')}</em>}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {!any ? (
-        <div class="blank">
-          <Icon name="trophy" />
-          <h2 class="display h3">{c('results_empty_title')}</h2>
-          {c('results_note') && <p>{c('results_note')}</p>}
+  {d && (
+    <section class="section rez" id="rezultati">
+      <div class="container">
+        {draft && <p class="alert">Pregled nacrta: {d.race.year}, {d.race.name}. Ovo vidiš samo ti, posetioci ne.</p>}
+        {c('results_intro') && <p class="rez-in">{c('results_intro')}</p>}
+        <form class="rez-f" action="/rezultati" method="get" role="search" aria-label="Izbor i pretraga rezultata">
+          {draft ? <input type="hidden" name="nacrt" value={draft} /> : (
+            <>
+              <div class="field r-y" data-p="y"><label for="r-y">{c('results_l_year')}</label><select id="r-y" name="godina" autocomplete="off">{d.years.map((y) => <option value={y} selected={y === d!.race.year}>{y}</option>)}</select></div>
+              <div class="r-races" data-p="r" role="group" aria-label={c('results_l_race')}>
+                <input type="hidden" name="trka" value={d.race.slug} />
+                {d.races.map((r) => <a id={`r-${r.slug}`} href={link({ trka: r.slug, kat: '' })} class:list={['gchip', { on: r.id === d!.race.id }]} aria-current={r.id === d!.race.id ? 'true' : undefined}>{r.name}</a>)}
+              </div>
+            </>
+          )}
+          <div class="r-sel" data-p="s">
+            {d.genders.length > 0 && <div class="field"><label for="r-g">{c('results_l_gender')}</label><select id="r-g" name="pol" autocomplete="off"><option value="">{c('results_all_gender')}</option>{d.genders.map((g) => <option value={g} selected={g === d!.gender}>{G[g]}</option>)}</select></div>}
+            {d.cats.length > 0 && <div class="field"><label for="r-c">{c('results_l_cat')}</label><select id="r-c" name="kat" autocomplete="off"><option value="">{c('results_all_cat')}</option>{d.cats.map((k) => <option value={k} selected={k === d!.cat}>{k}</option>)}</select></div>}
+          </div>
+          <div class="field r-q"><Icon name="search" /><input type="text" name="q" value={d.q} placeholder={d.race.names ? c('results_p_search') : 'Startni broj'} data-ph={c('results_p_search')} aria-label={d.race.names ? c('results_p_search') : 'Startni broj'} maxlength="60" autocomplete="off" enterkeyhint="search" /></div>
+          <button class="btn btn-gold btn-sm r-go" type="submit">Prikaži</button>
+        </form>
+
+        <div class="rez-out" data-p="t" data-names={d.race.names}>
+          <h2 class="sr">Rezultati: {d.race.name}, {d.race.year}</h2>
+          {d.total === 0 ? (
+            <div class="blank"><Icon name="search" /><p>{c('results_none')}</p>{filtered && <a class="btn btn-sm" href={link({ pol: '', kat: '', q: '' })} data-reset>{c('results_reset')}</a>}</div>
+          ) : (
+            <table class="rt" role="table">
+              <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col"><span class="ul">Plasman</span></th><th role="columnheader" scope="col">Startni broj</th>{d.race.names === 1 && <th role="columnheader" scope="col">Takmičar</th>}<th role="columnheader" scope="col">Kategorija</th><th role="columnheader" scope="col">Plasman u kat.</th><th role="columnheader" scope="col">Vreme</th></tr></thead>
+              <tbody role="rowgroup">
+                {d.rows.map((r) => (
+                  <tr role="row">
+                    <td role="cell" class="t-p">{r.status ? <b class="st">{r.status}</b> : r.place && r.place < 4 ? <Medal place={r.place} /> : <b>{r.place ?? '—'}</b>}</td>
+                    <td role="cell" class="t-b">{r.bib || '—'}</td>
+                    {d!.race.names === 1 && <td role="cell" class="t-n">{r.name}</td>}
+                    <td role="cell" class="t-c">{r.category || '—'}</td>
+                    <td role="cell" class="t-k">{r.cat_place ?? '—'}</td>
+                    <td role="cell" class="t-t">{r.time || '—'}</td>
+                    <td role="cell" class="t-m">{d!.race.names === 1 ? r.name : r.bib ? `Broj ${r.bib}` : 'Bez broja'}<small>{[d!.race.names === 1 && r.bib && `#${r.bib}`, r.category, r.cat_place && `${r.cat_place}.\u00a0u\u00a0kategoriji`].filter(Boolean).join(' · ')}</small></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          <div class="rez-b">
+            <p role="status" class:list={{ sr: !d.total }}>{d.total > 0 ? `Prikaz ${d.from}–${d.to} od ${d.total}` : 'Prikaz 0 od 0'}{filtered && d.total > 0 && <> · <a href={link({ pol: '', kat: '', q: '' })} data-reset>{c('results_reset')}</a></>}</p>
+            {source && <p>{c('results_source_l')} <a href={source} target="_blank" rel="noopener noreferrer">{c('results_source_t')}</a></p>}
+          </div>
+          {d.pages > 1 && (
+            <nav class="pager" aria-label="Strane rezultata">
+              {d.page > 1 && <a class="gchip" id="r-prev" href={link({ strana: d.page > 2 ? d.page - 1 : '' })} rel="prev"><Icon name="chevron-left" /><span>{c('results_prev')}</span></a>}
+              {pageList.map((p, i) => <>{i > 0 && p - pageList[i - 1] > 1 && <span aria-hidden="true">…</span>}<a id={`r-p${p}`} href={link({ strana: p > 1 ? p : '' })} class:list={['gchip', { on: p === d!.page }]} aria-label={`Strana ${p}`} aria-current={p === d!.page ? 'page' : undefined}>{p}</a></>)}
+              {d.page < d.pages && <a class="gchip" id="r-next" href={link({ strana: d.page + 1 })} rel="next"><span>{c('results_next')}</span><Icon name="chevron-right" /></a>}
+            </nav>
+          )}
+          {d.stat && c('results_status') && <p class="note">{c('results_status')}</p>}
+          {c('results_info') && <p class="note">{c('results_info')}</p>}
         </div>
-      ) : c('results_note') && <p class="note">{c('results_note')}</p>}
-    </div>
-  </section>
+      </div>
+    </section>
+  )}
+
+  {(!d || editions.length > 0) && (
+    <section class:list={['section', { 'rez-old': d }]}>
+      <div class="container">
+        {editions.length > 0 && (
+          <>
+            <div class="eyebrow">{c('results_eyebrow')}</div>
+            <h2 class="display h2">{c('results_title')}</h2>
+            <ul class="eds">
+              {editions.map((e) => (
+                <li>
+                  <b class="display">{e.year}</b><span>{e.label}</span>
+                  {e.href ? <a class="btn btn-gold btn-sm" href={e.href} aria-label={`${c('results_btn')}: ${e.year}`}>{c('results_btn')}</a> : <em>{c('results_soon')}</em>}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {blank ? (
+          <div class="blank">
+            <Icon name={c('results_empty_icon')} />
+            <h2 class="display h3">{c('results_empty_title')}</h2>
+            {c('results_note') && <p>{c('results_note')}</p>}
+          </div>
+        ) : c('results_note') && <p class="note">{c('results_note')}</p>}
+      </div>
+    </section>
+  )}
 </Base>
+
+<script>
+  // Izbor, pretraga i strane bez osvežavanja: ista adresa se učita u pozadini i zamene se samo delovi sa data-p.
+  // Bez JavaScript-a rade obični linkovi i dugme „Prikaži“.
+  const root = document.getElementById('rezultati');
+  const form = root?.querySelector<HTMLFormElement>('.rez-f');
+  if (root && form) {
+    const q = form.elements.namedItem('q') as HTMLInputElement;
+    let ctl: AbortController | null = null, timer = 0;
+    const url = () => {
+      const p = new URLSearchParams();
+      new FormData(form).forEach((v, k) => { if (String(v).trim()) p.set(k, String(v).trim()); });
+      return `/rezultati?${p}`;
+    };
+    async function load(u: string, how: 'push' | 'replace' | '' = 'push', top = false) {
+      clearTimeout(timer); ctl?.abort(); const my = (ctl = new AbortController());
+      root!.classList.add('busy');
+      try {
+        const res = await fetch(u, { signal: my.signal });
+        const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+        if (my.signal.aborted) return;
+        const next = doc.getElementById('rezultati');
+        if (!res.ok || !next) { location.href = u; return; }
+        const focus = document.activeElement?.id;
+        root!.querySelectorAll<HTMLElement>('[data-p]').forEach((el) => { const n = next.querySelector(`[data-p="${el.dataset.p}"]`); if (n && n.outerHTML !== el.outerHTML) el.replaceWith(n); });
+        const names = root!.querySelector<HTMLElement>('.rez-out')!.dataset.names === '1';
+        q.placeholder = names ? q.dataset.ph! : 'Startni broj'; q.setAttribute('aria-label', q.placeholder);
+        if (focus && document.activeElement?.id !== focus) document.getElementById(focus)?.focus({ preventScroll: true });
+        if (how) history[how === 'push' ? 'pushState' : 'replaceState'](null, '', u);
+        if (top) root!.querySelector('.rez-out')!.scrollIntoView({ block: 'start' });
+      } catch (e) {
+        if (!my.signal.aborted) location.href = u;
+      } finally {
+        if (ctl === my) root!.classList.remove('busy');
+      }
+    }
+    form.addEventListener('submit', (e) => { e.preventDefault(); load(url(), 'replace'); });
+    form.addEventListener('change', (e) => { if ((e.target as HTMLElement).tagName === 'SELECT') load(url()); });
+    q.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(() => load(url(), 'replace'), 280); });
+    root.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="/rezultati?"]');
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+      e.preventDefault();
+      if (a.hasAttribute('data-reset')) { q.value = ''; q.focus({ preventScroll: true }); }
+      // Tekst koji je upravo kucan možda još nije u linku.
+      const u = new URL(a.href);
+      if (q.value.trim()) u.searchParams.set('q', q.value.trim()); else u.searchParams.delete('q');
+      load(u.pathname + u.search, 'push', !!a.closest('.pager'));
+    });
+    window.addEventListener('popstate', () => { q.value = new URLSearchParams(location.search).get('q') ?? ''; load(location.pathname + location.search, ''); });
+  }
+</script>

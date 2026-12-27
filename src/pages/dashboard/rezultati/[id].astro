@@ -3,7 +3,7 @@ import EmptyState from '../../../components/admin/EmptyState.astro';
 import Modal from '../../../components/admin/Modal.astro';
 import PageHeader from '../../../components/admin/PageHeader.astro';
 import Admin from '../../../layouts/Admin.astro';
-import { getRace, listEditions, listResults, PUBLIC_READY, raceState, searchKey } from '../../../lib/results';
+import { getRace, listEditions, listResults, raceState, resultsHref, searchKey } from '../../../lib/results';
 import { formatLocal, srPlural } from '../../../lib/util';
 
 const db = (Astro.locals as any).runtime?.env?.DB;
@@ -34,6 +34,8 @@ const G: Record<string, string> = { M: 'M', Z: 'Ž' };
     <div class="rz-st">
       <span class={`ui-badge ${st.cls}`}><i class={`ti ti-${st.icon}`} aria-hidden="true"></i>{st.label}</span>
       {pub && <small>{formatLocal(pub)}</small>}
+      {pub && <a href={resultsHref(race.year, race.name)} target="_blank" rel="noopener">Na sajtu<i class="ti ti-external-link" aria-hidden="true"></i></a>}
+      {rows.length > 0 && (!pub || race.dirty === 1) && <a href={`/rezultati?nacrt=${race.id}`} target="_blank" rel="noopener">Pregled nacrta<i class="ti ti-external-link" aria-hidden="true"></i></a>}
     </div>
     <div class="actions">
       {rows.length > 0 && (!pub || race.dirty === 1) && (
@@ -55,7 +57,6 @@ const G: Record<string, string> = { M: 'M', Z: 'Ž' };
         </form>
       )}
     </div>
-    {!PUBLIC_READY && pub && <p class="hint">Tabela na sajtu je još u izradi, pa posetioci ove rezultate za sada ne vide.</p>}
   </section>
 
   {rows.length === 0 ? (
