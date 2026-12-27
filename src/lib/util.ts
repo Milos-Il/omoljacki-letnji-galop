@@ -83,3 +83,6 @@ export const fmtBib = (bib: number | null | undefined, pad = 0): string =>
 
 /** 1 fotografija, 2 fotografije, 5 fotografija, 21 fotografija, 22 fotografije */
 export const countPhotos = (n: number): string => `${n} fotografij${n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'e' : 'a'}`;
+/** Srpska množina: 1 rezultat, 2 rezultata, 5 rezultata; 21 rezultat, 11 rezultata. */
+export const srPlural = (n: number, one: string, few: string, many: string): string =>
+  n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many;

@@ -7,7 +7,7 @@ import { homeOf, MIN_PASSWORD } from '../lib/roles';
 
 interface Props {
   title: string;
-  active?: 'prijave' | 'trka' | 'sadrzaj' | 'galerija' | 'poruke' | 'korisnici' | '';
+  active?: 'prijave' | 'trka' | 'sadrzaj' | 'galerija' | 'rezultati' | 'poruke' | 'korisnici' | '';
   bare?: boolean;
 }
 const { title, active = '', bare = false } = Astro.props;
@@ -24,6 +24,10 @@ const errs: Record<string, string> = {
   link: 'Adresa nije ispravna. Upiši npr. /trke ili https://primer.rs.',
   used: 'Ne može da se obriše: postoje prijave na ovu trku.',
   name: 'Naziv mora biti jedinstven.',
+  year: 'Godina mora biti između 2000. i 2100.',
+  yeartaken: 'Izdanje za tu godinu već postoji.',
+  racename: 'Trka sa tim nazivom već postoji u ovom izdanju.',
+  src: 'Adresa izvora mora početi sa https:// ili http://.',
   username: 'Korisničko ime: 3 do 30 znakova (mala slova, brojevi, . _ -).',
   short: `Lozinka mora imati najmanje ${MIN_PASSWORD} znakova.`,
   role: 'Izaberi ulogu korisnika.',
@@ -114,6 +118,7 @@ const err = Astro.url.searchParams.get('err');
               <a href="/dashboard/galerija" class={active === 'galerija' ? 'on' : ''} aria-current={cur('galerija')}><i class="ti ti-photo"></i><span>Galerija</span></a>
               {full && (
                 <>
+              <a href="/dashboard/rezultati" class={active === 'rezultati' ? 'on' : ''} aria-current={cur('rezultati')}><i class="ti ti-trophy"></i><span>Rezultati</span></a>
               <a href="/dashboard/poruke" class={active === 'poruke' ? 'on' : ''} aria-current={cur('poruke')}><i class="ti ti-message"></i><span>Poruke</span><b class="nbadge js-unread" hidden={unread === 0}>{unread}</b></a>
               <a href="/dashboard/korisnici" class={active === 'korisnici' ? 'on' : ''} aria-current={cur('korisnici')}><i class="ti ti-user-cog"></i><span>Korisnici</span></a>
                 </>

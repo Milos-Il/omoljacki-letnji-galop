@@ -151,6 +151,22 @@ Nova polja: `signup_ok_icon`, `signup_bib_icon`, `signup_pay_icon`, `_text`, `_c
 ### Testirano lokalno (Chromium, probna baza)
 Kod pročitan čitačem sa ekrana na 13 širina i iz preuzete slike; kopiranje; promena kotizacije, besplatna trka, bez iznosa, neispravan račun; ćirilica i dugačka imena; drugi posetilac; bez JavaScript-a; pregled i čuvanje u panelu; axe; stara baza; svi raniji testovi. **Nije testirano:** skeniranje pravom bankom, zvanični NBS validator, Safari, Firefox, pravi telefon.
 
+## 3h. Rezultati (odobreno 2026-12-27), četiri podfaze
+| Podfaza | Status |
+|---|---|
+| 1. Struktura baze i izdanja | Završena, čeka korisnikov test |
+| 2. Panel i uvoz (XLSX i CSV u tri koraka, ručni unos, izvoz, objavljivanje) | Nije odobrena |
+| 3. Javna strana rezultata | Nije odobrena |
+| 4. Završno testiranje | Nije odobrena |
+
+- **Tri nove tabele** (`src/lib/results.ts`): `result_editions`, `result_races`, `results`. Nemaju vezu sa `distances`, `categories` i `registrations`, pa izmena tekuće trke ne dira arhivu. Postojeće tabele nisu menjane.
+- **Nacrt i objavljeno su odvojeni redovi:** `results.live` = 0 je radna verzija, 1 je objavljena. Objavljivanje (podfaza 2) kopira 0 u 1; javna strana sme da čita samo `live = 1`. `result_races.dirty` = 1 znači da se nacrt razlikuje od objavljenog.
+- `result_races.names` = 0: javno bez imena (dečija trka; panel to sam predlaže za naziv sa „deč“ ili „dec“). U podfazi 3 ime ne sme ni u HTML ni u pretragu.
+- Panel: `/dashboard/rezultati`, API `/api/admin/izdanja` (samo administrator).
+- **Odluke korisnika:** pol se prepoznaje iz kategorije uz proveru u pregledu; DNF, DNS i DSQ se čuvaju bez plasmana, na dnu; „Muška - apsolutna“ svuda umesto „Muški Apsolutna“.
+- Početni tekst politike privatnosti dopunjen je uz odobrenje (šta se objavljuje u rezultatima i trajna arhiva); treba pravnik da potvrdi.
+- Podaci takmičara se ne čuvaju u repozitorijumu (javan je).
+
 ## 4. Poznato, rešava se u svojoj fazi
 - Odbrojavanje u panelu (Pregled prijava) i dalje računa po satu računara na kom je otvoren; javno je ispravljeno.
 - GPX za 5 km u produkciji je probni (Mančester). Korisnik ga namerno ostavlja dok traje testiranje; ne uklanjati.

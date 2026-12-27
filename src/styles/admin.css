@@ -910,3 +910,12 @@ dialog#g-view.modal { width: min(96vw, 1100px); overflow: hidden; }
   .filters input[type='search'] { flex: 1 1 100%; }
   .toast { left: 16px; right: 16px; bottom: calc(90px + env(safe-area-inset-bottom)); max-width: none; text-align: center; }
 }
+
+/* ---------- Rezultati (arhiva izdanja) ---------- */
+.rz-h { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.rz-h h2 { display: flex; align-items: baseline; gap: 10px; min-width: 0; margin: 0; } .rz-h h2 b { font-size: 22px; } .rz-h h2 span { font-size: 15px; font-weight: 600; color: var(--muted); overflow-wrap: anywhere; }
+.rz-list { list-style: none; margin: 0; padding: 0; }
+.rz-list li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); } .rz-list li > .ti { font-size: 22px; color: var(--g-dark); }
+.rz-n { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-width: 0; font-size: 14px; color: var(--muted); } .rz-n strong { font-size: 16px; color: var(--text); overflow-wrap: anywhere; } .rz-n a { color: var(--g-dark); font-weight: 600; } .rz-n a .ti { margin-left: 3px; }
+.rz-b { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+@media (max-width: 640px) { .rz-list li { grid-template-columns: 24px minmax(0, 1fr) auto; } .rz-b { grid-column: 2 / -1; grid-row: 2; justify-content: flex-start; } }

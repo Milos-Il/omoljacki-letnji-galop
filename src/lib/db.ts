@@ -2,6 +2,7 @@ import { races as defaultRaces, site } from '../data/site';
 import type { Race } from '../data/site';
 import { hashPassword } from './auth';
 import { VERSIONS, saveVersions } from './images';
+import { RESULTS_SCHEMA } from './results';
 import { rsd } from './util';
 
 export type State = {
@@ -32,6 +33,7 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS idx_attempts_ip ON login_attempts (ip, who)`,
   `CREATE INDEX IF NOT EXISTS idx_photos_album ON photos (album_id)`,
   `CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL, body TEXT NOT NULL, is_read INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
+  ...RESULTS_SCHEMA,
 ];
 
 // Veličina majice i uplata. paid_at je prazno dok kotizacija nije plaćena; paid_amount pamti kotizaciju u trenutku uplate.

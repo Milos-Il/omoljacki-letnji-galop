@@ -1,0 +1,26 @@
+---
+/** Obrazac za trku u okviru izdanja (dodavanje i izmena). */
+interface Props { edition: number; race?: { id: number; name: string; sort: number; source_url: string; names: number }; next?: number }
+const { edition, race, next = 0 } = Astro.props;
+const u = race ? `rr-${race.id}` : `rn-${edition}`;
+---
+
+<form method="post" action="/api/admin/izdanja" class="f stack" data-swap data-race-form={race ? undefined : ''}>
+  <input type="hidden" name="kind" value="race" />
+  <input type="hidden" name="action" value={race ? 'save' : 'add'} />
+  {race ? <input type="hidden" name="id" value={race.id} /> : <input type="hidden" name="edition_id" value={edition} />}
+  <div class="grid">
+    <div><label for={`${u}-n`}>Naziv trke</label><input id={`${u}-n`} name="name" type="text" value={race?.name ?? ''} placeholder="npr. 5 km" required maxlength="60" /></div>
+    <div><label for={`${u}-s`}>Redosled</label><input id={`${u}-s`} name="sort" type="number" min="0" max="999" value={race?.sort ?? next} /></div>
+  </div>
+  <div>
+    <label for={`${u}-u`}>Adresa zvaničnih rezultata (nije obavezno)</label>
+    <input id={`${u}-u`} name="source_url" type="url" value={race?.source_url ?? ''} placeholder="https://…" maxlength="500" />
+    <p class="hint">Na sajtu će se prikazati kao „Izvor: zvanični rezultati“.</p>
+  </div>
+  <div>
+    <label class="switch"><input type="checkbox" name="names" checked={race ? !!race.names : true} /><span>Prikaži imena takmičara na sajtu</span></label>
+    <p class="hint">Za dečiju trku isključi dok ne potvrdiš saglasnost roditelja. Tada se na sajtu vide startni broj, plasman i vreme, bez imena.</p>
+  </div>
+  <div class="form-end"><button type="submit" class="btn gold"><i class="ti ti-check" aria-hidden="true"></i>{race ? 'Sačuvaj' : 'Dodaj trku'}</button></div>
+</form>

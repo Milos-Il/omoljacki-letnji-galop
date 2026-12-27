@@ -2,7 +2,7 @@
 export type Role = 'admin' | 'foto';
 
 export const ROLES: Record<Role, { label: string; text: string; icon: string }> = {
-  admin: { label: 'Administrator', text: 'Može sve: prijave, trke, sadržaj, galerija, poruke i korisnici.', icon: 'shield-check' },
+  admin: { label: 'Administrator', text: 'Može sve: prijave, trke, rezultati, sadržaj, galerija, poruke i korisnici.', icon: 'shield-check' },
   foto: { label: 'Fotograf', text: 'Vidi samo Galeriju i radi sa njom: albumi, otpremanje, izmena i brisanje fotografija.', icon: 'camera' },
 };
 export const isRole = (v: string): v is Role => v === 'admin' || v === 'foto';

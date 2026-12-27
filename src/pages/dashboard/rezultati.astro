@@ -1,0 +1,91 @@
+---
+import EmptyState from '../../components/admin/EmptyState.astro';
+import Modal from '../../components/admin/Modal.astro';
+import PageHeader from '../../components/admin/PageHeader.astro';
+import ResultRaceForm from '../../components/admin/ResultRaceForm.astro';
+import Admin from '../../layouts/Admin.astro';
+import { listEditions, raceState } from '../../lib/results';
+import { srPlural } from '../../lib/util';
+
+const db = (Astro.locals as any).runtime?.env?.DB;
+const editions = db ? await listEditions(db) : [];
+const year = new Date().getFullYear();
+const count = (n: number) => `${n} ${srPlural(n, 'rezultat', 'rezultata', 'rezultata')}`;
+const total = (rs: { n: number }[]) => rs.reduce((s, r) => s + r.n, 0);
+---
+
+<Admin title="Rezultati" active="rezultati">
+  <PageHeader title="Rezultati" subtitle="Izdanja i trke u arhivi. Ne zavise od podešavanja trenutne trke." icon="trophy">
+    <button type="button" class="btn gold" data-open="m-izd"><i class="ti ti-plus" aria-hidden="true"></i>Dodaj izdanje</button>
+  </PageHeader>
+  {!db && <div class="msg err">Baza nije povezana.</div>}
+
+  {db && editions.length === 0 && (
+    <section class="card"><EmptyState icon="trophy" title="Još nema izdanja" text="Dodaj prvo izdanje (godinu), pa u njega trke koje su se te godine trčale." /></section>
+  )}
+
+  {editions.map((e) => (
+    <section class="card rz-ed" id={`izdanje-${e.id}`}>
+      <div class="rz-h">
+        <h2><b>{e.year}</b>{e.name && <span>{e.name}</span>}</h2>
+        <div class="actions">
+          <button type="button" class="btn dark sm" data-open={`m-trka-${e.id}`}><i class="ti ti-plus" aria-hidden="true"></i>Dodaj trku</button>
+          <button type="button" class="btn dark sm ico" data-open={`m-izd-${e.id}`} aria-label={`Izmeni izdanje ${e.year}`} title="Izmeni"><i class="ti ti-pencil" aria-hidden="true"></i></button>
+          <form method="post" action="/api/admin/izdanja" data-confirm={`Obrisati izdanje ${e.year}?${e.races.length ? ` Brišu se i njegove trke (${e.races.length})${total(e.races) ? ` i svi rezultati (${total(e.races)}), i sa sajta` : ''}.` : ''} Ovo ne može da se vrati.`}>
+            <input type="hidden" name="kind" value="edition" /><input type="hidden" name="action" value="delete" /><input type="hidden" name="id" value={e.id} />
+            <button type="submit" class="btn red sm ico" aria-label={`Obriši izdanje ${e.year}`} title="Obriši"><i class="ti ti-trash" aria-hidden="true"></i></button>
+          </form>
+        </div>
+      </div>
+      {e.races.length === 0 ? <p class="hint">Još nema trka u ovom izdanju.</p> : (
+        <ul class="rz-list">
+          {e.races.map((r) => {
+            const st = raceState(r);
+            return (
+              <li>
+                <i class="ti ti-run" aria-hidden="true"></i>
+                <div class="rz-n">
+                  <strong>{r.name}</strong>
+                  {r.n > 0 && <span>{count(r.n)}</span>}
+                  {r.source_url && <a href={r.source_url} target="_blank" rel="noopener noreferrer">Izvor<i class="ti ti-external-link" aria-hidden="true"></i></a>}
+                </div>
+                <div class="rz-b">
+                  {!r.names && <span class="ui-badge"><i class="ti ti-eye-off" aria-hidden="true"></i>Bez imena</span>}
+                  <span class={`ui-badge ${st.cls}`}><i class={`ti ti-${st.icon}`} aria-hidden="true"></i>{st.label}</span>
+                </div>
+                <div class="actions">
+                  <button type="button" class="btn dark sm ico" data-open={`m-rr-${r.id}`} aria-label={`Izmeni: ${e.year}, ${r.name}`} title="Izmeni"><i class="ti ti-pencil" aria-hidden="true"></i></button>
+                  <form method="post" action="/api/admin/izdanja" data-confirm={`Obrisati trku ${r.name} iz izdanja ${e.year}?${r.n || r.published_at ? ` Brišu se i njeni rezultati (${r.n})${r.published_at ? ', i sa sajta' : ''}.` : ''} Ovo ne može da se vrati.`}>
+                    <input type="hidden" name="kind" value="race" /><input type="hidden" name="action" value="delete" /><input type="hidden" name="id" value={r.id} />
+                    <button type="submit" class="btn red sm ico" aria-label={`Obriši: ${e.year}, ${r.name}`} title="Obriši"><i class="ti ti-trash" aria-hidden="true"></i></button>
+                  </form>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  ))}
+
+  {[null, ...editions].map((e) => (
+    <Modal id={e ? `m-izd-${e.id}` : 'm-izd'} title={e ? `Izmena izdanja ${e.year}` : 'Novo izdanje'}>
+      <form method="post" action="/api/admin/izdanja" class="f stack" data-swap>
+        <input type="hidden" name="kind" value="edition" /><input type="hidden" name="action" value={e ? 'save' : 'add'} />
+        {e && <input type="hidden" name="id" value={e.id} />}
+        <div class="grid">
+          <div><label for={`iz-y-${e?.id ?? 0}`}>Godina</label><input id={`iz-y-${e?.id ?? 0}`} name="year" type="number" min="2000" max="2100" value={e?.year ?? year} required /></div>
+          <div><label for={`iz-n-${e?.id ?? 0}`}>Naziv (nije obavezno)</label><input id={`iz-n-${e?.id ?? 0}`} name="name" type="text" value={e?.name ?? ''} placeholder="npr. 3. izdanje" maxlength="80" /></div>
+        </div>
+        <div class="form-end"><button type="submit" class="btn gold"><i class="ti ti-check" aria-hidden="true"></i>{e ? 'Sačuvaj' : 'Dodaj izdanje'}</button></div>
+      </form>
+    </Modal>
+  ))}
+  {editions.map((e) => (
+    <>
+      <Modal id={`m-trka-${e.id}`} title={`Nova trka u izdanju ${e.year}`}><ResultRaceForm edition={e.id} next={e.races.length ? Math.max(...e.races.map((r) => r.sort)) + 1 : 0} /></Modal>
+      {e.races.map((r) => <Modal id={`m-rr-${r.id}`} title={`${e.year}, ${r.name}`}><ResultRaceForm edition={e.id} race={r} /></Modal>)}
+    </>
+  ))}
+  <script is:inline src="/js/adminrezultati.js?v=1" defer data-keep></script>
+</Admin>
