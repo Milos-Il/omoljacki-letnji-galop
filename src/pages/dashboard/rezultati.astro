@@ -45,7 +45,7 @@ const total = (rs: { n: number }[]) => rs.reduce((s, r) => s + r.n, 0);
               <li>
                 <i class="ti ti-run" aria-hidden="true"></i>
                 <div class="rz-n">
-                  <strong>{r.name}</strong>
+                  <strong><a href={`/dashboard/rezultati/${r.id}`}>{r.name}</a></strong>
                   {r.n > 0 && <span>{count(r.n)}</span>}
                   {r.source_url && <a href={r.source_url} target="_blank" rel="noopener noreferrer">Izvor<i class="ti ti-external-link" aria-hidden="true"></i></a>}
                 </div>
@@ -54,6 +54,7 @@ const total = (rs: { n: number }[]) => rs.reduce((s, r) => s + r.n, 0);
                   <span class={`ui-badge ${st.cls}`}><i class={`ti ti-${st.icon}`} aria-hidden="true"></i>{st.label}</span>
                 </div>
                 <div class="actions">
+                  <a class="btn gold sm" href={`/dashboard/rezultati/${r.id}`} aria-label={`Upravljaj: ${e.year}, ${r.name}`}><i class="ti ti-settings" aria-hidden="true"></i><span>Upravljaj</span></a>
                   <button type="button" class="btn dark sm ico" data-open={`m-rr-${r.id}`} aria-label={`Izmeni: ${e.year}, ${r.name}`} title="Izmeni"><i class="ti ti-pencil" aria-hidden="true"></i></button>
                   <form method="post" action="/api/admin/izdanja" data-confirm={`Obrisati trku ${r.name} iz izdanja ${e.year}?${r.n || r.published_at ? ` Brišu se i njeni rezultati (${r.n})${r.published_at ? ', i sa sajta' : ''}.` : ''} Ovo ne može da se vrati.`}>
                     <input type="hidden" name="kind" value="race" /><input type="hidden" name="action" value="delete" /><input type="hidden" name="id" value={r.id} />

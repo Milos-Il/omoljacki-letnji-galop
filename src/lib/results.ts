@@ -3,6 +3,9 @@
 //
 // Svaki rezultat postoji u najviše dve verzije: live = 0 je radna (nacrt, menja se u panelu),
 // live = 1 je objavljena. Objavljivanje kopira radnu u objavljenu, pa sajt nikad ne čita nacrt.
+import type { Row } from './resultrows';
+import { norm } from './text';
+
 export const RESULTS_SCHEMA = [
   `CREATE TABLE IF NOT EXISTS result_editions (id INTEGER PRIMARY KEY AUTOINCREMENT, year INTEGER NOT NULL UNIQUE, name TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
   // names = 0: na sajtu se ne prikazuju imena (dečija trka). dirty = 1: nacrt se razlikuje od objavljenog.
@@ -30,3 +33,39 @@ export function raceState(r: RaceRow): { label: string; icon: string; cls: strin
   if (r.published_at) return r.dirty ? { label: 'Objavljeno, ima izmena', icon: 'pencil-exclamation', cls: 'st-prijavljen' } : { label: 'Objavljeno', icon: 'world', cls: 'st-spreman' };
   return r.n ? { label: 'Nacrt', icon: 'file-text', cls: 'st-prijavljen' } : { label: 'Nije uvezeno', icon: 'cloud-off', cls: '' };
 }
+
+/** Dok javna tabela ne bude gotova (podfaza 3), panel pored „Objavljeno“ piše da se na sajtu još ne vidi. */
+export const PUBLIC_READY = false;
+
+export type ResultRow = Row & { id: number };
+const COLS = 'place, bib, name, category, cat_place, time, secs, gender, status, search';
+export const ORDER = "ORDER BY status <> '', place IS NULL, place, id";
+
+export const listResults = async (db: any, race: number, live = 0): Promise<ResultRow[]> =>
+  (await db.prepare(`SELECT id, place, bib, name, category, cat_place, time, secs, gender, status FROM results WHERE race_id = ? AND live = ? ${ORDER}`).bind(race, live).all()).results;
+
+export const getRace = (db: any, id: number | null): Promise<(RaceRow & { year: number }) | null> =>
+  id == null ? Promise.resolve(null) : db.prepare('SELECT r.*, e.year, (SELECT COUNT(*) FROM results x WHERE x.race_id = r.id AND x.live = 0) AS n FROM result_races r JOIN result_editions e ON e.id = r.edition_id WHERE r.id = ?').bind(id).first();
+
+export const searchKey = (r: Pick<Row, 'name' | 'bib'>) => `${norm(r.name)} ${r.bib.toLowerCase()}`.trim();
+
+/** Nacrt je promenjen: objavljena verzija ostaje na sajtu dok se izmene ne objave. */
+export const touch = (db: any, race: number) => db.prepare('UPDATE result_races SET dirty = 1 WHERE id = ? AND published_at IS NOT NULL').bind(race);
+
+/** Upis redova u nacrt, po 500 u jednom upitu. */
+export const insertRows = (db: any, race: number, rows: Row[]): any[] => {
+  const out = [];
+  for (let i = 0; i < rows.length; i += 500) {
+    out.push(
+      db
+        .prepare(`INSERT INTO results (race_id, live, ${COLS}) SELECT ?1, 0, ${COLS.split(', ').map((c) => `json_extract(value, '$.${c}')`).join(', ')} FROM json_each(?2)`)
+        .bind(race, JSON.stringify(rows.slice(i, i + 500).map((r) => ({ ...r, search: searchKey(r) })))),
+    );
+  }
+  return out;
+};
+/** Kopira jednu verziju preko druge: 0 -> 1 objavljuje nacrt, 1 -> 0 vraća nacrt na objavljeno. */
+export const copyRows = (db: any, race: number, from: 0 | 1, to: 0 | 1): any[] => [
+  db.prepare('DELETE FROM results WHERE race_id = ? AND live = ?').bind(race, to),
+  db.prepare(`INSERT INTO results (race_id, live, ${COLS}) SELECT race_id, ?, ${COLS} FROM results WHERE race_id = ? AND live = ? ORDER BY id`).bind(to, race, from),
+];

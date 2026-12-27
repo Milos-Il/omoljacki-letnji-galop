@@ -154,14 +154,20 @@ Kod pročitan čitačem sa ekrana na 13 širina i iz preuzete slike; kopiranje; 
 ## 3h. Rezultati (odobreno 2026-12-27), četiri podfaze
 | Podfaza | Status |
 |---|---|
-| 1. Struktura baze i izdanja | Završena, čeka korisnikov test |
-| 2. Panel i uvoz (XLSX i CSV u tri koraka, ručni unos, izvoz, objavljivanje) | Nije odobrena |
+| 1. Struktura baze i izdanja | Završena, odobrena |
+| 2. Panel i uvoz (XLSX i CSV u tri koraka, ručni unos, izvoz, objavljivanje) | Završena, čeka korisnikov test |
 | 3. Javna strana rezultata | Nije odobrena |
 | 4. Završno testiranje | Nije odobrena |
 
 - **Tri nove tabele** (`src/lib/results.ts`): `result_editions`, `result_races`, `results`. Nemaju vezu sa `distances`, `categories` i `registrations`, pa izmena tekuće trke ne dira arhivu. Postojeće tabele nisu menjane.
 - **Nacrt i objavljeno su odvojeni redovi:** `results.live` = 0 je radna verzija, 1 je objavljena. Objavljivanje (podfaza 2) kopira 0 u 1; javna strana sme da čita samo `live = 1`. `result_races.dirty` = 1 znači da se nacrt razlikuje od objavljenog.
 - `result_races.names` = 0: javno bez imena (dečija trka; panel to sam predlaže za naziv sa „deč“ ili „dec“). U podfazi 3 ime ne sme ni u HTML ni u pretragu.
+- **Podfaza 2, panel jedne trke** (`/dashboard/rezultati/[id]`): ručni unos i izmena, brisanje pojedinačno i grupno, pretraga i filteri u pregledaču (`src/scripts/rezultati.ts`), objavi / objavi izmene / odbaci izmene / povuci. Zamena objavljenog traži potvrdu i na serveru (`replace=1`).
+- **Uvoz u tri koraka** (`/dashboard/rezultati/uvoz`, `src/scripts/uvoz.ts`): fajl se čita u pregledaču (`src/lib/sheet.ts`, bez biblioteke), kolone prepoznaje i redove proverava `src/lib/resultrows.ts`, a ista provera se ponavlja na serveru (`/api/admin/rezultati-uvoz`; `dry: true` samo broji). Podrazumevano ažurira po startnom broju, bez broja po imenu i vremenu. Uvoz menja samo nacrt. Najviše 5000 redova.
+- **Izvoz i šablon:** `/api/admin/rezultati-izvoz?trka=ID&f=csv|xlsx`, `?sablon=1`. Izvozi se nacrt; izvezen fajl može ponovo da se uveze.
+- `src/lib/text.ts`: `norm()` izjednačava ćirilicu, latinicu i dijakritike za pretragu; istu funkciju treba da koristi javna strana.
+- `PUBLIC_READY` u `src/lib/results.ts` u podfazi 3 postaviti na `true` (sklanja napomenu da se tabela na sajtu još ne vidi).
+- Fajlovi sa rezultatima sadrže imena takmičara i ne smeju u repozitorijum.
 - Panel: `/dashboard/rezultati`, API `/api/admin/izdanja` (samo administrator).
 - **Odluke korisnika:** pol se prepoznaje iz kategorije uz proveru u pregledu; DNF, DNS i DSQ se čuvaju bez plasmana, na dnu; „Muška - apsolutna“ svuda umesto „Muški Apsolutna“.
 - Početni tekst politike privatnosti dopunjen je uz odobrenje (šta se objavljuje u rezultatima i trajna arhiva); treba pravnik da potvrdi.

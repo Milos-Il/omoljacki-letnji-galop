@@ -1,0 +1,69 @@
+---
+import PageHeader from '../../../components/admin/PageHeader.astro';
+import Admin from '../../../layouts/Admin.astro';
+import { listEditions } from '../../../lib/results';
+
+const db = (Astro.locals as any).runtime?.env?.DB;
+const editions = (db ? await listEditions(db) : []).filter((e) => e.races.length);
+if (!editions.length) return Astro.redirect('/dashboard/rezultati');
+const pick = Number(Astro.url.searchParams.get('trka')) || null;
+const steps = ['Fajl', 'Povezivanje kolona', 'Pregled i potvrda'];
+---
+
+<Admin title="Uvoz rezultata" active="rezultati">
+  <a class="rz-back" href={pick ? `/dashboard/rezultati/${pick}` : '/dashboard/rezultati'}><i class="ti ti-arrow-left" aria-hidden="true"></i>Nazad na rezultate</a>
+  <PageHeader title="Uvoz rezultata" subtitle="Uvoz čuva rezultate kao nacrt. Objavljivanje je poseban korak." icon="file-import" />
+
+  <section class="card" id="uv">
+    <ol class="uv-steps">{steps.map((s, i) => <li data-n={i + 1} class={i ? '' : 'on'} aria-current={i ? undefined : 'step'}><b>{i + 1}</b><span>{s}</span></li>)}</ol>
+
+    <div data-step="1">
+      <div class="f stack">
+        <div class="uv-w"><label for="uv-race">Godina i trka</label>
+          <select id="uv-race" autocomplete="off">
+            {!pick && <option value="">Izaberi trku</option>}
+            {editions.map((e) => <optgroup label={String(e.year)}>{e.races.map((r) => <option value={r.id} selected={r.id === pick}>{e.year}, {r.name}</option>)}</optgroup>)}
+          </select>
+        </div>
+        <div class="g-drop uv-drop" id="uv-drop">
+          <i class="ti ti-file-spreadsheet" aria-hidden="true"></i>
+          <div><strong id="uv-fn">Izaberi fajl sa rezultatima</strong><span>Excel (.xlsx) ili CSV, do 5000 redova. Možeš i da ga prevučeš ovde.</span></div>
+          <input type="file" id="uv-file" class="sr" tabindex="-1" aria-hidden="true" accept=".xlsx,.csv,.txt,.tsv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+          <button type="button" class="btn dark" id="uv-pick"><i class="ti ti-upload" aria-hidden="true"></i>Izaberi fajl</button>
+        </div>
+        <div class="uv-w" id="uv-sw" hidden><label for="uv-sheet">List u Excel fajlu</label><select id="uv-sheet" autocomplete="off"></select></div>
+        <p class="hint">Prazan šablon: <a href="/api/admin/rezultati-izvoz?sablon=1&f=xlsx">Excel</a> ili <a href="/api/admin/rezultati-izvoz?sablon=1&f=csv">CSV</a>. Fajl sa SerbiaRun-a može i bez šablona.</p>
+      </div>
+    </div>
+
+    <div data-step="2" hidden>
+      <p class="hint">Proveri da li je svaka kolona povezana sa pravim podatkom, naročito zvanično vreme. Kolone koje ne trebaju ostavi na „Preskoči“.</p>
+      <div class="f uv-hr"><label for="uv-hr">Red sa nazivima kolona (0 = nema ga)</label><input id="uv-hr" type="number" min="0" max="50" autocomplete="off" /></div>
+      <div class="uv-map" id="uv-map"></div>
+    </div>
+
+    <div data-step="3" hidden>
+      <p class="uv-info" id="uv-info"></p>
+      <div class="uv-chips" id="uv-chips" role="status"></div>
+      <div id="uv-mode" class="uv-mode" hidden>
+        <label class="chk"><input type="radio" name="uv-mode" value="merge" checked />Dodaj nove i ažuriraj postojeće (isti startni broj se ne duplira)</label>
+        <label class="chk"><input type="radio" name="uv-mode" value="replace" />Obriši ceo postojeći nacrt i upiši samo ovaj fajl</label>
+        <p class="hint" id="uv-diff" role="status"></p>
+      </div>
+      <label class="chk" id="uv-ob"><input type="checkbox" id="uv-only" autocomplete="off" />Prikaži samo redove sa upozorenjem ili greškom</label>
+      <div class="tbl-wrap"><table class="rzt uvt"><thead><tr><th>Red</th><th>Plasman</th><th>Broj</th><th>Ime i prezime</th><th>Kategorija</th><th>Plasman u kat.</th><th>Pol</th><th>Vreme</th><th>Provera</th></tr></thead><tbody id="uv-rows"></tbody></table></div>
+      <p class="hint" id="uv-more"></p>
+    </div>
+
+    <div class="msg err" id="uv-err" role="alert" hidden></div>
+    <div class="form-end uv-nav">
+      <button type="button" class="btn" id="uv-back" hidden>Nazad</button>
+      <a class="btn" href={pick ? `/dashboard/rezultati/${pick}` : '/dashboard/rezultati'}>Otkaži</a>
+      <button type="button" class="btn gold" id="uv-next">Dalje</button>
+    </div>
+  </section>
+</Admin>
+
+<script>
+  import '../../../scripts/uvoz.ts';
+</script>

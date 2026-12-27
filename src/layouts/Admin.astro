@@ -12,7 +12,7 @@ interface Props {
 }
 const { title, active = '', bare = false } = Astro.props;
 
-const msgs: Record<string, string> = { saved: 'Sačuvano.', deleted: 'Obrisano.' };
+const msgs: Record<string, string> = { saved: 'Sačuvano.', deleted: 'Obrisano.', published: 'Rezultati su objavljeni.', unpublished: 'Rezultati su povučeni sa sajta.', reverted: 'Nacrt je vraćen na objavljeno stanje.', imported: 'Uvezeno u nacrt. Pregledaj podatke, pa objavi.' };
 const errs: Record<string, string> = {
   db: 'Baza nije povezana.',
   invalid: 'Proveri unete podatke.',
@@ -27,6 +27,12 @@ const errs: Record<string, string> = {
   year: 'Godina mora biti između 2000. i 2100.',
   yeartaken: 'Izdanje za tu godinu već postoji.',
   racename: 'Trka sa tim nazivom već postoji u ovom izdanju.',
+  nores: 'Nema rezultata za objavljivanje.',
+  replace: 'Za zamenu objavljenih rezultata treba tvoja potvrda.',
+  rname: 'Upiši ime i prezime.',
+  rtime: 'Vreme treba da bude u obliku 0:18:05.',
+  rplace: 'Plasman mora biti ceo broj od 1. Ako takmičar nije završio, izaberi status.',
+  rbib: 'Taj startni broj već postoji u ovoj trci.',
   src: 'Adresa izvora mora početi sa https:// ili http://.',
   username: 'Korisničko ime: 3 do 30 znakova (mala slova, brojevi, . _ -).',
   short: `Lozinka mora imati najmanje ${MIN_PASSWORD} znakova.`,

@@ -1,0 +1,131 @@
+---
+import EmptyState from '../../../components/admin/EmptyState.astro';
+import Modal from '../../../components/admin/Modal.astro';
+import PageHeader from '../../../components/admin/PageHeader.astro';
+import Admin from '../../../layouts/Admin.astro';
+import { getRace, listEditions, listResults, PUBLIC_READY, raceState, searchKey } from '../../../lib/results';
+import { formatLocal, srPlural } from '../../../lib/util';
+
+const db = (Astro.locals as any).runtime?.env?.DB;
+const race = db ? await getRace(db, Number(Astro.params.id) || null) : null;
+if (!race) return Astro.redirect('/dashboard/rezultati');
+const [rows, editions] = await Promise.all([listResults(db, race.id), listEditions(db)]);
+const st = raceState(race);
+const cats = [...new Set(rows.map((r) => r.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'sr-Latn'));
+const n = `${rows.length} ${srPlural(rows.length, 'rezultat', 'rezultata', 'rezultata')}`;
+const pub = race.published_at;
+const names = race.names ? 'Imena takmičara će se videti.' : 'Imena takmičara se neće videti.';
+const G: Record<string, string> = { M: 'M', Z: 'Ž' };
+---
+
+<Admin title={`${race.name}, ${race.year}`} active="rezultati">
+  <a class="rz-back" href="/dashboard/rezultati"><i class="ti ti-arrow-left" aria-hidden="true"></i>Sva izdanja</a>
+  <PageHeader title={`${race.name}, ${race.year}`} subtitle="Sve izmene idu u nacrt. Na sajt stižu tek kad ih objaviš." icon="trophy">
+    <a class="btn gold" href={`/dashboard/rezultati/uvoz?trka=${race.id}`}><i class="ti ti-upload" aria-hidden="true"></i>Uvezi rezultate</a>
+    <button type="button" class="btn" data-open="m-rez" data-new><i class="ti ti-plus" aria-hidden="true"></i>Dodaj rezultat</button>
+  </PageHeader>
+
+  <section class="card rz-bar">
+    <label class="rz-pick"><span>Trka</span>
+      <select id="rz-go" autocomplete="off" aria-label="Izaberi trku">
+        {editions.filter((e) => e.races.length).map((e) => <optgroup label={String(e.year)}>{e.races.map((r) => <option value={r.id} selected={r.id === race.id}>{e.year}, {r.name}</option>)}</optgroup>)}
+      </select>
+    </label>
+    <div class="rz-st">
+      <span class={`ui-badge ${st.cls}`}><i class={`ti ti-${st.icon}`} aria-hidden="true"></i>{st.label}</span>
+      {pub && <small>{formatLocal(pub)}</small>}
+    </div>
+    <div class="actions">
+      {rows.length > 0 && (!pub || race.dirty === 1) && (
+        <form method="post" action="/api/admin/rezultati" data-swap data-confirm={pub ? `Zameniti objavljene rezultate ovim nacrtom (${n})? ${names}` : `Objaviti ${n}? ${names}`}>
+          <input type="hidden" name="action" value="publish" /><input type="hidden" name="race" value={race.id} />{pub && <input type="hidden" name="replace" value="1" />}
+          <button type="submit" class="btn gold"><i class="ti ti-check" aria-hidden="true"></i>{pub ? 'Objavi izmene' : 'Objavi rezultate'}</button>
+        </form>
+      )}
+      {pub && race.dirty === 1 && (
+        <form method="post" action="/api/admin/rezultati" data-swap data-confirm="Odbaciti izmene u nacrtu i vratiti ono što je objavljeno?">
+          <input type="hidden" name="action" value="revert" /><input type="hidden" name="race" value={race.id} />
+          <button type="submit" class="btn"><i class="ti ti-arrow-back-up" aria-hidden="true"></i>Odbaci izmene</button>
+        </form>
+      )}
+      {pub && (
+        <form method="post" action="/api/admin/rezultati" data-swap data-confirm="Povući rezultate sa sajta? Nacrt ostaje, možeš ponovo da ih objaviš.">
+          <input type="hidden" name="action" value="unpublish" /><input type="hidden" name="race" value={race.id} />
+          <button type="submit" class="btn"><i class="ti ti-eye-off" aria-hidden="true"></i>Povuci sa sajta</button>
+        </form>
+      )}
+    </div>
+    {!PUBLIC_READY && pub && <p class="hint">Tabela na sajtu je još u izradi, pa posetioci ove rezultate za sada ne vide.</p>}
+  </section>
+
+  {rows.length === 0 ? (
+    <section class="card"><EmptyState icon="file-spreadsheet" title="Još nema rezultata" text="Uvezi Excel ili CSV fajl, ili dodaj rezultate ručno." /></section>
+  ) : (
+    <section class="card" id="rz">
+      <div class="filters" id="rz-f">
+        <input type="search" id="rz-q" placeholder="Ime ili startni broj" aria-label="Pretraga" autocomplete="off" />
+        <select id="rz-g" aria-label="Pol" autocomplete="off"><option value="">Svi polovi</option><option value="M">Muški</option><option value="Z">Ženski</option>{rows.some((r) => !r.gender) && <option value="-">Bez pola</option>}</select>
+        {cats.length > 0 && <select id="rz-c" aria-label="Kategorija" autocomplete="off"><option value="">Sve kategorije</option>{cats.map((c) => <option value={c}>{c}</option>)}</select>}
+        <span class="rz-exp"><a class="btn sm" href={`/api/admin/rezultati-izvoz?trka=${race.id}&f=xlsx`}><i class="ti ti-download" aria-hidden="true"></i>Excel</a><a class="btn sm" href={`/api/admin/rezultati-izvoz?trka=${race.id}&f=csv`}><i class="ti ti-download" aria-hidden="true"></i>CSV</a></span>
+      </div>
+      <form method="post" action="/api/admin/rezultati" id="rz-bulk" class="filters bulk">
+        <input type="hidden" name="action" value="bulk" /><input type="hidden" name="op" value="delete" /><input type="hidden" name="race" value={race.id} />
+        <strong>Označeno: <span id="rz-k">0</span></strong>
+        <button type="submit" class="btn red sm" data-confirm="Obrisati sve označene rezultate iz nacrta?" data-confirm-if="input.rsel:checked">Obriši označene</button>
+      </form>
+      <form method="post" action="/api/admin/rezultati" id="rz-del"><input type="hidden" name="action" value="delete" /><input type="hidden" name="race" value={race.id} /></form>
+      <div class="tbl-wrap">
+        <table class="rzt">
+          <thead><tr><th><label class="all"><input type="checkbox" id="rz-all" aria-label="Označi sve prikazane" /><span>Označi prikazane</span></label></th><th>Plasman</th><th>Broj</th><th>Ime i prezime</th><th>Kategorija</th><th>Plasman u kat.</th><th>Pol</th><th>Vreme</th><th><span class="sr">Akcije</span></th></tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr data-s={searchKey(r)} data-g={r.gender || '-'} data-c={r.category} data-r={JSON.stringify([r.id, r.place ?? '', r.bib, r.name, r.category, r.cat_place ?? '', r.time, r.gender, r.status])}>
+                <td class="z-s"><input type="checkbox" name="ids" value={r.id} form="rz-bulk" class="rsel" aria-label={`Označi: ${r.name}`} /></td>
+                <td class="z-p"><b class={r.place && r.place < 4 ? `p${r.place}` : ''}>{r.status || (r.place ?? '—')}</b></td>
+                <td class="z-b">{r.bib || '—'}</td>
+                <td class="z-n">{r.name}</td>
+                <td class="z-c">{r.category || '—'}</td>
+                <td class="z-k">{r.cat_place ?? '—'}</td>
+                <td class="z-g">{G[r.gender] ?? '—'}</td>
+                <td class="z-t">{r.time || '—'}</td>
+                <td class="z-a"><div>
+                  <button type="button" class="btn dark sm ico" data-open="m-rez" aria-label={`Izmeni: ${r.name}`} title="Izmeni"><i class="ti ti-pencil" aria-hidden="true"></i></button>
+                  <button type="submit" form="rz-del" name="id" value={r.id} class="btn red sm ico" data-confirm={`Obrisati rezultat: ${r.name}?`} aria-label={`Obriši: ${r.name}`} title="Obriši"><i class="ti ti-trash" aria-hidden="true"></i></button>
+                </div></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="hint" id="rz-none" hidden>Nijedan rezultat ne odgovara pretrazi.</p>
+      <button type="button" class="btn" id="rz-more" hidden><i class="ti ti-chevron-down" aria-hidden="true"></i>Prikaži još</button>
+      <p class="hint" id="rz-n" role="status">{n}</p>
+    </section>
+  )}
+
+  <Modal id="m-rez" title="Rezultat">
+    <form method="post" action="/api/admin/rezultati" class="f stack" data-swap id="f-rez">
+      <input type="hidden" name="race" value={race.id} /><input type="hidden" name="action" value="add" /><input type="hidden" name="id" value="" />
+      <div><label for="re-name">Ime i prezime</label><input id="re-name" name="name" required maxlength="120" autocomplete="off" /></div>
+      <div class="grid">
+        <div><label for="re-place">Plasman</label><input id="re-place" name="place" inputmode="numeric" maxlength="6" autocomplete="off" /></div>
+        <div><label for="re-bib">Startni broj</label><input id="re-bib" name="bib" maxlength="12" autocomplete="off" /></div>
+        <div><label for="re-time">Zvanično vreme</label><input id="re-time" name="time" placeholder="0:18:05" maxlength="14" autocomplete="off" /></div>
+      </div>
+      <div class="grid">
+        <div><label for="re-category">Kategorija</label><input id="re-category" name="category" list="re-cats" maxlength="60" autocomplete="off" /><datalist id="re-cats">{cats.map((c) => <option value={c}></option>)}</datalist></div>
+        <div><label for="re-cat_place">Plasman u kategoriji</label><input id="re-cat_place" name="cat_place" inputmode="numeric" maxlength="6" autocomplete="off" /></div>
+      </div>
+      <div class="grid">
+        <div><label for="re-gender">Pol</label><select id="re-gender" name="gender"><option value="">Prepoznaj iz kategorije</option><option value="M">Muški</option><option value="Z">Ženski</option></select></div>
+        <div><label for="re-status">Status</label><select id="re-status" name="status"><option value="">Završio trku</option><option value="DNF">DNF, nije završio</option><option value="DNS">DNS, nije startovao</option><option value="DSQ">DSQ, diskvalifikovan</option></select></div>
+      </div>
+      <p class="hint">Uz DNF, DNS i DSQ plasman se ne upisuje. Takvi takmičari su na dnu liste.</p>
+      <div class="form-end"><button type="submit" class="btn gold"><i class="ti ti-check" aria-hidden="true"></i>Sačuvaj</button></div>
+    </form>
+  </Modal>
+</Admin>
+
+<script>
+  import '../../../scripts/rezultati.ts';
+</script>

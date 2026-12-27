@@ -1,11 +1,8 @@
 // NBS IPS QR kod za uplatu kotizacije. Pravi se za svakog trkača od trenutnih podataka iz panela, pa ne može da zastari.
 // Pravila: ips.nbs.rs/PDF/pdfPreporukeValidacijaLat.pdf (račun 18 cifara, slova latinična, naziv do 70, svrha do 35, poziv do 25 znakova).
 import { encode } from 'uqr';
+import { CYR } from './text';
 
-const CYR: Record<string, string> = {
-  а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', ђ: 'đ', е: 'e', ж: 'ž', з: 'z', и: 'i', ј: 'j', к: 'k', л: 'l', љ: 'lj', м: 'm', н: 'n', њ: 'nj', о: 'o',
-  п: 'p', р: 'r', с: 's', т: 't', ћ: 'ć', у: 'u', ф: 'f', х: 'h', ц: 'c', ч: 'č', џ: 'dž', ш: 'š',
-};
 /** Tekst kakav banke primaju: ćirilica u latinicu, bez znakova van dozvoljenog skupa. */
 export function plain(s: string): string {
   return [...s.normalize('NFC')]
