@@ -38,7 +38,7 @@ if (reg && now) reg.f = now.amount ?? null;
 const old: Record<string, string> = (err && cookie('reg_form')) || {};
 if (Astro.cookies.has('reg_form')) Astro.cookies.delete('reg_form', { path: '/prijava' });
 
-const errKeys = ['closed', 'invalid', 'phone', 'age', 'distance', 'shirt', 'consent', 'duplicate', 'db'];
+const errKeys = ['closed', 'invalid', 'phone', 'age', 'distance', 'shirt', 'consent', 'duplicate', 'limit', 'db'];
 const error = err && c(`signup_err_${errKeys.includes(err) ? err : 'invalid'}`);
 const FIELD: Record<string, string> = { phone: 'phone', age: 'age', distance: 'distance_id', shirt: 'shirt', consent: 'consent' };
 const bad = new Set<string>(

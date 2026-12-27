@@ -942,3 +942,4 @@ dialog#g-view.modal { width: min(96vw, 1100px); overflow: hidden; }
   .uv-steps li { padding: 9px 6px; } .uv-steps li:not(.on) span { display: none; } .uv-steps li:not(.on) { flex: 0 0 48px; }
 }
 .rz-st a { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; font-weight: 600; color: var(--g-dark); }
+.rk { margin: 14px 0; flex-wrap: wrap; }

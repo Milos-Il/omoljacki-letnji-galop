@@ -1,0 +1,73 @@
+---
+import { listRegistrations, payState } from '../../lib/admin';
+import { CYR } from '../../lib/text';
+import { fmtBib, formatLocal, formatRaceDate, genderLabel, srPlural } from '../../lib/util';
+
+// Lista za štampu na dan trke. Koristi iste filtere kao Pregled prijava. Telefon se namerno ne štampa.
+const db = (Astro.locals as any).runtime?.env?.DB;
+const qs = Astro.url.searchParams;
+const rows: any[] = db ? await listRegistrations(db, qs) : [];
+const ev = db ? await db.prepare('SELECT name, race_date FROM event WHERE id = 1').first() : null;
+const order: any[] = db ? (await db.prepare('SELECT id, name FROM distances ORDER BY sort, id').all()).results : [];
+
+const byName = qs.get('red') === 'ime';
+const shirts = rows.some((r) => r.shirt);
+const latin = (s: string) => [...s.toLowerCase()].map((c) => CYR[c] ?? c).join('');
+const col = new Intl.Collator('sr-Latn', { numeric: true });
+const sort = (a: any, b: any) => (byName ? 0 : (a.bib ?? Infinity) - (b.bib ?? Infinity) || 0) || col.compare(latin(a.last_name), latin(b.last_name)) || col.compare(latin(a.first_name), latin(b.first_name)) || a.id - b.id;
+const groups = [...order, ...[...new Set(rows.map((r) => r.distance_id))].filter((id) => !order.some((d) => d.id === id)).map((id) => ({ id, name: rows.find((r) => r.distance_id === id).distance_name }))]
+  .map((d) => ({ name: d.name, rows: rows.filter((r) => r.distance_id === d.id).sort(sort) }))
+  .filter((g) => g.rows.length);
+const link = (red: string) => { const p = new URLSearchParams(qs); if (red) p.set('red', red); else p.delete('red'); return `?${p}`; };
+const back = new URLSearchParams(qs); back.delete('red');
+const filtered = ['q', 'gender', 'category', 'status', 'paid', 'distance'].some((k) => qs.get(k));
+const PAY = { paid: 'Da', waived: 'Oslobođen', free: 'Besplatno', due: 'NE' };
+---
+<!doctype html>
+<html lang="sr-Latn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Startna lista{ev?.name ? `, ${ev.name}` : ''}</title>
+    <style is:global>
+      @font-face { font-family: Manrope; font-weight: 200 800; src: url(/fonts/manrope-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+      @font-face { font-family: Manrope; font-weight: 200 800; src: url(/fonts/manrope-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02FF; }
+      @page { size: A4; margin: 12mm 10mm 14mm; }
+      * { box-sizing: border-box; } body { max-width: 900px; margin: 0 auto; padding: 20px 16px 60px; background: #fff; color: #111; font: 500 14px/1.35 Manrope, system-ui, sans-serif; }
+      .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid #ccc; } .bar span { font-weight: 700; margin-left: 6px; }
+      .bar :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; border: 1.5px solid #6b7f70; border-radius: 10px; background: #fff; color: #17452a; font: 700 15px Manrope, system-ui, sans-serif; text-decoration: none; cursor: pointer; } .bar .on, .bar button { background: #17452a; border-color: #17452a; color: #fff; } .bar :is(a, button):focus-visible { outline: 3px solid #f4b538; outline-offset: 2px; }
+      h1 { margin: 0; font-size: 22px; } h2 { margin: 2px 0 0; font-size: 17px; } header p { margin: 4px 0 12px; color: #444; } section + section { margin-top: 40px; }
+      .w { overflow-x: auto; } table { width: 100%; border-collapse: collapse; } th, td { padding: 7px 8px; border: 1px solid #888; text-align: left; vertical-align: middle; } th { background: #eee; font-size: 12.5px; } .n { font-weight: 800; font-size: 16px; white-space: nowrap; } .nm { font-weight: 700; } .no { font-weight: 800; } .bx { width: 84px; }
+      @media print {
+        body { max-width: none; padding: 0; font-size: 11pt; } .bar { display: none; } .w { overflow: visible; } section + section { margin: 0; break-before: page; } tr { break-inside: avoid; } thead { display: table-header-group; } th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <a href={`/dashboard${[...back].length ? `?${back}` : ''}`}>Nazad</a>
+      <button type="button" onclick="print()">Štampaj</button>
+      <span>Redosled:</span>
+      <a href={link('')} class={byName ? '' : 'on'} aria-current={byName ? undefined : 'true'}>Startni broj</a>
+      <a href={link('ime')} class={byName ? 'on' : ''} aria-current={byName ? 'true' : undefined}>Prezime</a>
+    </div>
+    <main>
+      {groups.length === 0 && <><h1>Startna lista</h1><p>Nema prijava za izabrane filtere.</p></>}
+      {groups.map((g, i) => (
+        <section>
+          <header>
+            {i === 0 ? <h1>{ev?.name}</h1> : <div class="nm">{ev?.name}</div>}
+            <h2>Startna lista: {g.name}</h2>
+            <p>{ev?.race_date ? `${formatRaceDate(ev.race_date)} · ` : ''}{g.rows.length} {srPlural(g.rows.length, 'takmičar', 'takmičara', 'takmičara')}{filtered ? ' (izabrani filteri)' : ''} · Odštampano {formatLocal(new Date().toISOString().slice(0, 19))}</p>
+          </header>
+          <div class="w"><table>
+            <thead><tr><th>Br.</th><th>Prezime i ime</th><th>Pol</th><th>God.</th><th>Kategorija</th>{shirts && <th>Majica</th>}<th>Uplaćeno</th><th class="bx">Preuzeo paket</th></tr></thead>
+            <tbody>{g.rows.map((r) => { const p = payState(r); return <tr><td class="n">{r.bib != null ? fmtBib(r.bib, r.bib_pad) : '—'}</td><td class="nm">{r.last_name} {r.first_name}</td><td>{genderLabel(r.gender)}</td><td>{r.age}</td><td>{r.category ?? '—'}</td>{shirts && <td>{r.shirt ?? '—'}</td>}<td class={p === 'due' ? 'no' : ''}>{PAY[p]}</td><td></td></tr>; })}</tbody>
+          </table></div>
+        </section>
+      ))}
+    </main>
+  </body>
+</html>

@@ -11,6 +11,7 @@ import { formatLocal, userInitials } from '../../lib/util';
 const db = (Astro.locals as any).runtime?.env?.DB;
 const me = Astro.locals.admin;
 const users: any[] = db ? (await db.prepare('SELECT id, username, role, must_change, created_at FROM admin_users ORDER BY id').all()).results : [];
+const backup: string | null = db ? ((await db.prepare("SELECT value FROM settings WHERE key = 'last_backup'").first())?.value ?? null) : null;
 const n = (r: Role) => users.filter((u) => u.role === r).length;
 const roles = Object.entries(ROLES) as [Role, (typeof ROLES)[Role]][];
 ---
@@ -73,6 +74,14 @@ const roles = Object.entries(ROLES) as [Role, (typeof ROLES)[Role]][];
     </form>
   </section>
 
+  <section class="card" id="rezerva">
+    <div class="g-h"><h2><i class="ti ti-database-export" aria-hidden="true"></i>Rezervna kopija baze</h2></div>
+    <p>Preuzima prijave, uplate, poruke, trke, rezultate i ceo sadržaj sajta u jednom fajlu. Lozinke i korisnici panela nisu u kopiji.</p>
+    <p class="hint">Fajl sadrži lične podatke trkača: čuvaj ga na svom računaru i ne šalji ga dalje. Preuzmi kopiju pre trke i posle većih izmena.</p>
+    <div class="actions rk"><button type="button" class="btn gold" data-rezerva="0"><i class="ti ti-download" aria-hidden="true"></i>Preuzmi podatke</button><button type="button" class="btn" data-rezerva="1"><i class="ti ti-photo-down" aria-hidden="true"></i>Podaci i fotografije galerije</button></div>
+    <p class="hint" id="rk-s" role="status">{backup ? `Poslednja kopija: ${formatLocal(backup)}` : 'Kopija još nije preuzeta.'}</p>
+  </section>
+
   {users.map((u) => (
     <Modal id={`m-pw-${u.id}`} title={`Nova lozinka: ${u.username}`}>
       <form method="post" action="/api/admin/korisnik" class="f stack">
@@ -100,4 +109,5 @@ const roles = Object.entries(ROLES) as [Role, (typeof ROLES)[Role]][];
       </form>
     </Modal>
   ))}
+  <script is:inline src="/js/adminrezerva.js?v=1" defer data-keep></script>
 </Admin>

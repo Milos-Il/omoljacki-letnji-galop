@@ -79,6 +79,7 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
     </div>
     <a href="/dashboard" class="btn" id="filters-reset" hidden={![...params.keys()].some((k) => ['q','distance','gender','category','status','paid'].includes(k) && params.get(k))}>Poništi</a>
     <a href={exportUrl} class="btn gold" id="export-link"><i class="ti ti-download" aria-hidden="true"></i>Izvoz (Excel)</a>
+    <a href={'/dashboard/startna-lista' + Astro.url.search} class="btn" id="print-link"><i class="ti ti-printer" aria-hidden="true"></i>Startna lista</a>
     <noscript><button type="submit" class="btn dark">Filtriraj</button></noscript>
   </form>
 
@@ -215,6 +216,7 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
         }
         history.replaceState(null, '', '/dashboard' + (q ? '?' + q : ''));
         document.getElementById('export-link').href = '/api/admin/export' + (q ? '?' + q : '');
+        document.getElementById('print-link').href = '/dashboard/startna-lista' + (q ? '?' + q : '');
         document.getElementById('filters-reset').hidden = !q.replace(/(^|&)n=\d+/, '');
         bindResults();
       } catch (e) {

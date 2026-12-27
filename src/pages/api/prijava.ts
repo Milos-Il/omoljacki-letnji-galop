@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { fmtBib, int, str } from '../../lib/util';
 import { assignBib } from '../../lib/bib';
 import { shirtSizes } from '../../lib/content';
+import { allowForm } from '../../lib/limit';
 
 export const POST: APIRoute = async ({ request, locals, redirect, cookies, url }) => {
   const db = (locals as any).runtime?.env?.DB;
@@ -41,6 +42,9 @@ export const POST: APIRoute = async ({ request, locals, redirect, cookies, url }
 
   const dist = await db.prepare('SELECT id, name, fee, bib_pad FROM distances WHERE id = ? AND visible = 1').bind(distanceId).first();
   if (!dist) return fail('distance');
+
+  // Broji se tek ispravna prijava, pa greška u kucanju ne troši granicu.
+  if (!(await allowForm(db, request, 'prijava'))) return fail('limit');
 
   const dup = await db
     .prepare(

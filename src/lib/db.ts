@@ -31,6 +31,9 @@ const SCHEMA = [
   // Neuspešne prijave na panel (ip i ime su heširani, redovi se brišu posle 15 minuta)
   `CREATE TABLE IF NOT EXISTS login_attempts (ip TEXT NOT NULL, who TEXT NOT NULL, at INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS idx_attempts_ip ON login_attempts (ip, who)`,
+  // Broj slanja obrazaca po mreži (adresa je heširana, redovi se brišu posle 24 sata), vidi limit.ts
+  `CREATE TABLE IF NOT EXISTS form_hits (form TEXT NOT NULL, ip TEXT NOT NULL, at INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS idx_form_hits ON form_hits (form, ip, at)`,
   `CREATE INDEX IF NOT EXISTS idx_photos_album ON photos (album_id)`,
   `CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL, body TEXT NOT NULL, is_read INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
   ...RESULTS_SCHEMA,

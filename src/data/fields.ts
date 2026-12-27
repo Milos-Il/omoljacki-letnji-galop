@@ -59,6 +59,7 @@ export const FIELDS: Field[] = [
   { page: 'pocetna', key: 'home_count_title', label: 'Naslov dok odbrojavanje traje', type: 'text', def: 'Do starta je ostalo' },
   { page: 'pocetna', key: 'home_count_wait', label: 'Poruka dok datum nije unet', type: 'text', def: 'Datum trke objavljujemo uskoro' },
   { page: 'pocetna', key: 'home_count_done', label: 'Poruka posle starta', type: 'text', def: 'Trka je startovala. Hvala svima koji trče sa nama!' },
+  { page: 'pocetna', key: 'home_count_cal', label: 'Dugme za kalendar (prazno = bez dugmeta)', type: 'text', def: 'Dodaj u kalendar', blank: true, hint: 'Vidi se samo kad je datum trke unet i još nije prošao. Isto dugme je i na strani posle prijave.' },
   { page: 'pocetna', key: 'home_races_eyebrow', label: 'Mala oznaka iznad naslova', type: 'text', def: 'Kategorije trka' },
   { page: 'pocetna', key: 'home_races_title', label: 'Naslov', type: 'text', def: 'Izaberi trku. Trči svojim tempom.' },
   { page: 'pocetna', key: 'home_races_empty', label: 'Poruka kad nema prikazanih trka', type: 'text', def: 'Trke za ovo izdanje objavljujemo uskoro.' },
@@ -241,6 +242,7 @@ export const FIELDS: Field[] = [
   { page: 'kontakt', key: 'contact_btn', label: 'Dugme za slanje', type: 'text', def: 'Pošalji poruku' },
   { page: 'kontakt', key: 'contact_sent', label: 'Poruka posle uspešnog slanja', type: 'text', def: 'Poruka je poslata. Javićemo ti se uskoro.' },
   { page: 'kontakt', key: 'contact_err', label: 'Poruka o grešci', type: 'text', def: 'Proveri da li su sva polja popunjena i da je e-pošta ispravna.' },
+  { page: 'kontakt', key: 'contact_err_limit', label: 'Poruka kad stigne previše poruka zaredom', type: 'text', def: 'Stiglo je previše poruka za kratko vreme. Pokušaj ponovo malo kasnije.' },
   { page: 'kontakt', key: 'contact_faq_eyebrow', label: 'Oznaka iznad čestih pitanja', type: 'text', def: 'Česta pitanja' },
   { page: 'kontakt', key: 'contact_faq_title', label: 'Naslov čestih pitanja', type: 'text', def: 'Možda je odgovor ovde.' },
   list('kontakt', 'contact_faq', 'Česta pitanja', [{ k: 'q', label: 'Pitanje', type: 'text' }, { k: 'a', label: 'Odgovor', type: 'textarea' }], rows(faq, (x) => ({ ...x })), 'Dodaj pitanje', 'E-pošta, telefon i mreže se menjaju u „Opšte“.'),
@@ -324,6 +326,7 @@ export const FIELDS: Field[] = [
   { page: 'prijava', key: 'signup_err_consent', label: 'Greška: saglasnost', type: 'text', def: 'Za prijavu je potrebna saglasnost.' },
   { page: 'prijava', key: 'signup_err_duplicate', label: 'Greška: već prijavljen', type: 'text', def: 'Ovaj trkač je već prijavljen na ovu trku.' },
   { page: 'prijava', key: 'signup_err_closed', label: 'Greška: prijave zatvorene', type: 'text', def: 'Prijave trenutno nisu otvorene.' },
+  { page: 'prijava', key: 'signup_err_limit', label: 'Greška: previše prijava zaredom', type: 'text', def: 'Stiglo je previše prijava za kratko vreme. Sačekaj desetak minuta, pa pokušaj ponovo.' },
   { page: 'prijava', key: 'signup_err_db', label: 'Greška: tehnički problem', type: 'text', def: 'Došlo je do greške. Pokušaj ponovo ili nam se javi.' },
 
   // ---- Postani partner

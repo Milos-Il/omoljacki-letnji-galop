@@ -1,6 +1,7 @@
 ---
 /** Odbrojavanje do starta. Vreme iz panela je po srpskom vremenu, pa se šalje kao jedinstven trenutak (isti za svakog posetioca). */
 import { raceInstant } from '../lib/util';
+import Kalendar from './Kalendar.astro';
 import Trail from './Trail.astro';
 const { c, state } = Astro.locals;
 const at = raceInstant(state.raceDate);
@@ -22,6 +23,7 @@ const tiles = [
         <div class="count-tiles" role="timer">
           {tiles.map(([u, l, v]) => <div><b class="display" data-unit={u}>{v}</b><span>{l}</span></div>)}
         </div>
+        <Kalendar />
       </div>
     )}
     <h2 class="display lined count-msg" hidden={mode === 'run'}>{c(mode === 'wait' ? 'home_count_wait' : 'home_count_done')}</h2>

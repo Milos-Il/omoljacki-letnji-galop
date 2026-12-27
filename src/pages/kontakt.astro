@@ -37,7 +37,7 @@ const err = Astro.url.searchParams.get('err');
         <div class="eyebrow">{c('contact_form_eyebrow')}</div>
         <h2 class="display h2">{c('contact_form_title')}</h2>
         {sent && <div class="alert alert-ok" role="status">{c('contact_sent')}</div>}
-        {err && <div class="alert alert-err" role="alert">{c('contact_err')}</div>}
+        {err && <div class="alert alert-err" role="alert">{c(err === 'limit' ? 'contact_err_limit' : 'contact_err')}</div>}
         <form method="post" action="/api/kontakt" class="form" id="contact">
           <div class="field">
             <label for="name">{c('contact_l_name')}<span class="req" aria-hidden="true">*</span></label>

@@ -1,6 +1,7 @@
 ---
 /** Strana posle uspešne prijave: potvrda, startni broj, podaci za uplatu i IPS QR kod. */
 import Icon from './Icon.astro';
+import Kalendar from './Kalendar.astro';
 import { ipsIssues, ipsText, qrPath, reference } from '../lib/ips';
 import { rsd } from '../lib/util';
 
@@ -88,7 +89,7 @@ const issues = demo && on && !qr ? ipsIssues(setup) : [];
   {issues.length > 0 && <div class="alert qr-why"><strong>IPS QR kod se ne prikazuje na sajtu:</strong>{issues.map((x) => <p>{x}</p>)}</div>}
 
   {hasPay && c('signup_pay_note') && <p class="pay-n">{c('signup_pay_note')}</p>}
-  <a href="/prijava" class="btn">{c('signup_again')}</a>
+  <div class="done-b"><a href="/prijava" class="btn">{c('signup_again')}</a><Kalendar /></div>
   <div class="toast" role="status" data-ok={c('signup_copy_done')}></div>
 </div>
 

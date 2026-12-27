@@ -1,0 +1,18 @@
+---
+/** „Dodaj u kalendar“: vidi se samo kad je datum trke unet i još nije prošao. */
+import { googleUrl, raceEvent } from '../lib/kalendar';
+import { siteOrigin } from '../lib/util';
+import Icon from './Icon.astro';
+const { c, state } = Astro.locals;
+const label = c('home_count_cal');
+const e = label ? raceEvent(state, c('site_location'), siteOrigin(Astro.url)) : null;
+---
+{e && (
+  <details class="cal">
+    <summary class="btn"><Icon name="calendar-event" />{label}</summary>
+    <div>
+      <a class="btn btn-sm" href={googleUrl(e)} target="_blank" rel="noopener noreferrer">Google kalendar</a>
+      <a class="btn btn-sm" href="/kalendar.ics">Apple ili Outlook</a>
+    </div>
+  </details>
+)}

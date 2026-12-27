@@ -157,7 +157,7 @@ Kod pročitan čitačem sa ekrana na 13 širina i iz preuzete slike; kopiranje; 
 | 1. Struktura baze i izdanja | Završena, odobrena |
 | 2. Panel i uvoz (XLSX i CSV u tri koraka, ručni unos, izvoz, objavljivanje) | Završena, odobrena |
 | 3. Javna strana rezultata | Završena, odobrena |
-| 4. Završno testiranje | Završena, čeka korisnikov test |
+| 4. Završno testiranje | Završena, odobrena |
 
 - **Tri nove tabele** (`src/lib/results.ts`): `result_editions`, `result_races`, `results`. Nemaju vezu sa `distances`, `categories` i `registrations`, pa izmena tekuće trke ne dira arhivu. Postojeće tabele nisu menjane.
 - **Nacrt i objavljeno su odvojeni redovi:** `results.live` = 0 je radna verzija, 1 je objavljena. Objavljivanje (podfaza 2) kopira 0 u 1; javna strana sme da čita samo `live = 1`. `result_races.dirty` = 1 znači da se nacrt razlikuje od objavljenog.
@@ -178,6 +178,20 @@ Kod pročitan čitačem sa ekrana na 13 širina i iz preuzete slike; kopiranje; 
 - Početni tekst politike privatnosti dopunjen je uz odobrenje (šta se objavljuje u rezultatima i trajna arhiva); treba pravnik da potvrdi.
 - Podaci takmičara se ne čuvaju u repozitorijumu (javan je).
 
+## 3i. Faza 8, ostatak (odobreno 2026-12-27)
+| Stavka | Status |
+|---|---|
+| 8.1 Zaštita obrazaca od spama | Završena, čeka korisnikov test |
+| 8.2 Rezervna kopija baze | Završena, čeka korisnikov test |
+| 8.3 Startna lista za štampu | Završena, čeka korisnikov test |
+| 8.4 Dodaj u kalendar | Završena, čeka korisnikov test |
+| 8.5 Mejlovi | Nije počela: treba domen, nalog za slanje i odobren tekst politike privatnosti |
+
+- **8.1** (`src/lib/limit.ts`, nova tabela `form_hits`): po mreži najviše 15 prijava u 10 minuta i 80 na dan, 4 poruke u 10 minuta i 15 na dan. Adresa se čuva samo kao HMAC i briše posle 24 sata. Broje se samo ispravna slanja. Kvar brojača ne zaustavlja prijave. Ista poruka u roku od sat vremena upisuje se jednom. Turnstile se dodaje samo ako spam prođe.
+- **8.2** (`/api/admin/rezerva`, `src/lib/rezerva.ts`, dugmad u „Korisnici“): SQL fajl u delovima, spaja ga pregledač. Bez `settings`, `admin_users`, `login_attempts` i `form_hits`. Dug tekst je podeljen jer D1 prima najviše 100 KB po naredbi. **Vraćanje** (briše trenutne podatke u tim tabelama, samo uz dogovor): `npx wrangler d1 execute galop-db --remote --file=<fajl>.sql`. Lokalno je provereno da je vraćena baza ista kao izvorna. Kopije sadrže lične podatke i ne smeju u repozitorijum.
+- **8.3** (`/dashboard/startna-lista`): isti filteri kao Pregled prijava, svaka trka na novoj strani, redosled po broju ili prezimenu (azbučno, ćirilica i latinica zajedno). Telefon se ne štampa.
+- **8.4** (`src/lib/kalendar.ts`, `/kalendar.ics`, `Kalendar.astro`): na odbrojavanju i na strani posle prijave, samo dok je datum unet i nije prošao. Natpis je polje `home_count_cal`.
+
 ## 4. Poznato, rešava se u svojoj fazi
 - Odbrojavanje u panelu (Pregled prijava) i dalje računa po satu računara na kom je otvoren; javno je ispravljeno.
 - GPX za 5 km u produkciji je probni (Mančester). Korisnik ga namerno ostavlja dok traje testiranje; ne uklanjati.
@@ -187,4 +201,4 @@ Kod pročitan čitačem sa ekrana na 13 širina i iz preuzete slike; kopiranje; 
 - Grane van `main` padaju u Cloudflare build-u i ostave crvenu oznaku na commit-u; na sajt to ne utiče.
 
 ## 5. Sledeće
-Redizajn (faze 1–7) je završen. Faza 8 nije automatski odobrena: svaka funkcija (pravi rezultati, mejl, Turnstile i ostalo) traži poseban dogovor.
+Redizajn (faze 1–7), sistem rezultata i stavke 8.1–8.4 su završeni. Mejlovi (8.5) i Turnstile traže poseban dogovor.
