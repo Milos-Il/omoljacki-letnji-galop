@@ -1,8 +1,16 @@
 import { defineMiddleware } from 'astro:middleware';
 import { verifyToken } from './lib/auth';
 import { ensure, getSecret, getState } from './lib/db';
-import { loadContent } from './lib/content';
+import { loadContent, withDraft } from './lib/content';
 import { canOpen, homeOf, isRole } from './lib/roles';
+
+/** Prijavljeni korisnik panela iz kolačića, ili null. Nepoznata uloga = bez pristupa. */
+async function signedIn(db: any, cookie?: string): Promise<App.Locals['admin']> {
+  const token = await verifyToken(await getSecret(db), cookie);
+  if (!token) return null;
+  const u = await db.prepare('SELECT id, username, ver, must_change, role FROM admin_users WHERE id = ?').bind(token.uid).first();
+  return u && u.ver === token.ver && isRole(u.role) ? { id: u.id, username: u.username, mustChange: u.must_change === 1, role: u.role } : null;
+}
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const env: any = (context.locals as any).runtime?.env ?? {};
@@ -32,16 +40,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   if (db && isAdminArea) {
     try {
-      const token = await verifyToken(await getSecret(db), context.cookies.get('adm')?.value);
-      if (token) {
-        const u = await db.prepare('SELECT id, username, ver, must_change, role FROM admin_users WHERE id = ?').bind(token.uid).first();
-        // Nepoznata uloga = bez pristupa.
-        if (u && u.ver === token.ver && isRole(u.role)) {
-          context.locals.admin = { id: u.id, username: u.username, mustChange: u.must_change === 1, role: u.role };
-          context.locals.isAdmin = true;
-          const c = await db.prepare('SELECT COUNT(*) AS n FROM admin_users WHERE must_change = 1').first();
-          context.locals.isDefaultCreds = (c?.n ?? 0) > 0;
-        }
+      const u = await signedIn(db, context.cookies.get('adm')?.value);
+      if (u) {
+        context.locals.admin = u;
+        context.locals.isAdmin = true;
+        const c = await db.prepare('SELECT COUNT(*) AS n FROM admin_users WHERE must_change = 1').first();
+        context.locals.isDefaultCreds = (c?.n ?? 0) > 0;
       }
     } catch (e) {
       console.error('Auth check failed', e);
@@ -71,6 +75,18 @@ export const onRequest = defineMiddleware(async (context, next) => {
     context.locals.c = content.c;
     context.locals.img = content.img;
     context.locals.lst = content.lst;
+    // Pregled strane posle prijave u panelu. Nesačuvana polja stižu POST-om, važe samo za taj prikaz i nigde se ne upisuju.
+    if (db && route === '/prijava' && context.url.searchParams.has('pregled')) {
+      try {
+        const u = await signedIn(db, context.cookies.get('adm')?.value);
+        if (u?.role === 'admin' && !u.mustChange) {
+          context.locals.preview = true;
+          if (context.request.method === 'POST') context.locals.c = withDraft(content.c, await context.request.formData());
+        }
+      } catch (e) {
+        console.error('Preview failed', e);
+      }
+    }
   }
 
   const res = await next();

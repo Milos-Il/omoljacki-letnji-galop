@@ -2,15 +2,18 @@
 import Icon from '../components/Icon.astro';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
+import Potvrda from '../components/Potvrda.astro';
 import { cleanSizes } from '../lib/content';
-import { htmlText, rsd } from '../lib/util';
+import { htmlText } from '../lib/util';
 
 const { c, img, lst, state } = Astro.locals;
 // Strana može da sadrži podatke trkača iz kolačića, pa ne sme da ostane ni u čijem kešu.
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 
 const open = state.registrationOpen && state.live;
-const ok = Astro.url.searchParams.get('ok');
+// Pregled strane posle prijave u panelu: samo za prijavljenog administratora, sa primerom podataka (vidi middleware).
+const preview = Astro.locals.preview === true;
+const ok = preview || Astro.url.searchParams.get('ok');
 const err = ok ? null : Astro.url.searchParams.get('err');
 const sizes = cleanSizes(lst('signup_shirts'));
 const pack = lst('home_pack');
@@ -25,13 +28,15 @@ const cookie = (name: string): any => {
   }
 };
 // Podaci uspešne prijave: ime, trka, kotizacija i startni broj (vidi ih samo ovaj pregledač, 30 minuta).
-const reg: { n: string; d: string; f: number | null; b?: string | null } | null = ok ? cookie('reg_ok') : null;
+type Reg = { n: string; d: string; f: number | null; b?: string | null; i?: number };
+const sample = state.races.find((r) => r.amount) ?? state.races[0];
+const reg: Reg | null = preview ? { n: 'Petar Petrović', d: sample?.big ?? '5 km', f: sample?.amount ?? null, b: '1234' } : ok ? cookie('reg_ok') : null;
+// Ako se kotizacija u međuvremenu promeni, važi trenutna.
+const now = !preview && reg?.i != null ? state.allRaces.find((r) => r.id === reg.i) : undefined;
+if (reg && now) reg.f = now.amount ?? null;
 // Uneti podaci neuspele prijave: vraćaju se u obrazac i odmah brišu.
 const old: Record<string, string> = (err && cookie('reg_form')) || {};
 if (Astro.cookies.has('reg_form')) Astro.cookies.delete('reg_form', { path: '/prijava' });
-
-const fill = (t: string) => t.replaceAll('{ime}', reg?.n ?? '').replaceAll('{trka}', (reg?.d ?? '').replaceAll(' ', '\u00a0'));
-const hasPay = !!(c('signup_pay_account') || c('signup_pay_recipient'));
 
 const errKeys = ['closed', 'invalid', 'phone', 'age', 'distance', 'shirt', 'consent', 'duplicate', 'db'];
 const error = err && c(`signup_err_${errKeys.includes(err) ? err : 'invalid'}`);
@@ -52,35 +57,7 @@ const picked =
   <section class="section signup">
     <div class="container">
       {ok ? (
-        <div class="done" id="potvrda">
-          <div class="alert alert-ok" role="status"><strong>{c('signup_ok_title')}</strong> {c('signup_ok_text')}</div>
-          <div class="done-g">
-            {reg?.b && (
-              <div class="bib">
-                <span>{c('signup_bib_title')}</span>
-                <b class="display">{reg.b}</b>
-                <strong>{reg.n}</strong><em>{reg.d}</em>
-                {c('signup_bib_text') && <p>{c('signup_bib_text')}</p>}
-              </div>
-            )}
-            <div class="pay-box">
-              <h2 class="display h3">{c('signup_pay_title')}</h2>
-              {hasPay ? (
-                <dl class="pay-list">
-                  {reg?.d && <><dt>Trka</dt><dd>{reg.d}</dd></>}
-                  {reg && <><dt>Iznos kotizacije</dt><dd>{reg.f == null ? 'Iznos biće objavljen uskoro' : reg.f === 0 ? 'Besplatno' : rsd(reg.f)}</dd></>}
-                  {c('signup_pay_recipient') && <><dt>Primalac</dt><dd>{c('signup_pay_recipient')}</dd></>}
-                  {c('signup_pay_account') && <><dt>Račun</dt><dd>{c('signup_pay_account')}</dd></>}
-                  {reg && c('signup_pay_purpose') && <><dt>Svrha uplate</dt><dd>{fill(c('signup_pay_purpose'))}</dd></>}
-                </dl>
-              ) : (
-                <p>{c('signup_pay_phone')}</p>
-              )}
-              {c('signup_pay_note') && <p class="note">{c('signup_pay_note')}</p>}
-            </div>
-          </div>
-          <a href="/prijava" class="btn">{c('signup_again')}</a>
-        </div>
+        <Potvrda reg={reg} demo={preview} />
       ) : (
         <>
           {error && <div class="alert alert-err" id="form-err" role="alert" tabindex="-1">{error}</div>}

@@ -66,7 +66,7 @@ export const POST: APIRoute = async ({ request, locals, redirect, cookies, url }
   const bib = await assignBib(db, ins.meta.last_row_id, dist.id);
 
   // Kratkotrajan kolačić samo za ekran posle prijave: uputstvo za uplatu i startni broj (podaci ne idu u adresu).
-  cookies.set('reg_ok', { n: `${firstName} ${lastName}`, d: dist.name, f: dist.fee ?? null, b: bib == null ? null : fmtBib(bib, dist.bib_pad) }, { ...cookie, maxAge: 60 * 30 });
+  cookies.set('reg_ok', { n: `${firstName} ${lastName}`, d: dist.name, f: dist.fee ?? null, b: bib == null ? null : fmtBib(bib, dist.bib_pad), i: dist.id }, { ...cookie, maxAge: 60 * 30 });
   cookies.delete('reg_form', { path: '/prijava' });
   return redirect('/prijava?ok=1#potvrda', 303);
 };

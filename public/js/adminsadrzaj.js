@@ -39,13 +39,32 @@
     var k = Math.min(1, w / dev);
     frame.style.width = dev + 'px'; frame.style.height = h / k + 'px';
     frame.style.transform = 'scale(' + k + ')'; frame.style.marginLeft = Math.max(0, (w - dev * k) / 2) + 'px';
-    if (!loaded) { loaded = true; frame.src = ed.getAttribute('data-url'); }
+    if (!loaded) { loaded = true; show(); }
+  }
+  /* „Posle prijave“: nesačuvana polja se šalju samo za prikaz u okviru, pa se izgled vidi pre čuvanja. */
+  var after = false, what = ed.querySelector('.ed-what'), hint = ed.querySelector('.ed-hint'), hint0 = hint.textContent, timer;
+  function show() {
+    if (!after) { frame.src = ed.getAttribute('data-url'); return; }
+    var d = document.createElement('form'); d.method = 'post'; d.action = ed.getAttribute('data-url') + '?pregled=1'; d.target = frame.name; d.hidden = true;
+    new FormData(form).forEach(function (v, k) { if (typeof v !== 'string' || k.indexOf('signup_') !== 0) return; var i = document.createElement('textarea'); i.name = k; i.value = v; d.appendChild(i); });
+    document.body.appendChild(d); d.submit(); d.remove();
+  }
+  if (what) {
+    what.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      press(this, b); after = !!b.getAttribute('data-what');
+      hint.textContent = after ? 'Primer podataka. Vide se i izmene koje još nisi sačuvao.' : hint0;
+      if (!loaded) return;
+      frame.addEventListener('load', function once() { frame.removeEventListener('load', once); var n = after && frame.contentDocument && frame.contentDocument.getElementById('potvrda'); if (n) frame.contentWindow.scrollTo({ top: n.getBoundingClientRect().top + frame.contentWindow.scrollY - 90, behavior: 'instant' }); });
+      show();
+    });
+    form.addEventListener('input', function () { if (!after || !loaded) return; clearTimeout(timer); timer = setTimeout(refresh, 600); });
   }
   function refresh() {
     if (!loaded) return;
     var y = 0; try { y = frame.contentWindow.scrollY; } catch (x) { /* nije bitno */ }
     frame.addEventListener('load', function once() { frame.removeEventListener('load', once); try { frame.contentWindow.scrollTo({ top: y, behavior: 'instant' }); } catch (x) { /* nije bitno */ } });
-    frame.src = ed.getAttribute('data-url');
+    show();
   }
   ed.querySelector('.ed-view-h .seg').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
@@ -130,7 +149,11 @@
     if (!(await window.adminConfirm(list ? 'Vratiti početnu listu? Važi tek kad sačuvaš izmene.' : 'Vratiti na početno? Važi tek kad sačuvaš izmene.', { ok: 'Vrati' }))) return;
     if (list) { var rows = list.querySelector('.lrows'); rows.textContent = ''; rows.appendChild(list.querySelector('.tpl-def').content.cloneNode(true)); }
     else if (cf.matches('.cf-toggle')) cf.querySelector('[type=checkbox]').checked = cf.getAttribute('data-def') === '1';
-    else cf.querySelector('[name]').value = cf.getAttribute('data-def');
+    else {
+      cf.querySelector('[name]').value = cf.getAttribute('data-def');
+      var ic = cf.querySelector('.ic-go'), n = cf.getAttribute('data-def');
+      if (ic) { ic.querySelector('i').className = 'ti ti-' + (n || 'icons'); ic.querySelector('span').textContent = n ? 'Promeni ikonicu' : 'Izaberi ikonicu'; }
+    }
     touch();
   }
 
@@ -166,11 +189,13 @@
       else if (l) diff = values(l.querySelectorAll('.lrows .lrow')) !== values(l.querySelector('.tpl-def').content.querySelectorAll('.lrow'));
       else {
         var el = cf.querySelector('[name]'), def = cf.getAttribute('data-def'), v = el.value.trim();
-        if (!v && !el.placeholder.startsWith('Prazno')) el.value = v = def; /* prazno = početni tekst */
+        if (!v && !cf.matches('.cf-icon') && !el.placeholder.startsWith('Prazno')) el.value = v = def; /* prazno = početni tekst */
         diff = v !== def;
       }
       cf.classList.toggle('changed', diff);
     });
+    var st = document.getElementById('qr-st'); /* stanje IPS QR koda posle čuvanja */
+    if (st) fetch(location.href).then(function (r) { return r.text(); }).then(function (h) { var n = new DOMParser().parseFromString(h, 'text/html').getElementById('qr-st'); if (n) st.replaceWith(n); }).catch(function () { /* ostaje staro */ });
     refresh();
   });
 

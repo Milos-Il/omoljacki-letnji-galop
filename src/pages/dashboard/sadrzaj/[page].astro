@@ -5,7 +5,9 @@ import Modal from '../../../components/admin/Modal.astro';
 import PageHeader from '../../../components/admin/PageHeader.astro';
 import Admin from '../../../layouts/Admin.astro';
 import { PAGES } from '../../../data/fields';
+import { fieldByKey } from '../../../data/fields';
 import { groupsFor } from '../../../data/groups';
+import { ipsIssues } from '../../../lib/ips';
 
 const page = Astro.params.page ?? '';
 if (!(page in PAGES)) return Astro.rewrite('/404');
@@ -18,6 +20,9 @@ if (db) {
   for (const r of (await db.prepare('SELECT key, updated_at FROM site_images').all()).results as any[]) imgVer[r.key] = r.updated_at;
 }
 const groups = groupsFor(page);
+const t = (k: string) => text[k] ?? fieldByKey.get(k)?.def ?? '';
+const qrOff = t('signup_qr_show') !== '1';
+const qrIssues = page === 'prijava' ? ipsIssues({ recipient: t('signup_pay_recipient'), account: t('signup_pay_account'), code: t('signup_pay_code'), model: t('signup_pay_model'), ref: t('signup_pay_ref') }) : [];
 const pageUrl = ({ pocetna: '/', partneri: '/postani-partner', opste: '/', greska: '/stranica-koja-ne-postoji' } as Record<string, string>)[page] ?? `/${page}`;
 ---
 
@@ -45,6 +50,13 @@ const pageUrl = ({ pocetna: '/', partneri: '/postani-partner', opste: '/', gresk
         <input type="hidden" name="page" value={page} />
         {groups.map((grp, i) => (
           <Accordion id={`g-${page}-${i}`} title={grp.title} subtitle={grp.sub} icon={grp.icon} open={i === 0}>
+            {grp.fields[0].key === 'signup_qr_show' && (
+              <div class={`qr-st${!qrOff && !qrIssues.length ? ' ok' : ''}`} id="qr-st" role="status">
+                <strong>{qrOff ? 'Isključen, ne prikazuje se na sajtu.' : qrIssues.length ? 'Još se ne prikazuje na sajtu:' : 'Spreman, trkači ga vide posle prijave.'}</strong>
+                {!qrOff && qrIssues.map((x) => <span>{x}</span>)}
+                {!qrOff && !qrIssues.length && <span>Pre otvaranja prijava skeniraj jedan kod svojom bankom i proveri podatke.</span>}
+              </div>
+            )}
             {grp.fields.map((f) => <ContentField f={f} value={text[f.key]} imgVer={imgVer[f.key]} />)}
           </Accordion>
         ))}
@@ -64,8 +76,14 @@ const pageUrl = ({ pocetna: '/', partneri: '/postani-partner', opste: '/', gresk
           <button type="button" aria-pressed="false" data-dev="1280">Računar</button>
         </div>
       </div>
-      <p class="hint">Sačuvano stanje sajta. Osvežava se kad sačuvaš.</p>
-      <div class="ed-frame"><iframe title={`Pregled: ${PAGES[page]}`} sandbox="allow-same-origin allow-scripts"></iframe></div>
+      {page === 'prijava' && (
+        <div class="seg ed-what" role="group" aria-label="Šta se prikazuje">
+          <button type="button" class="on" aria-pressed="true" data-what="">Obrazac</button>
+          <button type="button" aria-pressed="false" data-what="1">Posle prijave</button>
+        </div>
+      )}
+      <p class="hint ed-hint">Sačuvano stanje sajta. Osvežava se kad sačuvaš.</p>
+      <div class="ed-frame"><iframe name="ed-pregled" title={`Pregled: ${PAGES[page]}`} sandbox="allow-same-origin allow-scripts"></iframe></div>
     </aside>
   </div>
 
@@ -77,5 +95,5 @@ const pageUrl = ({ pocetna: '/', partneri: '/postani-partner', opste: '/', gresk
   </Modal>
 </Admin>
 
-<script is:inline src="/js/adminsadrzaj.js?v=6" defer data-keep></script>
-<script is:inline src="/js/adminikone.js?v=1" defer data-keep></script>
+<script is:inline src="/js/adminsadrzaj.js?v=7" defer data-keep></script>
+<script is:inline src="/js/adminikone.js?v=2" defer data-keep></script>

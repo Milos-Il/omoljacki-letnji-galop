@@ -6,7 +6,7 @@ export type Field = {
   page: string;
   key: string; // samo slova, brojevi i _
   label: string;
-  type: 'text' | 'textarea' | 'image' | 'list' | 'toggle'; // toggle: '1' uključeno, '0' isključeno
+  type: 'text' | 'textarea' | 'image' | 'list' | 'toggle' | 'icon'; // toggle: '1' uključeno, '0' isključeno
   def: string;
   hint?: string;
   blank?: boolean; // prazno polje znači „ne prikazuj“ (inače se vraća početni tekst)
@@ -250,16 +250,33 @@ export const FIELDS: Field[] = [
   list('prijava', 'signup_shirts', 'Veličine majica', [{ k: 'size', label: 'Veličina', type: 'text' }], ['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((size) => ({ size })), 'Dodaj veličinu', 'Ponuđene veličine na prijavi, ovim redom. Možeš da dodaš i dečije (npr. „Dečija 128“). Ako obrišeš sve, polje se ne prikazuje na prijavi.'),
   { page: 'prijava', key: 'signup_consent', label: 'Tekst saglasnosti uz obrazac (iza njega stoji veza do Politike privatnosti)', type: 'textarea', def: 'Saglasan/saglasna sam sa pravilima trke i obradom mojih ličnih podataka radi organizacije trke. Za maloletne učesnike potvrđujem da sam roditelj ili staratelj i da dajem saglasnost za učešće.' },
   { page: 'prijava', key: 'signup_ok_title', label: 'Poruka posle prijave', type: 'text', def: 'Prijava je primljena.' },
-  { page: 'prijava', key: 'signup_ok_text', label: 'Objašnjenje statusa posle prijave', type: 'textarea', def: 'Tvoj status je „Prijavljen“. Kada potvrdimo uplatu kotizacije, status postaje „Spreman“. Javićemo se na broj telefona koji si ostavio.' },
+  { page: 'prijava', key: 'signup_ok_text', label: 'Objašnjenje statusa posle prijave', type: 'textarea', def: 'Tvoj status je „Prijavljen“. Kada potvrdimo uplatu kotizacije, status postaje „Spreman“.' },
+  { page: 'prijava', key: 'signup_ok_icon', label: 'Ikonica uz poruku', type: 'icon', def: 'check', blank: true },
   { page: 'prijava', key: 'signup_bib_title', label: 'Startni broj: natpis', type: 'text', def: 'Tvoj startni broj', hint: 'Broj se prikazuje samo trkaču, odmah posle prijave, ako trka ima unet početni broj.' },
-  { page: 'prijava', key: 'signup_bib_text', label: 'Startni broj: objašnjenje', type: 'textarea', def: 'Zapamti ga. Sam broj dobijaš uz startni paket, a ako se nešto promeni, javićemo ti.', blank: true },
+  { page: 'prijava', key: 'signup_bib_text', label: 'Startni broj: objašnjenje', type: 'textarea', def: 'Sačuvaj svoj startni broj.', blank: true },
+  { page: 'prijava', key: 'signup_bib_icon', label: 'Startni broj: ikonica uz natpis', type: 'icon', def: '', blank: true },
   { page: 'prijava', key: 'signup_again', label: 'Dugme za novu prijavu', type: 'text', def: 'Prijavi još nekog' },
   { page: 'prijava', key: 'signup_pay_title', label: 'Uputstvo za uplatu: naslov', type: 'text', def: 'Uputstvo za uplatu kotizacije' },
+  { page: 'prijava', key: 'signup_pay_icon', label: 'Uputstvo za uplatu: ikonica uz naslov', type: 'icon', def: '', blank: true },
+  { page: 'prijava', key: 'signup_pay_text', label: 'Uputstvo za uplatu: tekst ispod naslova', type: 'textarea', def: '', blank: true },
   { page: 'prijava', key: 'signup_pay_recipient', label: 'Uplata: primalac', type: 'text', def: '', hint: 'Ako su primalac i račun prazni, prikazuje se samo poruka da ćemo javiti uputstvo telefonom.' },
-  { page: 'prijava', key: 'signup_pay_account', label: 'Uplata: broj računa', type: 'text', def: '' },
-  { page: 'prijava', key: 'signup_pay_purpose', label: 'Uplata: svrha uplate', type: 'text', def: 'Kotizacija {ime}, {trka}', hint: 'U tekstu se automatski zamenjuju {ime} (ime i prezime trkača) i {trka} (izabrana distanca).' },
-  { page: 'prijava', key: 'signup_pay_note', label: 'Uplata: dodatna napomena', type: 'textarea', def: 'Sačuvaj potvrdu o uplati. Kada uplatu potvrdimo, tvoj status postaje „Spreman“.' },
+  { page: 'prijava', key: 'signup_pay_account', label: 'Uplata: broj računa', type: 'text', def: '', hint: 'Npr. 123-1234567890123-12. Za IPS QR kod račun mora biti potpuno tačan.' },
+  { page: 'prijava', key: 'signup_pay_code', label: 'Uplata: šifra plaćanja', type: 'text', def: '', blank: true, hint: 'Tri cifre, potvrdi ih sa svojom bankom. Obavezna za IPS QR kod.' },
+  { page: 'prijava', key: 'signup_pay_purpose', label: 'Uplata: svrha uplate', type: 'text', def: 'Kotizacija {ime}, {trka}', hint: 'U tekstu se automatski zamenjuju {ime} (ime i prezime trkača), {trka} (izabrana distanca) i {broj} (startni broj). U IPS QR kod staje 35 znakova, pa se duža svrha tamo skraćuje na ime i trku.' },
+  { page: 'prijava', key: 'signup_pay_model', label: 'Uplata: model', type: 'text', def: '', blank: true, hint: 'Dve cifre, samo ako ti ga je banka dala. Inače ostavi prazno.' },
+  { page: 'prijava', key: 'signup_pay_ref', label: 'Uplata: poziv na broj', type: 'text', def: '', blank: true, hint: 'Ako upišeš {broj}, svaki trkač dobija svoj startni broj kao poziv na broj, pa uplatu lako nalaziš na izvodu. Uz model 97 kontrolni broj se računa sam.' },
+  { page: 'prijava', key: 'signup_pay_note', label: 'Uplata: napomena o potvrdi (ispod kartica)', type: 'textarea', def: 'Uplata se smatra potvrđenom kada bude evidentirana na računu organizatora. Nakon toga, tvoj status postaje „Spreman“.', blank: true },
   { page: 'prijava', key: 'signup_pay_phone', label: 'Uplata: poruka dok račun nije unet', type: 'text', def: 'Uputstvo za uplatu poslaćemo ti na broj telefona koji si ostavio.' },
+  { page: 'prijava', key: 'signup_pay_free', label: 'Uplata: poruka za besplatnu trku', type: 'text', def: 'Ova trka je besplatna, uplata nije potrebna.' },
+  { page: 'prijava', key: 'signup_copy_btn', label: 'Dugme za kopiranje svih podataka', type: 'text', def: 'Kopiraj podatke za uplatu' },
+  { page: 'prijava', key: 'signup_copy_icon', label: 'Ikonica na dugmetu za kopiranje', type: 'icon', def: 'copy', blank: true },
+  { page: 'prijava', key: 'signup_copy_done', label: 'Obaveštenje posle kopiranja', type: 'text', def: 'Kopirano!' },
+  { page: 'prijava', key: 'signup_qr_show', label: 'Prikaži IPS QR kod', type: 'toggle', def: '1', hint: 'Sajt sam pravi kod za svakog trkača, sa njegovim imenom, trkom i kotizacijom. Prikazuje se tek kad su primalac, račun i šifra plaćanja ispravni.' },
+  { page: 'prijava', key: 'signup_qr_title', label: 'IPS QR: naslov', type: 'text', def: 'IPS QR plaćanje' },
+  { page: 'prijava', key: 'signup_qr_icon', label: 'IPS QR: ikonica uz naslov', type: 'icon', def: '', blank: true },
+  { page: 'prijava', key: 'signup_qr_text', label: 'IPS QR: uputstvo', type: 'textarea', def: 'Skeniraj kod u aplikaciji svoje banke. Ako si na telefonu, preuzmi sliku pa je učitaj u aplikaciji.', blank: true },
+  { page: 'prijava', key: 'signup_qr_btn', label: 'IPS QR: dugme za preuzimanje', type: 'text', def: 'Preuzmi QR kod' },
+  { page: 'prijava', key: 'signup_qr_btn_icon', label: 'IPS QR: ikonica na dugmetu', type: 'icon', def: 'download', blank: true },
   { page: 'prijava', key: 'signup_steps_eyebrow', label: 'Koraci: mala oznaka', type: 'text', def: 'Šta sledi posle prijave' },
   { page: 'prijava', key: 'signup_steps_title', label: 'Koraci: naslov', type: 'text', def: 'Od prijave do starta' },
   list('prijava', 'signup_steps', 'Koraci', [{ k: 'title', label: 'Naziv', type: 'text' }, { k: 'text', label: 'Opis', type: 'textarea' }, icon], [

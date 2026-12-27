@@ -42,6 +42,17 @@ export async function loadContent(db: any): Promise<Content> {
   };
 }
 
+/** Tekstovi sa nesačuvanim izmenama iz editora (samo za pregled). Prazno polje se ponaša isto kao pri čuvanju. */
+export function withDraft(c: Content['c'], fd: FormData): Content['c'] {
+  return (key) => {
+    const f = fieldByKey.get(key);
+    if (!f || f.type === 'image' || f.type === 'list') return c(key);
+    if (f.type === 'toggle') return fd.has(`${key}__t`) ? (fd.has(key) ? '1' : '0') : c(key);
+    const v = fd.get(key);
+    return typeof v !== 'string' ? c(key) : v.replace(/\r\n/g, '\n').trim().slice(0, 2000) || (f.blank ? '' : f.def);
+  };
+}
+
 /** Veličine majica iz Sadržaj → Prijava i uplata (za rute koje ne učitavaju ceo sadržaj). Bez praznih i duplih. */
 export const cleanSizes = (rows: Record<string, string>[]): string[] => [...new Set(rows.map((r) => String(r?.size ?? '').trim().slice(0, 20)).filter(Boolean))];
 

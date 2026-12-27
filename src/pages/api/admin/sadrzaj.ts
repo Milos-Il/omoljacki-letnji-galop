@@ -26,7 +26,8 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
   const stmts = fields.filter((f) => f.type !== 'toggle' || toggles.includes(f)).map((f) => {
     if (f.type === 'toggle') fd.set(f.key, fd.get(f.key) === null ? '0' : '1');
     const raw = fd.get(f.key);
-    const v = typeof raw === 'string' ? raw.replace(/\r\n/g, '\n').trim().slice(0, f.type === 'text' ? 300 : 2000) : '';
+    let v = typeof raw === 'string' ? raw.replace(/\r\n/g, '\n').trim().slice(0, f.type === 'text' ? 300 : 2000) : '';
+    if (f.type === 'icon' && !/^[a-z0-9-]{1,60}$/.test(v)) v = '';
     // Prazno ili isto kao početni tekst = koristi se početni tekst (osim polja gde prazno znači „ne prikazuj“).
     return (!v && !(f.blank && f.def)) || v === f.def
       ? db.prepare('DELETE FROM content WHERE key = ?').bind(f.key)

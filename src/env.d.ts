@@ -12,6 +12,7 @@ declare namespace App {
     img: (key: string) => string;
     srcset: (url: string) => string | undefined;
     lst: (key: string) => Record<string, string>[];
+    preview?: boolean; // pregled strane posle prijave, samo za administratora
     isAdmin: boolean;
     isDefaultCreds: boolean; // true dok neki korisnik još ima početnu lozinku
     admin: { id: number; username: string; mustChange: boolean; role: import('./lib/roles').Role } | null; // mustChange: panel je zaključan dok ne promeni početnu lozinku

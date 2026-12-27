@@ -21,7 +21,7 @@ Glavni plan je korisnikov prompt „Главни промпт — редизај
 | 4 | Prijava, uplata, kontakt | Završena, odobrena |
 | 5 | O nama, nagrade, galerija, rezultati | Završena, odobrena |
 | 6 | Partneri, pravila, privatnost, 404 | Završena, odobrena |
-| 7 | SEO, performanse, pristupačnost, završna provera | Završena, čeka korisnikov test |
+| 7 | SEO, performanse, pristupačnost, završna provera | Završena, odobrena |
 | 8 | Posebna funkcionalna unapređenja | Nije automatski odobrena |
 
 ## 3. Faza 1 – urađeno
@@ -138,6 +138,18 @@ Svih 268 polja iz `fields.ts` se prikazuje na sajtu. Fiksno u kodu ostaju samo k
 
 ### Testirano lokalno (Chromium, probna baza)
 14 strana × 7 širina, axe na 2 širine, naslovi/opisi/slike, događaj (bez datuma, posle trke, zatvorene prijave, bez cene, zimsko vreme, sakrivena trka, HTML u nazivu), sve adrese iz sitemap-a, spoljni zahtevi, mala i velika verzija slike, vraćanje na početno, pregled u panelu, stara baza, pravni tekst nepromenjen; svi testovi faza 1–6 i panela. **Nije testirano:** Safari, Firefox, pravi telefon, stvarni prikaz u Google pretrazi i pri deljenju na mrežama.
+
+## 3g. Strana posle prijave i IPS QR (odobreno 2026-12-27, varijanta B)
+- `src/components/Potvrda.astro`: potvrda, startni broj, podaci za uplatu sa kopiranjem i IPS QR kod. Kad nema koda, kartica za uplatu se širi. Prijavljivanje, startni brojevi, evidencija uplata i šema baze nisu menjani (kolačić `reg_ok` dodatno nosi ID trke `i`).
+- **QR kod pravi sajt** za svakog trkača (`src/lib/ips.ts`, biblioteka `uqr`, MIT) po preporukama NBS: račun od 18 cifara sa kontrolnim brojem, naziv i svrha latinicom, svrha do 35 znakova. Iznos je uvek trenutna kotizacija trke. Prikazuje se samo kad su primalac, račun i šifra plaćanja ispravni i kad je iznos veći od nule. Skeniranje nije potvrda uplate.
+- `{broj}` u pozivu na broj daje startni broj trkača; uz model 97 kontrolni broj se računa sam.
+- **Pregled u panelu:** Sadržaj → Prijava i uplata → „Posle prijave“ prikazuje primer podataka i nesačuvane izmene (`/prijava?pregled=1`, samo za prijavljenog administratora, ništa se ne upisuje). Celina „IPS QR kod“ piše šta nedostaje da bi se kod prikazao.
+- Novi tip polja `icon` (jedna ikonica, isti birač kao u listama).
+
+Nova polja: `signup_ok_icon`, `signup_bib_icon`, `signup_pay_icon`, `_text`, `_code`, `_model`, `_ref`, `_free`, `signup_copy_btn`, `_icon`, `_done`, `signup_qr_show`, `_title`, `_icon`, `_text`, `_btn`, `_btn_icon`. Početni tekstovi `signup_ok_text`, `signup_bib_text` i `signup_pay_note` usklađeni su sa maketom; vrednosti koje je korisnik sačuvao ostaju.
+
+### Testirano lokalno (Chromium, probna baza)
+Kod pročitan čitačem sa ekrana na 13 širina i iz preuzete slike; kopiranje; promena kotizacije, besplatna trka, bez iznosa, neispravan račun; ćirilica i dugačka imena; drugi posetilac; bez JavaScript-a; pregled i čuvanje u panelu; axe; stara baza; svi raniji testovi. **Nije testirano:** skeniranje pravom bankom, zvanični NBS validator, Safari, Firefox, pravi telefon.
 
 ## 4. Poznato, rešava se u svojoj fazi
 - Odbrojavanje u panelu (Pregled prijava) i dalje računa po satu računara na kom je otvoren; javno je ispravljeno.

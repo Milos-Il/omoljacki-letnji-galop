@@ -1,0 +1,151 @@
+---
+/** Strana posle uspešne prijave: potvrda, startni broj, podaci za uplatu i IPS QR kod. */
+import Icon from './Icon.astro';
+import { ipsIssues, ipsText, qrPath, reference } from '../lib/ips';
+import { rsd } from '../lib/util';
+
+// n: ime, d: trka, f: kotizacija (prazno = nije uneta), b: startni broj. demo: pregled u panelu sa primerom podataka.
+interface Props { reg: { n: string; d: string; f: number | null; b?: string | null } | null; demo?: boolean }
+const { reg, demo } = Astro.props;
+const { c } = Astro.locals;
+
+const setup = { recipient: c('signup_pay_recipient'), account: c('signup_pay_account'), code: c('signup_pay_code'), model: c('signup_pay_model'), ref: c('signup_pay_ref') };
+const free = reg?.f === 0;
+const hasPay = !free && !!(setup.recipient || setup.account);
+const race = (reg?.d ?? '').replaceAll(' ', '\u00a0');
+const purpose = reg ? c('signup_pay_purpose').replaceAll('{ime}', reg.n).replaceAll('{trka}', race).replaceAll('{broj}', reg.b ?? '') : '';
+const ref = reference(setup.model, setup.ref, reg?.b);
+
+type Row = { k: string; v: string; copy?: string; sum?: boolean };
+const rows: Row[] = [
+  { k: 'Trka', v: reg?.d ?? '' },
+  { k: 'Primalac', v: setup.recipient },
+  { k: 'Račun primaoca', v: setup.account },
+  reg ? (reg.f == null ? { k: 'Iznos kotizacije', v: 'Biće objavljen uskoro', copy: '' } : { k: 'Iznos kotizacije', v: rsd(reg.f), copy: String(reg.f), sum: true }) : { k: '', v: '' },
+  { k: 'Šifra plaćanja', v: setup.code },
+  { k: 'Svrha uplate', v: purpose, copy: purpose.replaceAll('\u00a0', ' ') },
+  { k: 'Model', v: ref?.model ?? '' },
+  { k: 'Poziv na broj', v: ref?.ref ?? '' },
+].filter((r) => r.v);
+const all = rows.filter((r) => r.copy !== '').map((r) => `${r.k}: ${r.sum ? r.v : (r.copy ?? r.v)}`).join('\n');
+
+const on = c('signup_qr_show') === '1';
+const text = on && hasPay && reg?.f ? ipsText(setup, reg.f, purpose, { name: reg.n, race: reg.d, bib: reg.b }) : '';
+const qr = text ? qrPath(text) : null;
+const issues = demo && on && !qr ? ipsIssues(setup) : [];
+---
+
+<div class="done" id="potvrda">
+  {demo && <p class="demo-n">Primer podataka. Ovako stranicu vidi trkač posle prijave.</p>}
+  <div class="ok-n" role="status">
+    {c('signup_ok_icon') && <span class="ok-i"><Icon name={c('signup_ok_icon')} /></span>}
+    <p><strong>{c('signup_ok_title')}</strong> {c('signup_ok_text')}</p>
+  </div>
+
+  <div class:list={['done-g', reg?.b && 'has-bib', qr && 'has-qr']}>
+    {reg?.b && (
+      <div class="bib">
+        <span>{c('signup_bib_icon') && <Icon name={c('signup_bib_icon')} />}{c('signup_bib_title')}</span>
+        <b class="display">{reg.b}</b>
+        <div><strong>{reg.n}</strong><em>{reg.d}</em></div>
+        {c('signup_bib_text') && <p>{c('signup_bib_text')}</p>}
+      </div>
+    )}
+    <div class="pay-box">
+      <h2 class="display">{c('signup_pay_icon') && <Icon name={c('signup_pay_icon')} />}{c('signup_pay_title')}</h2>
+      {c('signup_pay_text') && hasPay && <p class="pay-t">{c('signup_pay_text')}</p>}
+      {hasPay ? (
+        <>
+          <dl class="pay-list">
+            {rows.map((r) => (
+              <div class:list={[r.sum && 'sum-r']}>
+                <dt>{r.k}</dt>
+                <dd>
+                  <span>{r.v}</span>
+                  {r.copy !== '' && <button type="button" class="cp" data-copy={r.copy ?? r.v} aria-label={`Kopiraj: ${r.k}`} hidden><Icon name="copy" /></button>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <button type="button" class="btn btn-gold cp-all" data-copy={all} hidden>{c('signup_copy_icon') && <Icon name={c('signup_copy_icon')} />}{c('signup_copy_btn')}</button>
+        </>
+      ) : <p>{free ? c('signup_pay_free') : c('signup_pay_phone')}</p>}
+    </div>
+    {qr && (
+      <div class="pay-box qr-box">
+        <h2 class="display">{c('signup_qr_icon') && <Icon name={c('signup_qr_icon')} />}{c('signup_qr_title')}</h2>
+        <figure class:list={['qr', demo && 'demo']}>
+          <svg viewBox={`0 0 ${qr.size} ${qr.size}`} role="img" aria-label="IPS QR kod sa podacima za uplatu" shape-rendering="crispEdges"><path fill="#fff" d={`M0 0h${qr.size}v${qr.size}H0z`} /><path fill="#000" d={qr.d} /></svg>
+          <figcaption>NBS IPS QR</figcaption>
+        </figure>
+        <div class="qr-t">
+          {c('signup_qr_text') && <p>{c('signup_qr_text')}</p>}
+          <button type="button" class="btn qr-dl" data-name={`uplata-${reg?.b || 'kotizacija'}.png`} disabled={demo} hidden>{c('signup_qr_btn_icon') && <Icon name={c('signup_qr_btn_icon')} />}{c('signup_qr_btn')}</button>
+        </div>
+      </div>
+    )}
+  </div>
+  {issues.length > 0 && <div class="alert qr-why"><strong>IPS QR kod se ne prikazuje na sajtu:</strong>{issues.map((x) => <p>{x}</p>)}</div>}
+
+  {hasPay && c('signup_pay_note') && <p class="pay-n">{c('signup_pay_note')}</p>}
+  <a href="/prijava" class="btn">{c('signup_again')}</a>
+  <div class="toast" role="status" data-ok={c('signup_copy_done')}></div>
+</div>
+
+<script>
+  const root = document.getElementById('potvrda');
+  const toast = root?.querySelector<HTMLElement>('.toast');
+  if (root && toast) {
+    let t = 0;
+    const say = (s: string) => {
+      toast.textContent = s;
+      toast.classList.add('on');
+      clearTimeout(t);
+      t = window.setTimeout(() => { toast.classList.remove('on'); toast.textContent = ''; }, 2200);
+    };
+    const copy = async (s: string) => {
+      try { await navigator.clipboard.writeText(s); return true; } catch { /* stariji pregledač ili zabranjen pristup */ }
+      const a = document.createElement('textarea');
+      a.value = s; a.readOnly = true; a.style.cssText = 'position:fixed;top:0;opacity:0';
+      document.body.append(a); a.select();
+      const ok = document.execCommand('copy');
+      a.remove();
+      return ok;
+    };
+    root.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => {
+      b.hidden = false;
+      b.addEventListener('click', async () => {
+        const ok = await copy(b.dataset.copy!);
+        b.focus({ preventScroll: true });
+        say(ok ? toast.dataset.ok! : 'Kopiranje nije uspelo. Označi i kopiraj ručno.');
+      });
+    });
+
+    // Preuzimanje: kod se iscrtava kao PNG u pregledaču, zajedno sa obaveznom oznakom ispod.
+    const dl = root.querySelector<HTMLButtonElement>('.qr-dl');
+    const svg = root.querySelector<SVGSVGElement>('.qr svg');
+    if (dl && svg) {
+      dl.hidden = false;
+      const size = svg.viewBox.baseVal.width, k = Math.ceil(800 / size), w = size * k;
+      const cv = document.createElement('canvas');
+      cv.width = w; cv.height = w + 60;
+      const x = cv.getContext('2d')!;
+      x.fillStyle = '#fff'; x.fillRect(0, 0, w, w + 60);
+      x.fillStyle = '#000'; x.font = '700 34px sans-serif'; x.textAlign = 'center'; x.fillText('NBS IPS QR', w / 2, w + 22);
+      x.scale(k, k); x.fill(new Path2D(svg.querySelectorAll('path')[1].getAttribute('d')!));
+      // Slika se priprema unapred: iPhone dozvoljava deljenje samo neposredno posle dodira.
+      let file: File | null = null;
+      cv.toBlob((b) => { if (b) file = new File([b], dl.dataset.name!, { type: 'image/png' }); }, 'image/png');
+      dl.addEventListener('click', async () => {
+        if (!file) return;
+        // Na iPhone-u se slika do galerije (odakle je banka čita) stiže preko prozora za deljenje.
+        if (/iPhone|iPad|iPod/.test(navigator.userAgent) && navigator.canShare?.({ files: [file] })) {
+          try { await navigator.share({ files: [file] }); return; } catch (e) { if ((e as Error).name === 'AbortError') return; }
+        }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      });
+    }
+  }
+</script>
