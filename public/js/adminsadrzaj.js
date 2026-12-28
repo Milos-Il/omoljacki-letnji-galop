@@ -6,8 +6,8 @@
   function touch() { form.dispatchEvent(new Event('input', { bubbles: true })); } /* javlja data-guard-u da ima izmena */
 
   /* ---- Izbor strane i prikaz Uredi / Pregled ---- */
-  var sel = document.getElementById('page-sel'), here = sel.value;
-  sel.addEventListener('change', function () {
+  var sel = document.getElementById('page-sel'), here = sel && sel.value; /* Sponzori nemaju izbor strane */
+  if (sel) sel.addEventListener('change', function () {
     var to = sel.value;
     sel.value = here; if (window.csSync) window.csSync(sel.closest('.f')); /* ako odustane zbog nesačuvanih izmena */
     location.href = '/dashboard/sadrzaj/' + to;

@@ -1,7 +1,8 @@
 import type { APIRoute } from 'astro';
+import { CHANGED, log, panel } from '../../../lib/activity';
 import { checkPassword, hashPassword, makeToken } from '../../../lib/auth';
 import { getSecret } from '../../../lib/db';
-import { isRole, MIN_PASSWORD } from '../../../lib/roles';
+import { isRole, MIN_PASSWORD, ROLES } from '../../../lib/roles';
 import { int, str } from '../../../lib/util';
 
 export const POST: APIRoute = async ({ request, locals, cookies, redirect, url }) => {
@@ -13,6 +14,7 @@ export const POST: APIRoute = async ({ request, locals, cookies, redirect, url }
   const fd = await request.formData();
   const action = str(fd, 'action', 10);
   const id = int(fd, 'id');
+  const who = panel(locals);
 
   // Sa početnom lozinkom je dozvoljeno samo da promeniš sopstvenu.
   if (me.role !== 'admin' && !me.mustChange) return new Response('Forbidden', { status: 403 });
@@ -27,17 +29,17 @@ export const POST: APIRoute = async ({ request, locals, cookies, redirect, url }
     if (password.length < MIN_PASSWORD) return back('err=short');
     const exists = await db.prepare('SELECT id FROM admin_users WHERE username = ?').bind(username).first();
     if (exists) return back('err=taken');
-    await db
-      .prepare('INSERT INTO admin_users (username, password_hash, must_change, role) VALUES (?, ?, 0, ?)')
-      .bind(username, await hashPassword(password), role)
-      .run();
+    await db.batch([
+      db.prepare('INSERT INTO admin_users (username, password_hash, must_change, role) VALUES (?, ?, 0, ?)').bind(username, await hashPassword(password), role),
+      log(db, who, { type: 'user.add', text: `${username} · ${ROLES[role].label}`, obj: ['korisnik', null] }, CHANGED),
+    ]);
     return back('msg=saved');
   }
 
   if (action === 'password' && id != null) {
     const password = str(fd, 'password', 100);
     if (password.length < MIN_PASSWORD) return back('err=short');
-    const target = await db.prepare('SELECT id, password_hash, ver FROM admin_users WHERE id = ?').bind(id).first();
+    const target = await db.prepare('SELECT id, username, password_hash, ver FROM admin_users WHERE id = ?').bind(id).first();
     if (!target) return back('err=invalid');
 
     // Za sopstvenu lozinku traži se trenutna.
@@ -45,10 +47,10 @@ export const POST: APIRoute = async ({ request, locals, cookies, redirect, url }
     if (me.mustChange && (await checkPassword(password, target.password_hash))) return back('err=same');
 
     const ver = target.ver + 1;
-    await db
-      .prepare('UPDATE admin_users SET password_hash = ?, ver = ?, must_change = 0 WHERE id = ?')
-      .bind(await hashPassword(password), ver, id)
-      .run();
+    await db.batch([
+      db.prepare('UPDATE admin_users SET password_hash = ?, ver = ?, must_change = 0 WHERE id = ?').bind(await hashPassword(password), ver, id),
+      log(db, who, { type: 'user.password', text: id === me.id ? `${target.username} (sopstvena)` : target.username, obj: ['korisnik', id] }, CHANGED),
+    ]);
 
     // Menja se sopstvena lozinka: ostaješ prijavljen sa novom sesijom. Ostali korisnici se odjavljuju.
     if (id === me.id) {
@@ -68,16 +70,24 @@ export const POST: APIRoute = async ({ request, locals, cookies, redirect, url }
     const role = str(fd, 'role', 10);
     if (!isRole(role)) return back('err=role');
     if (id === me.id) return back('err=selfrole');
-    const r = await db
-      .prepare("UPDATE admin_users SET role = ?1 WHERE id = ?2 AND (?1 = 'admin' OR EXISTS (SELECT 1 FROM admin_users WHERE role = 'admin' AND id <> ?2))")
-      .bind(role, id)
-      .run();
+    const old: any = await db.prepare('SELECT username, role FROM admin_users WHERE id = ?').bind(id).first();
+    if (!old) return back('err=invalid');
+    if (old.role === role) return back('msg=saved');
+    const [r] = await db.batch([
+      db.prepare("UPDATE admin_users SET role = ?1 WHERE id = ?2 AND role <> ?1 AND (?1 = 'admin' OR EXISTS (SELECT 1 FROM admin_users WHERE role = 'admin' AND id <> ?2))").bind(role, id),
+      log(db, who, { type: 'user.role', text: old.username, obj: ['korisnik', id], changes: [{ f: 'Uloga', from: ROLES[old.role as keyof typeof ROLES]?.label ?? old.role, to: ROLES[role].label }] }, CHANGED),
+    ]);
     return back(r.meta.changes ? 'msg=saved' : 'err=last');
   }
 
   if (action === 'delete' && id != null) {
     if (id === me.id) return back('err=self');
-    const r = await db.prepare("DELETE FROM admin_users WHERE id = ?1 AND EXISTS (SELECT 1 FROM admin_users WHERE role = 'admin' AND id <> ?1)").bind(id).run();
+    const old: any = await db.prepare('SELECT username FROM admin_users WHERE id = ?').bind(id).first();
+    if (!old) return back('msg=deleted');
+    const [r] = await db.batch([
+      db.prepare("DELETE FROM admin_users WHERE id = ?1 AND EXISTS (SELECT 1 FROM admin_users WHERE role = 'admin' AND id <> ?1)").bind(id),
+      log(db, who, { type: 'user.delete', text: old.username, obj: ['korisnik', id] }, CHANGED),
+    ]);
     return back(r.meta.changes ? 'msg=deleted' : 'err=last');
   }
 

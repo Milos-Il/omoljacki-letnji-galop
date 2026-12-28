@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { CHANGED, log, panel, type Act } from '../../../lib/activity';
 import { int, str } from '../../../lib/util';
 
 const MAX_FULL = 1_100_000; // bajtova (D1 ograničava red na 2 MB, a base64 je ~33% veći)
@@ -33,12 +34,19 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
   const action = str(fd, 'action', 10);
   const id = int(fd, 'id');
 
+  const who = panel(locals);
+  const names = async (ids: number[]) => (ids.length ? ((await db.prepare('SELECT name FROM distances WHERE id IN (SELECT value FROM json_each(?)) ORDER BY sort, id').bind(JSON.stringify(ids)).all()).results as any[]).map((r) => r.name).join(', ') : '');
+  // Album fotografije (ili prve označene) za zapis u istoriji
+  const albumOf = (pid: number) => db.prepare('SELECT a.id, a.title, a.year FROM photos p JOIN albums a ON a.id = p.album_id WHERE p.id = ?').bind(pid).first();
+  const about = (a: any): Pick<Act, 'text' | 'obj'> => ({ text: a ? `${a.title}, ${a.year}` : '', obj: a ? ['album', a.id] : undefined });
+
   if (action === 'upload') {
     const album = int(fd, 'album');
     const full = fd.get('full');
     const thumb = fd.get('thumb');
     if (album == null || !(full instanceof File) || !(thumb instanceof File)) return json({ ok: false, error: 'invalid' }, 400);
-    if (!(await db.prepare('SELECT id FROM albums WHERE id = ?').bind(album).first())) return json({ ok: false, error: 'invalid' }, 400);
+    const al = await db.prepare('SELECT id, title, year FROM albums WHERE id = ?').bind(album).first();
+    if (!al) return json({ ok: false, error: 'invalid' }, 400);
     if (full.size > MAX_FULL || thumb.size > MAX_THUMB || full.size === 0 || thumb.size === 0) return json({ ok: false, error: 'file' }, 400);
 
     const fb = await full.arrayBuffer();
@@ -47,12 +55,14 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
 
     const w = Math.min(int(fd, 'w') ?? 0, 10000);
     const h = Math.min(int(fd, 'h') ?? 0, 10000);
-    const r = await db
-      .prepare('INSERT INTO photos (album_id, thumb, full, w, h) VALUES (?, ?, ?, ?, ?)')
-      .bind(album, b64(tb), b64(fb), Math.max(w, 0), Math.max(h, 0))
-      .run();
-    const pid = r.meta.last_row_id;
     const races = await validRaces(db, fd);
+    // Slike stižu jedna po jedna; ista oznaka grupe pravi jedan događaj sa brojem fotografija.
+    const group = /^[a-z0-9]{8,32}$/.exec(str(fd, 'grupa', 32))?.[0];
+    const [r] = await db.batch([
+      db.prepare('INSERT INTO photos (album_id, thumb, full, w, h) VALUES (?, ?, ?, ?, ?)').bind(album, b64(tb), b64(fb), Math.max(w, 0), Math.max(h, 0)),
+      log(db, who, { type: 'photo.add', ...about(al), uniq: group && `foto:${who.id}:${album}:${group}`, changes: races.length ? [{ f: 'Oznake trka', from: '', to: await names(races) }] : [] }, CHANGED, 'count'),
+    ]);
+    const pid = r.meta.last_row_id;
     if (races.length) {
       await db.batch(races.map((d) => db.prepare('INSERT OR IGNORE INTO photo_races (photo_id, distance_id) VALUES (?, ?)').bind(pid, d)));
     }
@@ -63,7 +73,11 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
 
   if (action === 'save' && id != null) {
     const races = await validRaces(db, fd);
+    const was = ((await db.prepare('SELECT distance_id AS d FROM photo_races WHERE photo_id = ? ORDER BY 1').bind(id).all()).results as any[]).map((x) => x.d);
+    const al = await albumOf(id);
+    if (!al || [...races].sort((a, b) => a - b).join() === was.join()) return albumBack('msg=saved');
     await db.batch([
+      log(db, who, { type: 'photo.tags', ...about(al), changes: [{ f: 'Oznake trka', from: (await names(was)) || 'Bez oznake', to: (await names(races)) || 'Bez oznake' }], extra: { photo: id } }, { sql: '(SELECT COUNT(*) FROM photo_races WHERE photo_id = ?) = ?', args: [id, was.length] }),
       db.prepare('DELETE FROM photo_races WHERE photo_id = ?').bind(id),
       ...races.map((d) => db.prepare('INSERT OR IGNORE INTO photo_races (photo_id, distance_id) VALUES (?, ?)').bind(id, d)),
     ]);
@@ -71,8 +85,10 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
   }
 
   if (action === 'cover' && id != null) {
-    const r = await db.prepare('UPDATE albums SET cover_id = ?1 WHERE id = (SELECT album_id FROM photos WHERE id = ?1)').bind(id).run();
-    return albumBack(r.meta.changes ? 'msg=saved' : 'err=invalid');
+    const al = await albumOf(id);
+    if (!al) return albumBack('err=invalid');
+    await db.batch([db.prepare('UPDATE albums SET cover_id = ?1 WHERE id = ?2 AND cover_id IS NOT ?1').bind(id, al.id), log(db, who, { type: 'album.cover', ...about(al), extra: { photo: id } }, CHANGED)]);
+    return albumBack('msg=saved');
   }
 
   // Grupne radnje: brisanje i oznake trka. ID-jevi idu kao JSON jer D1 prima najviše 100 vrednosti po upitu.
@@ -81,31 +97,36 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
     const op = str(fd, 'op', 10);
     const race = int(fd, 'race');
     if (ids === '[]') return albumBack('err=invalid');
+    const al = about(await albumOf(JSON.parse(ids)[0]));
+    const tag = async (on: boolean): Promise<Act> => { const nm = await names([race!]); return { type: 'photo.tags', ...al, n: 'changes', changes: [{ f: 'Oznake trka', from: on ? '' : nm, to: on ? nm : '' }] }; };
     if (op === 'delete') {
       await db.batch([
         db.prepare('DELETE FROM photo_races WHERE photo_id IN (SELECT value FROM json_each(?))').bind(ids),
         db.prepare('DELETE FROM photos WHERE id IN (SELECT value FROM json_each(?))').bind(ids),
+        log(db, who, { type: 'photo.delete', ...al, n: 'changes' }, CHANGED),
       ]);
       return albumBack('msg=deleted');
     }
     if (op === 'tag' && race != null) {
-      await db
-        .prepare('INSERT OR IGNORE INTO photo_races (photo_id, distance_id) SELECT p.id, d.id FROM photos p JOIN distances d ON d.id = ? WHERE p.id IN (SELECT value FROM json_each(?))')
-        .bind(race, ids)
-        .run();
+      await db.batch([
+        db.prepare('INSERT OR IGNORE INTO photo_races (photo_id, distance_id) SELECT p.id, d.id FROM photos p JOIN distances d ON d.id = ? WHERE p.id IN (SELECT value FROM json_each(?))').bind(race, ids),
+        log(db, who, await tag(true), CHANGED),
+      ]);
       return albumBack('msg=saved');
     }
     if (op === 'untag' && race != null) {
-      await db.prepare('DELETE FROM photo_races WHERE distance_id = ? AND photo_id IN (SELECT value FROM json_each(?))').bind(race, ids).run();
+      await db.batch([db.prepare('DELETE FROM photo_races WHERE distance_id = ? AND photo_id IN (SELECT value FROM json_each(?))').bind(race, ids), log(db, who, await tag(false), CHANGED)]);
       return albumBack('msg=saved');
     }
     return albumBack('err=invalid');
   }
 
   if (action === 'delete' && id != null) {
+    const al = await albumOf(id);
     await db.batch([
       db.prepare('DELETE FROM photo_races WHERE photo_id = ?').bind(id),
       db.prepare('DELETE FROM photos WHERE id = ?').bind(id),
+      log(db, who, { type: 'photo.delete', ...about(al) }, CHANGED),
     ]);
     return albumBack('msg=deleted');
   }

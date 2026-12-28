@@ -7,7 +7,7 @@ import { homeOf, MIN_PASSWORD } from '../lib/roles';
 
 interface Props {
   title: string;
-  active?: 'prijave' | 'trka' | 'sadrzaj' | 'galerija' | 'rezultati' | 'poruke' | 'korisnici' | '';
+  active?: 'prijave' | 'trka' | 'sadrzaj' | 'sponzori' | 'galerija' | 'rezultati' | 'poruke' | 'korisnici' | '';
   bare?: boolean;
 }
 const { title, active = '', bare = false } = Astro.props;
@@ -114,11 +114,12 @@ const err = Astro.url.searchParams.get('err');
               <details class={`dd ${active === 'sadrzaj' ? 'on' : ''}`} id="dd-sadrzaj" open={active === 'sadrzaj'}>
                 <summary><i class="ti ti-file-text"></i><span>Sadržaj</span><i class="ti ti-chevron-down chev"></i></summary>
                 <div class="dd-menu">
-                  {Object.entries(PAGES).map(([slug, label]) => (
+                  {Object.entries(PAGES).filter(([slug]) => slug !== 'sponzori').map(([slug, label]) => (
                     <a href={`/dashboard/sadrzaj/${slug}`} class={Astro.url.pathname === `/dashboard/sadrzaj/${slug}` ? 'on' : ''} aria-current={Astro.url.pathname === `/dashboard/sadrzaj/${slug}` ? 'page' : undefined}>{label}</a>
                   ))}
                 </div>
               </details>
+              <a href="/dashboard/sadrzaj/sponzori" class={active === 'sponzori' ? 'on' : ''} aria-current={cur('sponzori')}><i class="ti ti-heart-handshake"></i><span>Sponzori</span></a>
                 </>
               )}
               <a href="/dashboard/galerija" class={active === 'galerija' ? 'on' : ''} aria-current={cur('galerija')}><i class="ti ti-photo"></i><span>Galerija</span></a>

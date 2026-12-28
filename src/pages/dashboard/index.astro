@@ -125,7 +125,7 @@ const sel = (k: string, v: string) => (params.get(k) === v ? 'selected' : '');
                 <td class="c-st">
                   <form method="post" action="/api/admin/registration">
                     <input type="hidden" name="id" value={r.id} />
-                    <input type="hidden" name="action" value="toggle" />
+                    <input type="hidden" name="action" value="toggle" /><input type="hidden" name="to" value={r.status === 'spreman' ? 'prijavljen' : 'spreman'} />
                     <input type="hidden" name="back" value={back} />
                     <button type="submit" class={`badge ${r.status}${payState(r) === 'waived' ? ' waived' : ''}`} title={payState(r) === 'waived' ? 'Spreman bez uplate. Klikni da promeniš status' : 'Klikni da promeniš status'}><i class={`ti ti-${r.status === 'spreman' ? 'circle-check' : 'clock'}`} aria-hidden="true"></i>{statusLabel(r.status)}</button>
                   </form>

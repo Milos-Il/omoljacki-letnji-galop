@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { log, SYSTEM } from '../../../lib/activity';
 import { checkPassword, fakeCheck, loginAttempt, makeToken } from '../../../lib/auth';
 import { getSecret } from '../../../lib/db';
 import { str } from '../../../lib/util';
@@ -17,7 +18,11 @@ export const POST: APIRoute = async ({ request, locals, cookies, redirect, url }
 
   const address = request.headers.get('cf-connecting-ip') ?? 'local';
   const forget = await loginAttempt(db, await getSecret(db), address, username);
-  if (!forget) return redirect('/dashboard/login?err=2', 303);
+  if (!forget) {
+    // Jedan zapis na 15 minuta, bez adrese i unetog imena, da pogađanje lozinke ne može da zatrpa istoriju.
+    try { await log(db, SYSTEM, { type: 'auth.blocked', text: 'Previše neuspešnih pokušaja u kratkom vremenu', obj: ['korisnici', ''], uniq: `blok:${Math.floor(Date.now() / 9e5)}` }).run(); } catch (e) { console.error('Log failed', e); }
+    return redirect('/dashboard/login?err=2', 303);
+  }
 
   const user = await db.prepare('SELECT id, password_hash, ver FROM admin_users WHERE username = ?').bind(username).first();
   if (!user) await fakeCheck(password);

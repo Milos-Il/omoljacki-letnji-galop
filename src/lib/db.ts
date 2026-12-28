@@ -1,5 +1,6 @@
 import { races as defaultRaces, site } from '../data/site';
 import type { Race } from '../data/site';
+import { ACTIVITY_SCHEMA, CHANGED, log, SYSTEM } from './activity';
 import { hashPassword } from './auth';
 import { VERSIONS, saveVersions } from './images';
 import { RESULTS_SCHEMA } from './results';
@@ -37,6 +38,8 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS idx_photos_album ON photos (album_id)`,
   `CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL, body TEXT NOT NULL, is_read INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
   ...RESULTS_SCHEMA,
+  // Istorija aktivnosti, vidi activity.ts
+  ...ACTIVITY_SCHEMA,
 ];
 
 // Veličina majice i uplata. paid_at je prazno dok kotizacija nije plaćena; paid_amount pamti kotizaciju u trenutku uplate.
@@ -101,10 +104,10 @@ async function init(db: any, initialPassword?: string) {
   if (!users || users.n === 0) {
     if (!initialPassword || initialPassword.length < 10) {
       console.warn('Nema korisnika panela: podesi secret ADMIN_INITIAL_PASSWORD (najmanje 10 znakova).');
-    } else await db
-      .prepare("INSERT OR IGNORE INTO admin_users (username, password_hash, must_change) VALUES ('admin', ?, 1)")
-      .bind(await hashPassword(initialPassword))
-      .run();
+    } else await db.batch([
+      db.prepare("INSERT OR IGNORE INTO admin_users (username, password_hash, must_change) VALUES ('admin', ?, 1)").bind(await hashPassword(initialPassword)),
+      log(db, SYSTEM, { type: 'sys.init', text: 'admin', obj: ['korisnik', null] }, CHANGED),
+    ]);
   }
 
   const first = await db

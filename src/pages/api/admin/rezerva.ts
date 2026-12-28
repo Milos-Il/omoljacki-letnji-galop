@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { log, panel } from '../../../lib/activity';
 import { dumpPart } from '../../../lib/rezerva';
 
 // GET ?od=tabela:red&foto=1 vraća jedan deo SQL kopije i zaglavlje X-Dalje. Delove spaja pregledač (public/js/adminrezerva.js).
@@ -18,6 +19,9 @@ export const GET: APIRoute = async ({ url, locals }) => {
 export const POST: APIRoute = async ({ locals }) => {
   const db = (locals as any).runtime?.env?.DB;
   if (!db) return new Response(null, { status: 503 });
-  await db.prepare("INSERT INTO settings (key, value) VALUES ('last_backup', datetime('now')) ON CONFLICT (key) DO UPDATE SET value = excluded.value").run();
+  await db.batch([
+    log(db, panel(locals), { type: 'sys.backup', obj: ['korisnici', ''], uniq: `kopija:${locals.admin?.id}:${Math.floor(Date.now() / 6e4)}` }),
+    db.prepare("INSERT INTO settings (key, value) VALUES ('last_backup', datetime('now')) ON CONFLICT (key) DO UPDATE SET value = excluded.value"),
+  ]);
   return new Response(null, { status: 204 });
 };

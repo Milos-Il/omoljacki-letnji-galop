@@ -138,13 +138,14 @@
     var pics = files.filter(function (f) { return /^image\//.test(f.type); }), bad = files.filter(function (f) { return pics.indexOf(f) === -1; }).map(function (f) { return f.name; });
     var races = $$('#up-races input:checked').map(function (c) { return c.value; }), to = album();
     var P = $('#up-prog'), bar = $('.ui-progress', P), msg = $('p', P), ok = 0, done = 0;
+    var group = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(8)), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); /* ceo ovaj izbor je jedan događaj u istoriji */
     busy = true; stop = false; P.hidden = false; $('#up-stop').hidden = false; $('#up-go').disabled = true;
     function step(text) { var k = pics.length ? Math.round(done / pics.length * 100) : 100; bar.setAttribute('aria-valuenow', k); bar.firstElementChild.style.width = k + '%'; msg.textContent = text; }
     for (var i = 0; i < pics.length && !stop; i++) {
       step('Otpremam ' + (i + 1) + ' od ' + pics.length + '…');
       try {
         var p = await prepare(pics[i]), fd = new FormData();
-        fd.append('action', 'upload'); fd.append('album', to); fd.append('w', p.full.w); fd.append('h', p.full.h);
+        fd.append('action', 'upload'); fd.append('grupa', group); fd.append('album', to); fd.append('w', p.full.w); fd.append('h', p.full.h);
         races.forEach(function (r) { fd.append('races', r); });
         fd.append('full', p.full.b, 'f.jpg'); fd.append('thumb', p.thumb.b, 't.jpg');
         var j = await (await fetch('/api/admin/foto', { method: 'POST', body: fd, credentials: 'same-origin' })).json();

@@ -1,4 +1,6 @@
 import type { APIRoute } from 'astro';
+import { log, panel } from '../../../lib/activity';
+import { srPlural } from '../../../lib/util';
 import { checkAll, same, type Raw, type Row } from '../../../lib/resultrows';
 import { getRace, insertRows, listResults, touch } from '../../../lib/results';
 import { norm } from '../../../lib/text';
@@ -27,7 +29,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
   const count = { existing: old.length, published: !!race.published_at, add: 0, update: 0, same: 0, keep: 0, remove: 0 };
   let final: Row[] = incoming;
   if (replace) {
-    count.add = incoming.length; count.remove = old.length;
+    // Isti fajl uvezen ponovo ništa ne menja.
+    if (old.length === incoming.length && incoming.every((r, i) => KEYS.every((k) => r[k] === old[i][k]))) count.same = old.length;
+    else { count.add = incoming.length; count.remove = old.length; }
   } else {
     // Ponovni uvoz: isti takmičar se menja, ne dodaje se drugi put. Ostali iz nacrta ostaju.
     const byKey = new Map(old.map((r, i) => [same(r), i])), byName = new Map(old.filter((r) => r.secs != null).map((r) => [`${norm(r.name)}|${r.secs}`, old.indexOf(r)]));
@@ -47,7 +51,11 @@ export const POST: APIRoute = async ({ request, locals }) => {
   if (b.dry) return json(count);
   if (count.add || count.update || count.remove) {
     try {
-      await db.batch([db.prepare('DELETE FROM results WHERE race_id = ? AND live = 0').bind(race.id), ...insertRows(db, race.id, final), touch(db, race.id)]);
+      await db.batch([db.prepare('DELETE FROM results WHERE race_id = ? AND live = 0').bind(race.id), ...insertRows(db, race.id, final), touch(db, race.id),
+        log(db, panel(locals), {
+          type: 'res.import', text: `${race.name}, ${race.year} · ${incoming.length} ${srPlural(incoming.length, 'rezultat', 'rezultata', 'rezultata')}`, n: incoming.length, race: { id: null, name: race.name }, obj: ['rezultati', race.id],
+          extra: { info: [['Način', replace ? 'Zamena celog nacrta' : 'Dopuna i ažuriranje'], ['Novih', count.add], ['Izmenjenih', count.update], ['Bez promene', count.same], ['Obrisanih', count.remove]] },
+        })]);
     } catch (e) {
       console.error('Import failed', e);
       return json({ error: 'Upis nije uspeo, ništa nije promenjeno. Pokušaj ponovo.' }, 500);

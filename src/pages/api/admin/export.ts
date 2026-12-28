@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
+import { log, panel } from '../../../lib/activity';
 import { listRegistrations, payState, PAY_LABEL } from '../../../lib/admin';
-import { fmtBib, formatDbDate, formatLocal, genderLabel, statusLabel } from '../../../lib/util';
+import { fmtBib, formatDbDate, formatLocal, genderLabel, srPlural, statusLabel } from '../../../lib/util';
 
 // Sprečava izvršavanje formula kada se CSV otvori u Excel-u.
 const cell = (v: unknown) => {
@@ -38,6 +39,9 @@ export const GET: APIRoute = async ({ url, locals }) => {
         .join(';'),
     );
   }
+
+  // Fajl sadrži lične podatke, pa se beleži ko ga je preuzeo (najviše jednom u minutu).
+  await log(db, panel(locals), { type: 'sys.export', text: `${rows.length} ${srPlural(rows.length, 'prijava', 'prijave', 'prijava')}`, n: rows.length, obj: ['prijave', ''], uniq: `izvoz:${locals.admin?.id}:${Math.floor(Date.now() / 6e4)}` }).run();
 
   return new Response('\uFEFF' + lines.join('\r\n'), {
     headers: {

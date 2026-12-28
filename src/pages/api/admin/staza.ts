@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { CHANGED, log, panel } from '../../../lib/activity';
 import { str } from '../../../lib/util';
 
 const MAX = 800_000;
@@ -15,10 +16,10 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
   const fd = await request.formData();
   const action = str(fd, 'action', 10);
   const slug = str(fd, 'slug', 60);
-  const d: any = db ? await db.prepare('SELECT id FROM distances WHERE slug = ?').bind(slug).first() : null;
+  const d: any = db ? await db.prepare('SELECT id, name FROM distances WHERE slug = ?').bind(slug).first() : null;
 
   if (action === 'delete') {
-    if (d) await db.prepare('DELETE FROM routes WHERE distance_id = ?').bind(d.id).run();
+    if (d) await db.batch([db.prepare('DELETE FROM routes WHERE distance_id = ?').bind(d.id), log(db, panel(locals), { type: 'route.delete', text: d.name, race: d, obj: ['staza', slug] }, CHANGED)]);
     return redirect('/dashboard/trka?msg=deleted#staza', 303);
   }
 
@@ -36,14 +37,16 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
   const km = num(fd, 'km'), gain = num(fd, 'gain'), loss = num(fd, 'loss'), lo = num(fd, 'lo'), hi = num(fd, 'hi');
   if (points < 2 || km == null || km <= 0 || km > 500) return json({ ok: false, error: 'format' }, 400);
 
-  await db
-    .prepare(
+  const old: any = await db.prepare('SELECT km, gain, points FROM routes WHERE distance_id = ?').bind(d.id).first();
+  const len = (v: number) => `${v.toFixed(2).replace('.', ',')} km`;
+  await db.batch([
+    db.prepare(
       `INSERT INTO routes (distance_id, gpx, points, km, gain, loss, lo, hi, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
        ON CONFLICT(distance_id) DO UPDATE SET gpx = excluded.gpx, points = excluded.points, km = excluded.km,
-         gain = excluded.gain, loss = excluded.loss, lo = excluded.lo, hi = excluded.hi, updated_at = datetime('now')`,
-    )
-    .bind(d.id, gpx, points, km, gain, loss, lo, hi)
-    .run();
+         gain = excluded.gain, loss = excluded.loss, lo = excluded.lo, hi = excluded.hi, updated_at = datetime('now') WHERE gpx <> excluded.gpx`,
+    ).bind(d.id, gpx, points, km, gain, loss, lo, hi),
+    log(db, panel(locals), { type: 'route.save', text: `${d.name} · ${len(km)}`, race: d, obj: ['staza', slug], changes: [{ f: 'Dužina staze', from: old ? len(old.km) : 'Bez staze', to: len(km) }] }, CHANGED),
+  ]);
   return json({ ok: true });
 };

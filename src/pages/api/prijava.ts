@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { fmtBib, int, str } from '../../lib/util';
-import { assignBib } from '../../lib/bib';
+import { CHANGED, log, SITE } from '../../lib/activity';
+import { nextBib, withBib } from '../../lib/bib';
 import { shirtSizes } from '../../lib/content';
 import { allowForm } from '../../lib/limit';
 
@@ -59,15 +60,28 @@ export const POST: APIRoute = async ({ request, locals, redirect, cookies, url }
     .bind(age, age)
     .first();
 
-  const ins = await db
-    .prepare(
-      `INSERT INTO registrations (first_name, last_name, distance_id, distance_name, age, gender, phone, category, shirt, consent, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'prijavljen')`,
-    )
-    .bind(firstName, lastName, dist.id, dist.name, age, gender, phone, cat?.name ?? null, sizes.length ? shirt : null)
-    .run();
-
-  const bib = await assignBib(db, ins.meta.last_row_id, dist.id);
+  // Broj, prijava i zapis u istoriji upisuju se zajedno. Uslov sprečava da ista prijava poslata dvaput u istom trenutku prođe dva puta.
+  let bib: number | null = null;
+  const [ins]: any[] = await withBib<any[]>(
+    () => nextBib(db, dist.id),
+    (n) => {
+      bib = n;
+      return db.batch([
+        db
+          .prepare(
+            `INSERT INTO registrations (first_name, last_name, distance_id, distance_name, age, gender, phone, category, shirt, consent, status, bib)
+             SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 1, 'prijavljen', ?10
+             WHERE NOT EXISTS (SELECT 1 FROM registrations WHERE first_name = ?1 COLLATE NOCASE AND last_name = ?2 COLLATE NOCASE AND phone = ?7 AND distance_id = ?3)`,
+          )
+          .bind(firstName, lastName, dist.id, dist.name, age, gender, phone, cat?.name ?? null, sizes.length ? shirt : null, n),
+        log(db, SITE, {
+          type: 'reg.new', person: `${firstName} ${lastName}`, text: [dist.name, n != null && `#${fmtBib(n, dist.bib_pad)}`].filter(Boolean).join(' · '),
+          obj: ['prijava', null], race: { id: dist.id, name: dist.name }, category: cat?.name ?? null, extra: { bib: n == null ? null : fmtBib(n, dist.bib_pad) },
+        }, CHANGED),
+      ]);
+    },
+  );
+  if (!ins.meta.changes) return fail('duplicate');
 
   // Kratkotrajan kolačić samo za ekran posle prijave: uputstvo za uplatu i startni broj (podaci ne idu u adresu).
   cookies.set('reg_ok', { n: `${firstName} ${lastName}`, d: dist.name, f: dist.fee ?? null, b: bib == null ? null : fmtBib(bib, dist.bib_pad), i: dist.id }, { ...cookie, maxAge: 60 * 30 });

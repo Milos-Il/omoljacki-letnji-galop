@@ -20,25 +20,26 @@ if (db) {
   for (const r of (await db.prepare('SELECT key, updated_at FROM site_images').all()).results as any[]) imgVer[r.key] = r.updated_at;
 }
 const groups = groupsFor(page);
+const own = page === 'sponzori'; // zasebna stavka glavnog menija
 const t = (k: string) => text[k] ?? fieldByKey.get(k)?.def ?? '';
 const qrOff = t('signup_qr_show') !== '1';
 const qrIssues = page === 'prijava' ? ipsIssues({ recipient: t('signup_pay_recipient'), account: t('signup_pay_account'), code: t('signup_pay_code'), model: t('signup_pay_model'), ref: t('signup_pay_ref') }) : [];
 const pageUrl = ({ pocetna: '/', sponzori: '/#sponzori', partneri: '/postani-partner', opste: '/', greska: '/stranica-koja-ne-postoji' } as Record<string, string>)[page] ?? `/${page}`;
 ---
 
-<Admin title={`Sadržaj: ${PAGES[page]}`} active="sadrzaj">
-  <PageHeader title={`Sadržaj – ${PAGES[page]}`} subtitle="Uređivanje sadržaja koji se prikazuje na sajtu" icon="file-text">
+<Admin title={own ? PAGES[page] : `Sadržaj: ${PAGES[page]}`} active={own ? 'sponzori' : 'sadrzaj'}>
+  <PageHeader title={own ? PAGES[page] : `Sadržaj – ${PAGES[page]}`} subtitle={own ? 'Spisak sponzora i odeljak na početnoj strani' : 'Uređivanje sadržaja koji se prikazuje na sajtu'} icon={own ? 'heart-handshake' : 'file-text'}>
     <a href={pageUrl} target="_blank" rel="noopener" class="btn"><i class="ti ti-external-link" aria-hidden="true"></i>Otvori stranicu</a>
   </PageHeader>
 
   <div class="ed" id="editor" data-url={pageUrl}>
     <div class="ed-main">
       <div class="ed-top">
-        <div class="f"><label for="page-sel">Stranica</label>
+        {!own && <div class="f"><label for="page-sel">Stranica</label>
           <select id="page-sel" autocomplete="off">
-            {Object.entries(PAGES).map(([slug, label]) => <option value={slug} selected={slug === page}>{label}</option>)}
+            {Object.entries(PAGES).filter(([slug]) => slug !== 'sponzori').map(([slug, label]) => <option value={slug} selected={slug === page}>{label}</option>)}
           </select>
-        </div>
+        </div>}
         <div class="seg ed-tabs" role="group" aria-label="Prikaz">
           <button type="button" class="on" aria-pressed="true" data-tab="edit"><i class="ti ti-pencil" aria-hidden="true"></i>Uredi</button>
           <button type="button" aria-pressed="false" data-tab="view"><i class="ti ti-eye" aria-hidden="true"></i>Pregled</button>
@@ -95,5 +96,5 @@ const pageUrl = ({ pocetna: '/', sponzori: '/#sponzori', partneri: '/postani-par
   </Modal>
 </Admin>
 
-<script is:inline src="/js/adminsadrzaj.js?v=8" defer data-keep></script>
+<script is:inline src="/js/adminsadrzaj.js?v=9" defer data-keep></script>
 <script is:inline src="/js/adminikone.js?v=2" defer data-keep></script>
