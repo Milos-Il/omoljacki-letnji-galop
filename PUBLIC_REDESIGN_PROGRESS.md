@@ -192,6 +192,8 @@ Kod pročitan čitačem sa ekrana na 13 širina i iz preuzete slike; kopiranje; 
 - **8.3** (`/dashboard/startna-lista`): isti filteri kao Pregled prijava, svaka trka na novoj strani, redosled po broju ili prezimenu (azbučno, ćirilica i latinica zajedno). Telefon se ne štampa.
 - **8.4** (`src/lib/kalendar.ts`, `/kalendar.ics`, `Kalendar.astro`): na odbrojavanju i na strani posle prijave, samo dok je datum unet i nije prošao. Natpis je polje `home_count_cal`.
 
+- **Sponzori u panelu (2026-12-28):** polja `home_sponsors*` su izdvojena iz strane Početna u zasebnu stavku `Sadržaj → Sponzori` (`page: 'sponzori'`). Ključevi i sačuvane vrednosti su isti, a na sajtu odeljak i dalje stoji na početnoj strani.
+
 ## 4. Poznato, rešava se u svojoj fazi
 - Odbrojavanje u panelu (Pregled prijava) i dalje računa po satu računara na kom je otvoren; javno je ispravljeno.
 - GPX za 5 km u produkciji je probni (Mančester). Korisnik ga namerno ostavlja dok traje testiranje; ne uklanjati.

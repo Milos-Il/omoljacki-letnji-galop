@@ -23,7 +23,7 @@ const groups = groupsFor(page);
 const t = (k: string) => text[k] ?? fieldByKey.get(k)?.def ?? '';
 const qrOff = t('signup_qr_show') !== '1';
 const qrIssues = page === 'prijava' ? ipsIssues({ recipient: t('signup_pay_recipient'), account: t('signup_pay_account'), code: t('signup_pay_code'), model: t('signup_pay_model'), ref: t('signup_pay_ref') }) : [];
-const pageUrl = ({ pocetna: '/', partneri: '/postani-partner', opste: '/', greska: '/stranica-koja-ne-postoji' } as Record<string, string>)[page] ?? `/${page}`;
+const pageUrl = ({ pocetna: '/', sponzori: '/#sponzori', partneri: '/postani-partner', opste: '/', greska: '/stranica-koja-ne-postoji' } as Record<string, string>)[page] ?? `/${page}`;
 ---
 
 <Admin title={`Sadržaj: ${PAGES[page]}`} active="sadrzaj">
@@ -95,5 +95,5 @@ const pageUrl = ({ pocetna: '/', partneri: '/postani-partner', opste: '/', gresk
   </Modal>
 </Admin>
 
-<script is:inline src="/js/adminsadrzaj.js?v=7" defer data-keep></script>
+<script is:inline src="/js/adminsadrzaj.js?v=8" defer data-keep></script>
 <script is:inline src="/js/adminikone.js?v=2" defer data-keep></script>

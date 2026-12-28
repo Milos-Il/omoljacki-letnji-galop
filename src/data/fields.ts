@@ -26,6 +26,7 @@ const rows = <T extends Record<string, any>>(a: T[], pick: (x: T) => Record<stri
 
 export const PAGES: Record<string, string> = {
   pocetna: 'Početna',
+  sponzori: 'Sponzori',
   'o-nama': 'O nama',
   trke: 'Trke',
   nagrade: 'Nagrade',
@@ -95,11 +96,11 @@ export const FIELDS: Field[] = [
   { page: 'o-nama', key: 'about_history_title', label: 'Naslov istorije', type: 'text', def: 'Od prvog starta do četvrtog izdanja.' },
   { page: 'o-nama', key: 'about_strip_title', label: 'Naslov trake pri dnu', type: 'text', def: 'Budi deo četvrtog galopa.' },
   // ---- Početna: liste
-  { page: 'pocetna', key: 'home_sponsors_show', label: 'Prikaži odeljak', type: 'toggle', def: '1' },
-  { page: 'pocetna', key: 'home_sponsors_eyebrow', label: 'Mala oznaka', type: 'text', def: 'Sponzori i partneri' },
-  { page: 'pocetna', key: 'home_sponsors_title', label: 'Naslov', type: 'text', def: 'Zajedno gradimo.' },
-  list('pocetna', 'home_sponsors', 'Sponzori i partneri', [{ k: 'name', label: 'Naziv', type: 'text' }, { k: 'logo', label: 'Logo (nije obavezan)', type: 'image' }, { k: 'url', label: 'Adresa sajta (nije obavezna)', type: 'link' }], sponsors.map((n) => ({ name: n, logo: '', url: '' })), 'Dodaj sponzora', 'Ako sponzor ima logo, prikazuje se umesto naziva. Najbolje providan PNG ili JPEG na beloj pozadini.'),
-  { page: 'pocetna', key: 'home_sponsors_btn', label: 'Tekst veze ka stranici Postani partner', type: 'text', def: 'Postani partner' },
+  { page: 'sponzori', key: 'home_sponsors_show', label: 'Prikaži sponzore na početnoj strani', type: 'toggle', def: '1' },
+  { page: 'sponzori', key: 'home_sponsors_eyebrow', label: 'Mala oznaka', type: 'text', def: 'Sponzori i partneri' },
+  { page: 'sponzori', key: 'home_sponsors_title', label: 'Naslov', type: 'text', def: 'Zajedno gradimo.' },
+  list('sponzori', 'home_sponsors', 'Sponzori i partneri', [{ k: 'name', label: 'Naziv', type: 'text' }, { k: 'logo', label: 'Logo (nije obavezan)', type: 'image' }, { k: 'url', label: 'Adresa sajta (nije obavezna)', type: 'link' }], sponsors.map((n) => ({ name: n, logo: '', url: '' })), 'Dodaj sponzora', 'Ako sponzor ima logo, prikazuje se umesto naziva. Najbolje providan PNG ili JPEG na beloj pozadini.'),
+  { page: 'sponzori', key: 'home_sponsors_btn', label: 'Tekst veze ka stranici Postani partner', type: 'text', def: 'Postani partner' },
   { page: 'pocetna', key: 'home_pack_show', label: 'Prikaži odeljak', type: 'toggle', def: '1' },
   { page: 'pocetna', key: 'home_pack_img', label: 'Fotografija startnog paketa', type: 'image', def: '/img/startni-paket.svg', hint: 'Prikazuje se na tabletu i računaru. Na telefonu ostaje samo spisak.' },
   { page: 'pocetna', key: 'home_pack_alt', label: 'Opis fotografije (za čitače ekrana)', type: 'text', def: 'Startni paket: majica, medalja i kesa', blank: true },

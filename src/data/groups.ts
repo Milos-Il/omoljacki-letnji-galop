@@ -2,6 +2,7 @@ import { FIELDS, type Field } from './fields';
 
 // Kako se polja jedne strane grupišu u editoru (Sadržaj). Polje ide u prvu celinu čiji početak ključa odgovara;
 // novo polje koje nigde ne spada završava u celini „Ostalo“, pa se ne može izgubiti.
+// Ključ sa „$“ na kraju znači tačno to polje.
 type Group = { title: string; icon: string; sub: string; keys: string[] };
 const g = (title: string, icon: string, sub: string, ...keys: string[]): Group => ({ title, icon, sub, keys });
 const hero = (prefix: string, sub = 'Naslov, tekst i pozadina') => g('Vrh stranice', 'photo', sub, `${prefix}_hero`);
@@ -12,10 +13,13 @@ const GROUPS: Record<string, Group[]> = {
     g('O trci', 'info-circle', 'Predstavljanje trke i broj prijavljenih', 'home_about', 'home_runners'),
     g('Odbrojavanje', 'clock', 'Naslov i poruke', 'home_count'),
     g('Trke', 'run', 'Naslov iznad trka', 'home_races'),
-    g('Sponzori i partneri', 'heart-handshake', 'Nazivi i logotipi', 'home_sponsors'),
     g('Startni paket', 'gift', 'Fotografija i šta trkači dobijaju', 'home_pack'),
     g('Nagrade', 'trophy', 'Tekst, fotografija i istaknute nagrade', 'home_awards'),
     g('Traka „Jesi li spreman?“', 'flag', 'Naslov i pozadina trake', 'home_strip'),
+  ],
+  sponzori: [
+    g('Spisak sponzora', 'heart-handshake', 'Nazivi, logotipi, adrese i redosled', 'home_sponsors$'),
+    g('Odeljak na početnoj strani', 'home', 'Prikaz, naslov i veza ka stranici Postani partner', 'home_sponsors_'),
   ],
   'o-nama': [
     hero('about'),
@@ -83,7 +87,7 @@ const GROUPS: Record<string, Group[]> = {
 export function groupsFor(page: string): { title: string; icon: string; sub: string; fields: Field[] }[] {
   const left = FIELDS.filter((f) => f.page === page);
   const out = (GROUPS[page] ?? []).map((grp) => {
-    const mine = left.filter((f) => grp.keys.some((k) => f.key.startsWith(k)));
+    const mine = left.filter((f) => grp.keys.some((k) => (k.endsWith('$') ? f.key === k.slice(0, -1) : f.key.startsWith(k))));
     mine.forEach((f) => left.splice(left.indexOf(f), 1));
     return { title: grp.title, icon: grp.icon, sub: grp.sub, fields: mine };
   });

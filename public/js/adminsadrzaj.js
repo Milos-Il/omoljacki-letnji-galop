@@ -44,7 +44,12 @@
   /* „Posle prijave“: nesačuvana polja se šalju samo za prikaz u okviru, pa se izgled vidi pre čuvanja. */
   var after = false, what = ed.querySelector('.ed-what'), hint = ed.querySelector('.ed-hint'), hint0 = hint.textContent, timer;
   function show() {
-    if (!after) { frame.src = ed.getAttribute('data-url'); return; }
+    if (!after) {
+      // Deo strane (npr. /#sponzori) dovodi se u vidno polje samo unutar pregleda; obično sidro bi pomerilo i panel.
+      var u = ed.getAttribute('data-url').split('#');
+      if (u[1]) frame.addEventListener('load', function once() { frame.removeEventListener('load', once); var n = frame.contentDocument && frame.contentDocument.getElementById(u[1]); if (n) frame.contentWindow.scrollTo({ top: n.getBoundingClientRect().top + frame.contentWindow.scrollY - 90, behavior: 'instant' }); });
+      frame.src = u[0]; return;
+    }
     var d = document.createElement('form'); d.method = 'post'; d.action = ed.getAttribute('data-url') + '?pregled=1'; d.target = frame.name; d.hidden = true;
     new FormData(form).forEach(function (v, k) { if (typeof v !== 'string' || k.indexOf('signup_') !== 0) return; var i = document.createElement('textarea'); i.name = k; i.value = v; d.appendChild(i); });
     document.body.appendChild(d); d.submit(); d.remove();
