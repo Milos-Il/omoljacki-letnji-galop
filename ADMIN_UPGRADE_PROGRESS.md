@@ -6,8 +6,8 @@ Tok: faza se završi i testira lokalno, korisnik dobije izveštaj, a na `main` i
 | Faza | Status |
 |---|---|
 | 1. Analiza | Završena, odobrena |
-| 2. Sistem aktivnosti | Završena lokalno, čeka odobrenje za objavu |
-| 3. Obaveštenja (zvonce) | Nije odobrena |
+| 2. Sistem aktivnosti | Objavljena 2026-12-28 (`a3d3eb0`) |
+| 3. Obaveštenja (zvonce) | Završena lokalno, čeka odobrenje za objavu |
 | 4a. Strana Aktivnosti: lista, filteri, detalji | Nije odobrena |
 | 4b. Grafikon i kartice | Nije odobrena |
 | 5. Globalna pretraga | Nije odobrena |
@@ -30,6 +30,13 @@ Tok: faza se završi i testira lokalno, korisnik dobije izveštaj, a na `main` i
 - `src/lib/contentlog.ts`: poredi staro i novo stanje polja, jedan događaj po celini u Sadržaju; sponzori pojedinačno (dodat, izmenjen, uklonjen, redosled).
 - Imena su samo u `person`, `search`, `data.people` i u izmenama sa `p: 1`, pa mogu naknadno da se uklone bez brisanja istorije. Ne beleže se telefon, godine, e-adresa, tekst poruke, lozinke, sadržaj slika i GPX fajla.
 - Nova radnja koja menja podatke mora da pozove `log()`.
+
+## Faza 3: kako radi
+- Uzrok starog problema: „viđeno“ je bilo u `localStorage` jednog pregledača, bez veze sa nalogom i bez provere u pozadini.
+- Tabela `notif_read`: poslednji pročitan broj obaveštenja po korisniku. `src/lib/notify.ts` čita događaje sa `notify = 1` koje je izazvao neko drugi.
+- `/api/admin/obavestenja`: `GET ?v=` vraća 204 dok nema promene, `POST { upto }` označava do prikazanog broja. Nalog je uvek iz sesije; broj ne ide unazad ni preko postojećih.
+- `public/js/adminobavestenja.js`: na otvaranje prvo dovuče najnovije, pa označi tačno prikazano. Tačkica nestaje tek kad server potvrdi; neuspelo označavanje se ponavlja. Provera na 60 s dok je strana vidljiva, uz sve ređe pokušaje posle greške.
+- Veza na dnu vodi na Pregled prijava dok ne postoji strana Aktivnosti (faza 4a).
 
 ## Usput ispravljeno
 - Status prijave se šalje kao željena vrednost (`to`), pa ponovljen zahtev ne vraća staro stanje.

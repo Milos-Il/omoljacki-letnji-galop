@@ -3,6 +3,7 @@ import type { Race } from '../data/site';
 import { ACTIVITY_SCHEMA, CHANGED, log, SYSTEM } from './activity';
 import { hashPassword } from './auth';
 import { VERSIONS, saveVersions } from './images';
+import { NOTIFY_SCHEMA } from './notify';
 import { RESULTS_SCHEMA } from './results';
 import { rsd } from './util';
 
@@ -40,6 +41,8 @@ const SCHEMA = [
   ...RESULTS_SCHEMA,
   // Istorija aktivnosti, vidi activity.ts
   ...ACTIVITY_SCHEMA,
+  // Poslednje pročitano obaveštenje po korisniku, vidi notify.ts
+  ...NOTIFY_SCHEMA,
 ];
 
 // Veličina majice i uplata. paid_at je prazno dok kotizacija nije plaćena; paid_amount pamti kotizaciju u trenutku uplate.

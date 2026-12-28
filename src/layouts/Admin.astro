@@ -2,7 +2,7 @@
 import '../styles/admin.css';
 import UserBar from '../components/admin/UserBar.astro';
 import { PAGES } from '../data/fields';
-import { getActivity, type Activity } from '../lib/admin';
+import { getNotices, type Notices } from '../lib/notify';
 import { homeOf, MIN_PASSWORD } from '../lib/roles';
 
 interface Props {
@@ -50,14 +50,13 @@ const me = Astro.locals.admin;
 const full = me?.role === 'admin';
 const home = me ? homeOf(me.role) : '/dashboard';
 let unread = 0;
-let activity: Activity[] | null = full ? [] : null;
+let notices: Notices | null = null;
 if (!bare && full) {
   try {
     const db = (Astro.locals as any).runtime?.env?.DB;
     if (db) {
-      const r = await db.prepare('SELECT COUNT(*) AS c FROM messages WHERE is_read = 0').first();
-      unread = Number((r as any)?.c ?? 0);
-      activity = await getActivity(db);
+      notices = await getNotices(db, me!.id);
+      unread = notices?.msgs ?? 0;
     }
   } catch {}
 }
@@ -88,7 +87,8 @@ const err = Astro.url.searchParams.get('err');
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css" />
     <script is:inline src="/js/cselect.js?v=2" defer></script>
     <script is:inline src="/js/adminfx.js?v=4" defer></script>
-    <script is:inline src="/js/adminui.js?v=8" defer></script>
+    <script is:inline src="/js/adminui.js?v=9" defer></script>
+    {!bare && full && <script is:inline src="/js/adminobavestenja.js?v=1" defer></script>}
   </head>
   <body class={bare ? '' : full ? 'has-side' : 'has-side solo'}>
     {
@@ -140,7 +140,7 @@ const err = Astro.url.searchParams.get('err');
         </header>
       )
     }
-    {!bare && me && <UserBar username={me.username} role={me.role} activity={activity} />}
+    {!bare && me && <UserBar username={me.username} role={me.role} notices={notices} />}
     {
       bare && (
         <div class="bare-brand">
@@ -257,8 +257,6 @@ const err = Astro.url.searchParams.get('err');
                 // Adresa prati ono što je prikazano (npr. novi album), bez poruke.
                 url.searchParams.delete('msg'); url.searchParams.delete('err');
                 history.replaceState(null, '', url.pathname + url.search + location.hash);
-                var nl = doc.getElementById('nt-list'), ol = document.getElementById('nt-list');
-                if (nl && ol) ol.innerHTML = nl.innerHTML;
                 document.dispatchEvent(new Event('admin:swapped'));
                 if (!nw.querySelector('.warn') && warn) { /* upozorenje je nestalo na serveru */ }
                 doc.querySelectorAll('body > script:not([data-keep])').forEach(function (s) {

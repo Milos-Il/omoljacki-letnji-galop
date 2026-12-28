@@ -32,6 +32,8 @@ export const POST: APIRoute = async ({ request, locals, cookies, redirect, url }
     await db.batch([
       db.prepare('INSERT INTO admin_users (username, password_hash, must_change, role) VALUES (?, ?, 0, ?)').bind(username, await hashPassword(password), role),
       log(db, who, { type: 'user.add', text: `${username} · ${ROLES[role].label}`, obj: ['korisnik', null] }, CHANGED),
+      // Obaveštenja nastala pre otvaranja naloga nisu nova za njega.
+      db.prepare('INSERT OR REPLACE INTO notif_read (user_id, last_id) SELECT id, (SELECT MAX(id) FROM activity) FROM admin_users WHERE username = ?').bind(username),
     ]);
     return back('msg=saved');
   }
@@ -87,6 +89,7 @@ export const POST: APIRoute = async ({ request, locals, cookies, redirect, url }
     const [r] = await db.batch([
       db.prepare("DELETE FROM admin_users WHERE id = ?1 AND EXISTS (SELECT 1 FROM admin_users WHERE role = 'admin' AND id <> ?1)").bind(id),
       log(db, who, { type: 'user.delete', text: old.username, obj: ['korisnik', id] }, CHANGED),
+      db.prepare('DELETE FROM notif_read WHERE user_id = ?1 AND NOT EXISTS (SELECT 1 FROM admin_users WHERE id = ?1)').bind(id),
     ]);
     return back(r.meta.changes ? 'msg=deleted' : 'err=last');
   }

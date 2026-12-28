@@ -150,3 +150,14 @@ export function diff(old: Record<string, any>, now: Record<string, any>, spec: [
     return [{ f, from: v(old[k]), to: v(now[k]), ...(show === 'p' && { p: 1 as const }) }];
   });
 }
+
+/** Strana na kojoj je povezani objekat, ili null kad ga nema. */
+export function hrefOf(type: string | null, id: string | null): string | null {
+  switch (type) {
+    case 'prijava': return `/dashboard/prijava/${id}`;
+    case 'prijave': return '/dashboard';
+    case 'poruka': return `/dashboard/poruke#p${id}`;
+    case 'korisnik': case 'korisnici': return '/dashboard/korisnici';
+    default: return null;
+  }
+}

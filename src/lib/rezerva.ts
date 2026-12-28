@@ -1,5 +1,5 @@
 // Rezervna kopija baze kao SQL fajl, u delovima (velike slike ne staju u jedan zahtev). Vraća se sa: wrangler d1 execute --file.
-const SKIP = new Set(['settings', 'admin_users', 'login_attempts', 'form_hits']); // ključ sesija, lozinke i brojači ne izlaze iz baze
+const SKIP = new Set(['settings', 'admin_users', 'login_attempts', 'form_hits', 'notif_read']); // ključ sesija, lozinke, brojači i pročitanost ne izlaze iz baze
 const BIG: Record<string, number> = { photos: 3, site_images: 3, routes: 5 };
 const PIECE = 20000; // D1 prima najviše 100 KB po naredbi, pa se dug tekst upisuje u nastavcima
 
