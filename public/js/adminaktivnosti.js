@@ -24,7 +24,7 @@
   async function load(u, how) {
     clearTimeout(timer); var my = ++seq; list.classList.add('loading');
     try {
-      var res = await fetch(u, { credentials: 'same-origin' });
+      var res = await fetch(u, { credentials: 'same-origin', headers: { 'X-Deo': 'lista' } });
       if (my !== seq) return;
       if (res.redirected && res.url.indexOf('/login') !== -1) { location.reload(); return; }
       var doc = new DOMParser().parseFromString(await res.text(), 'text/html'), nl = doc.getElementById('ak-list');
@@ -54,7 +54,7 @@
   function cover() {
     var on = ak.classList.contains('open') && !wide.matches;
     document.body.classList.toggle('ak-lock', on);
-    [document.getElementById('ak-main'), document.getElementById('admin-top'), document.getElementById('ubar'), document.querySelector('.bottom-nav'), document.querySelector('.ui-ph')].forEach(function (n) { if (n) n.inert = on; });
+    [document.getElementById('ak-main'), document.getElementById('ak-top-area'), document.getElementById('admin-top'), document.getElementById('ubar'), document.querySelector('.bottom-nav'), document.querySelector('.ui-ph')].forEach(function (n) { if (n) n.inert = on; });
     if (on) { pane.setAttribute('role', 'dialog'); pane.setAttribute('aria-modal', 'true'); } else { pane.removeAttribute('role'); pane.removeAttribute('aria-modal'); }
   }
   function hide() { dseq++; if (!ak.classList.contains('open')) return; ak.classList.remove('open'); pane.hidden = true; pane.textContent = ''; pushed = false; cover(); }
@@ -103,5 +103,11 @@
   /* Poslednja učitana lista, da „nazad“ iz detalja ne učitava ponovo. */
   var _load = load; load = async function (u, how) { var ok = await _load(u, how); if (ok) shown = plain(u); return ok; };
   wide.addEventListener('change', cover);
+  /* Klik na dan u grafikonu: sve aktivnosti tog dana, da se broj u tabeli slaže sa grafikonom. */
+  window.akDay = function (day) {
+    hide(); var u = BASE + '?p=raz&od=' + day + '&do=' + day; setForm(u);
+    load(u, 'push').then(function (ok) { if (ok) ak.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+  };
   shape(); cover(); mark();
+  if (ak.classList.contains('open') && wide.matches && !window.scrollY) ak.scrollIntoView({ block: 'start' }); /* veza ka jednoj aktivnosti: detalji su ispod grafikona */
 })();

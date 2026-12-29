@@ -1,0 +1,41 @@
+---
+/** Vrh strane Aktivnosti: kartice za danas i grafikon „Pregled aktivnosti“ (crta ga adminaktgraf.js). */
+import { dayStats, todayStats, today } from '../../lib/activityview';
+import StatCard from './StatCard.astro';
+
+const db = (Astro.locals as any).runtime.env.DB;
+const [n, d] = await Promise.all([todayStats(db), dayStats(db, new URLSearchParams())]);
+const sum = Object.values(d.days).reduce((s, [a, b]) => [s[0] + a, s[1] + b], [0, 0]);
+---
+
+<div id="ak-top-area">
+  <div class="ak-stats">
+    <StatCard label="Aktivnosti danas" value={n.all} icon="history" />
+    <StatCard label="Nove prijave danas" value={n.reg} icon="user-plus" />
+    <StatCard label="Potvrđene uplate danas" value={n.paid} icon="cash" tone="gold" />
+    <StatCard label="Izmene sajta danas" value={n.site} icon="pencil" tone="blue" />
+  </div>
+
+  <section class="ui-chart card ag" id="ag" aria-labelledby="ag-t" data-json={JSON.stringify(d)}>
+    <header>
+      <h2 id="ag-t"><i class="ti ti-chart-bar" aria-hidden="true"></i>Pregled aktivnosti</h2>
+      <div class="ag-per" role="group" aria-label="Period grafikona">
+        <button type="button" data-p="7" aria-pressed="true">7 dana</button><button type="button" data-p="30" aria-pressed="false">30 dana</button><button type="button" data-p="raz" aria-pressed="false" aria-expanded="false" aria-controls="ag-dates">Period<i class="ti ti-chevron-down" aria-hidden="true"></i></button>
+      </div>
+    </header>
+    <div class="ag-dates ak-dates" id="ag-dates" hidden>
+      <label>od<input type="date" id="ag-od" max={today()} /></label><label>do<input type="date" id="ag-do" max={today()} /></label>
+    </div>
+    <dl class="ag-sum" aria-live="polite">
+      <div><dd id="ag-all">{sum[0] + sum[1]}</dd><dt>Ukupno aktivnosti</dt></div>
+      <div><dd id="ag-reg">{sum[0]}</dd><dt>Nove prijave</dt></div>
+    </dl>
+    <div class="ag-box" id="ag-box"></div>
+    <p class="sr" id="ag-help">Strelicama levo i desno čitaš dan po dan, a tasterom Enter prikazuješ aktivnosti za taj dan u tabeli.</p>
+    <div class="ag-leg" role="group" aria-label="Prikaži na grafikonu">
+      <button type="button" data-s="0" aria-pressed="true"><span class="dot"></span>Prijave takmičara</button>
+      <button type="button" data-s="1" aria-pressed="true"><span class="dot"></span>Ostale aktivnosti</button>
+    </div>
+    <p class="ag-note" id="ag-note" hidden></p>
+  </section>
+</div>

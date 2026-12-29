@@ -8,8 +8,8 @@ Tok: faza se završi i testira lokalno, korisnik dobije izveštaj, a na `main` i
 | 1. Analiza | Završena, odobrena |
 | 2. Sistem aktivnosti | Objavljena 2026-12-28 (`a3d3eb0`) |
 | 3. Obaveštenja (zvonce) | Objavljena (1a61fe1) |
-| 4a. Strana Aktivnosti: lista, filteri, detalji | Završena i testirana lokalno, čeka odobrenje za objavu |
-| 4b. Grafikon i kartice | Nije odobrena |
+| 4a. Strana Aktivnosti: lista, filteri, detalji | Objavljena 2026-12-29 (`69a3de5`) |
+| 4b. Grafikon i kartice | Završena i testirana lokalno, čeka odobrenje za objavu |
 | 5. Globalna pretraga | Nije odobrena |
 | 6. Završno testiranje | Nije odobrena |
 
@@ -44,6 +44,12 @@ Tok: faza se završi i testira lokalno, korisnik dobije izveštaj, a na `main` i
 - Prijave takmičara prikazuju podatke iz trenutka prijave; „Sada:“ i „Prijava sada“ dolaze iz tabele prijava.
 - `/api/admin/aktivnosti-izvoz`: CSV sa istim filterima, najviše 10000 redova; izvoz se beleži.
 - Veza „Otvori sadržaj“ nosi `?polje=KLJUČ`; strana se već otvara, a skok na samo polje dolazi u fazi 5.
+
+## Faza 4b: kako radi
+- `ActivityOverview.astro` je iznad liste: četiri kartice za danas (`todayStats`) i grafikon (`dayStats`). Zamena liste (`X-Deo: lista`) ih ne računa ponovo.
+- `/api/admin/aktivnosti-pregled?p=7|30|raz&od=&do=` vraća zbir po beogradskom danu, najviše 3 godine; zbirovi, oblačić i crtež koriste isti odgovor. Dani pre `start` (prvi zapis) nisu nula, nego „Nema evidencije“.
+- `public/js/adminaktgraf.js`: do 7 dana stubići, duže linije. Klik na dan (na telefonu dugme „Prikaži aktivnosti“) poziva `akDay()`, koji poništava ostale filtere da se broj slaže. Period se pamti u `sessionStorage`.
+- Uplate na kartici se broje po takmičaru, ostalo po događaju. „Izmene sajta“ su Sadržaj, Sponzori, Trka, Galerija i Rezultati.
 
 ## Usput ispravljeno
 - Status prijave se šalje kao željena vrednost (`to`), pa ponovljen zahtev ne vraća staro stanje.

@@ -1,5 +1,6 @@
 ---
 import ActivityDetail from '../../../components/admin/ActivityDetail.astro';
+import ActivityOverview from '../../../components/admin/ActivityOverview.astro';
 import EmptyState from '../../../components/admin/EmptyState.astro';
 import PageHeader from '../../../components/admin/PageHeader.astro';
 import Admin from '../../../layouts/Admin.astro';
@@ -12,6 +13,7 @@ const qs = Astro.url.searchParams;
 const f = readFilters(qs);
 const opt = db ? await filterOptions(db) : { users: [], races: [], cats: [] };
 const { rows, total, page, pages } = db ? await listActivity(db, f, Number(qs.get('strana')) || 1) : { rows: [], total: 0, page: 1, pages: 1 };
+const part = Astro.request.headers.get('X-Deo') === 'lista'; // zamena liste ne računa ponovo kartice i grafikon
 const sel = Number(qs.get('a')) || 0;
 
 /** Adresa sa trenutnim filterima i izmenama; prazno izbacuje parametar. */
@@ -45,6 +47,8 @@ const first = total ? (page - 1) * 25 + 1 : 0;
 <Admin title="Aktivnosti" active="aktivnosti">
   <PageHeader title="Aktivnosti" subtitle="Istorija promena i događaja" icon="history" />
   {!db && <div class="msg err">Baza nije povezana.</div>}
+
+  {db && !part && <ActivityOverview />}
 
   <div class={`ak${sel ? ' open' : ''}`} id="ak">
     <div class="ak-main" id="ak-main">
@@ -131,4 +135,5 @@ const first = total ? (page - 1) * 25 + 1 : 0;
   </div>
 </Admin>
 
-<script is:inline src="/js/adminaktivnosti.js?v=1" defer data-keep></script>
+<script is:inline src="/js/adminaktivnosti.js?v=2" defer data-keep></script>
+<script is:inline src="/js/adminaktgraf.js?v=1" defer data-keep></script>

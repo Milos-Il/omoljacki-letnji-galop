@@ -136,3 +136,26 @@ export const exact = (at: string) => { const [d, t] = toLocal(at).split(' '), [y
 /** Poslednje aktivnosti za karticu na Pregledu prijava. */
 export const latest = async (db: any, n = 5): Promise<Row[]> =>
   (await db.prepare(`SELECT ${COLS}, a.data FROM activity a WHERE a.type NOT IN ('sys.export', 'sys.history', 'sys.backup') ORDER BY a.id DESC LIMIT ?`).bind(n).all()).results;
+
+export type DayStats = { from: string; to: string; start: string; days: Record<string, [reg: number, other: number]> };
+/** Broj aktivnosti po danima za grafikon. Dani se zbrajaju u bazi; `start` je prvi zabeležen dan, pre njega podataka nema. */
+export async function dayStats(db: any, qs: URLSearchParams): Promise<DayStats> {
+  const t = today(), clip = (d: string) => (d > t ? t : d);
+  let to = t, from = addDays(t, qs.get('p') === '30' ? -29 : -6);
+  if (qs.get('p') === 'raz') {
+    const a = realDay(qs.get('od') ?? ''), b = realDay(qs.get('do') ?? '');
+    if (a || b) { from = clip(a || b); to = clip(b || t); if (from > to) [from, to] = [to, from]; }
+    if (from < addDays(to, -1095)) from = addDays(to, -1095);
+  }
+  const [s, r] = await db.batch([
+    db.prepare('SELECT MIN(day) AS d FROM activity'),
+    db.prepare("SELECT day, SUM(type = 'reg.new') AS reg, COUNT(*) AS n FROM activity WHERE day BETWEEN ? AND ? GROUP BY day").bind(from, to),
+  ]);
+  return { from, to, start: s.results[0]?.d ?? t, days: Object.fromEntries(r.results.map((x: any) => [x.day, [x.reg, x.n - x.reg]])) };
+}
+/** Kartice: šta se desilo danas. Uplate se broje po takmičaru, ostalo po događaju. */
+export async function todayStats(db: any): Promise<{ all: number; reg: number; paid: number; site: number }> {
+  const r = await db.prepare(`SELECT COUNT(*) AS "all", COALESCE(SUM(type = 'reg.new'), 0) AS reg, COALESCE(SUM(CASE WHEN type = 'pay.on' THEN n END), 0) AS paid,
+    COALESCE(SUM(cat IN ('sadrzaj', 'sponzori', 'trke', 'galerija', 'rezultati')), 0) AS site FROM activity WHERE day = ?`).bind(today()).first();
+  return r;
+}
