@@ -1,0 +1,19 @@
+---
+/** Prozor globalne pretrage (ponašanje: /js/adminpretraga.js). Otvara ga svako dugme sa data-search i Ctrl/Cmd+K. */
+---
+
+<dialog class="gs" id="gs" aria-label="Pretraga panela">
+  <div class="gs-h">
+    <button type="button" class="gs-x" data-gs-close aria-label="Zatvori pretragu"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
+    <div class="gs-f">
+      <i class="ti ti-search" aria-hidden="true"></i>
+      <input type="text" id="gs-q" placeholder="Pretraži panel…" aria-label="Pretraži panel" role="combobox" aria-expanded="false" aria-controls="gs-list" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="80" />
+      <button type="button" class="gs-c" aria-label="Obriši pretragu" hidden><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>
+  </div>
+  <div class="gs-b" id="gs-b">
+    <p class="gs-m" id="gs-m" role="status"></p>
+    <div id="gs-list" role="listbox" aria-label="Rezultati pretrage"></div>
+  </div>
+  <div class="gs-k" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd>Kretanje</span><span><kbd>Enter</kbd>Otvori</span><span><kbd>Esc</kbd>Zatvori</span></div>
+</dialog>

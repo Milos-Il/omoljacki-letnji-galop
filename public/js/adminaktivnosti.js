@@ -92,7 +92,7 @@
       e.preventDefault(); hide(); setForm(a.href); load(plain(a.href), 'push').then(function (ok) { if (ok && a.closest('.ak-pg')) document.getElementById('ak-list').scrollIntoView({ block: 'start' }); });
     }
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ak.classList.contains('open') && !document.querySelector('[data-pop][aria-expanded="true"], .cs-open')) close(); }, true); /* pre ostalih, da jedan Escape zatvori samo jedno */
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !document.querySelector('dialog[open]') && ak.classList.contains('open') && !document.querySelector('[data-pop][aria-expanded="true"], .cs-open')) close(); }, true); /* pre ostalih, da jedan Escape zatvori samo jedno */
   var shown = plain(location.href);
   window.addEventListener('popstate', async function () {
     var u = plain(location.href), id = here().searchParams.get('a'), was = ak.classList.contains('open') && pane.querySelector('h2') ? from : null;

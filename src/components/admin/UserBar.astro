@@ -11,6 +11,7 @@ const json = JSON.stringify(notices).replace(/</g, '\u003c');
 ---
 
 <div class="ubar" id="ubar">
+  <button type="button" class="ub-s" data-search aria-haspopup="dialog" aria-label="Pretraži panel"><i class="ti ti-search" aria-hidden="true"></i></button>
   {notices && (
     <div class="ub">
       <button type="button" class="ub-bell" data-pop="nt" aria-expanded="false" aria-controls="nt" aria-label={`Obaveštenja${isNew ? ', ima novih' : ''}`}>

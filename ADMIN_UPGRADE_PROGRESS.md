@@ -9,8 +9,8 @@ Tok: faza se završi i testira lokalno, korisnik dobije izveštaj, a na `main` i
 | 2. Sistem aktivnosti | Objavljena 2026-12-28 (`a3d3eb0`) |
 | 3. Obaveštenja (zvonce) | Objavljena (1a61fe1) |
 | 4a. Strana Aktivnosti: lista, filteri, detalji | Objavljena 2026-12-29 (`69a3de5`) |
-| 4b. Grafikon i kartice | Završena i testirana lokalno, čeka odobrenje za objavu |
-| 5. Globalna pretraga | Nije odobrena |
+| 4b. Grafikon i kartice | Objavljena 2026-12-29 (`62f0563`) |
+| 5. Globalna pretraga | Završena i testirana lokalno, čeka odobrenje za objavu |
 | 6. Završno testiranje | Nije odobrena |
 
 ## Odluke korisnika
@@ -43,13 +43,20 @@ Tok: faza se završi i testira lokalno, korisnik dobije izveštaj, a na `main` i
 - `public/js/adminaktivnosti.js` menja listu i detalje bez osvežavanja. Od 1240 px detalji su desno pored tabele, ispod toga preko celog ekrana. `/dashboard/aktivnosti/ID` vraća samo detalje (zaglavlje `X-Deo`), inače preusmerava na stranu.
 - Prijave takmičara prikazuju podatke iz trenutka prijave; „Sada:“ i „Prijava sada“ dolaze iz tabele prijava.
 - `/api/admin/aktivnosti-izvoz`: CSV sa istim filterima, najviše 10000 redova; izvoz se beleži.
-- Veza „Otvori sadržaj“ nosi `?polje=KLJUČ`; strana se već otvara, a skok na samo polje dolazi u fazi 5.
+- Veza „Otvori sadržaj“ nosi `?polje=KLJUČ` (vidi fazu 5).
 
 ## Faza 4b: kako radi
 - `ActivityOverview.astro` je iznad liste: četiri kartice za danas (`todayStats`) i grafikon (`dayStats`). Zamena liste (`X-Deo: lista`) ih ne računa ponovo.
 - `/api/admin/aktivnosti-pregled?p=7|30|raz&od=&do=` vraća zbir po beogradskom danu, najviše 3 godine; zbirovi, oblačić i crtež koriste isti odgovor. Dani pre `start` (prvi zapis) nisu nula, nego „Nema evidencije“.
 - `public/js/adminaktgraf.js`: do 7 dana stubići, duže linije. Klik na dan (na telefonu dugme „Prikaži aktivnosti“) poziva `akDay()`, koji poništava ostale filtere da se broj slaže. Period se pamti u `sessionStorage`.
 - Uplate na kartici se broje po takmičaru, ostalo po događaju. „Izmene sajta“ su Sadržaj, Sponzori, Trka, Galerija i Rezultati.
+
+## Faza 5: kako radi
+- `src/lib/searchindex.ts` pravi spisak iz stvarnog stanja (`fields.ts`, `groups.ts` i baza), prema ulozi. Novo polje u `fields.ts` ulazi samo. Nova strana ili odeljak van Sadržaja dodaje se u `ADMIN`.
+- Ne ulaze: prijave, poruke, korisnička imena, imena iz rezultata, iznosi i podaci o računu (naziv tog polja se nalazi, vrednost ne).
+- `/api/admin/pretraga` ne prima pojam; upoređivanje radi `public/js/adminpretraga.js` u pregledaču, pa se pretrage nigde ne beleže. Spisak se dovlači pri svakom otvaranju prozora.
+- Fotograf ima dozvolu za tu rutu, ali dobija samo Galeriju i albume.
+- Direktne veze: `?polje=KLJUČ` (Sadržaj), uz `&celina=1` za ceo odeljak ili `&stavka=N` za stavku liste; na ostalim stranama `?polje=ID_ELEMENTA`. `reveal()` otvara celine i prozore, skroluje i ističe. Polje na istoj strani otvara se bez učitavanja, da nesačuvane izmene ostanu.
 
 ## Usput ispravljeno
 - Status prijave se šalje kao željena vrednost (`to`), pa ponovljen zahtev ne vraća staro stanje.

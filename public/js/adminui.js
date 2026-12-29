@@ -181,6 +181,7 @@
     var b = e.target.closest && e.target.closest('.sec-h button');
     if (b && phone.matches) { var s = b.closest('.sec'); secSet(s, s.classList.contains('closed'), true); }
   });
+  window.adminSecOpen = function (s) { if (s.querySelector('.sec-h button')) secSet(s, true, true); };
   secInit(); secHash();
   phone.addEventListener('change', secInit);
   document.addEventListener('admin:swapped', secInit);

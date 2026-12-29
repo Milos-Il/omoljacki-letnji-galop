@@ -49,7 +49,7 @@ if (db) {
       </div>
       <div class={`reg-open ${ev?.registration_open ? 'is-on' : ''}`}>
         <span class="st"><i class={`ti ti-${ev?.registration_open ? 'lock-open' : 'lock'}`} aria-hidden="true"></i>{ev?.registration_open ? 'Prijave su otvorene' : 'Prijave su zatvorene'}</span>
-        <label class="switch"><input type="checkbox" name="registration_open" checked={!!ev?.registration_open} /><span>Otvori prijave na sajtu (dugme „Prijavi se“)</span></label>
+        <label class="switch"><input type="checkbox" id="ev-open" name="registration_open" checked={!!ev?.registration_open} /><span>Otvori prijave na sajtu (dugme „Prijavi se“)</span></label>
       </div>
       <div class="form-end"><button type="submit" class="btn gold"><i class="ti ti-check" aria-hidden="true"></i>Sačuvaj</button></div>
     </form>

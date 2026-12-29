@@ -1,5 +1,6 @@
 ---
 import '../styles/admin.css';
+import Search from '../components/admin/Search.astro';
 import UserBar from '../components/admin/UserBar.astro';
 import { PAGES } from '../data/fields';
 import { getNotices, type Notices } from '../lib/notify';
@@ -87,7 +88,8 @@ const err = Astro.url.searchParams.get('err');
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css" />
     <script is:inline src="/js/cselect.js?v=2" defer></script>
     <script is:inline src="/js/adminfx.js?v=4" defer></script>
-    <script is:inline src="/js/adminui.js?v=9" defer></script>
+    <script is:inline src="/js/adminui.js?v=10" defer></script>
+    {!bare && <script is:inline src="/js/adminpretraga.js?v=1" defer></script>}
     {!bare && full && <script is:inline src="/js/adminobavestenja.js?v=1" defer></script>}
   </head>
   <body class={bare ? '' : full ? 'has-side' : 'has-side solo'}>
@@ -102,6 +104,7 @@ const err = Astro.url.searchParams.get('err');
             <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="admin-nav" aria-label="Otvori meni">
               <span></span><span></span><span></span>
             </button>
+            <button type="button" class="nav-s" data-search aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"><i class="ti ti-search" aria-hidden="true"></i><span>Pretraži panel…</span><kbd aria-hidden="true">Ctrl K</kbd></button>
             <nav id="admin-nav" aria-label="Glavni meni">
               <div class="nav-head">
                 <span>Meni</span>
@@ -195,6 +198,7 @@ const err = Astro.url.searchParams.get('err');
         window.matchMedia('(min-width: 821px)').addEventListener('change', function () { setOpen(false); });
       })();
     </script>
+    {!bare && <Search />}
     {!bare && <div id="toast" class="toast" role="status" aria-live="polite" hidden />}
     <script is:inline data-keep define:vars={{ msgs, errs }}>
       (function () {

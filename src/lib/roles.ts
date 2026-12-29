@@ -10,8 +10,8 @@ export const isRole = (v: string): v is Role => v === 'admin' || v === 'foto';
 /** Početna strana panela za ulogu. */
 export const homeOf = (role: Role) => (role === 'foto' ? '/dashboard/galerija' : '/dashboard');
 
-// Fotograf: dozvoljene su samo navedene rute, sve ostalo (i sve što se kasnije doda) je zatvoreno.
-const FOTO = new Set(['/dashboard/galerija', '/api/admin/album', '/api/admin/foto', '/api/admin/logout']);
+// Fotograf (pretraga mu vraća samo Galeriju, vidi searchindex.ts): dozvoljene su samo navedene rute, sve ostalo (i sve što se kasnije doda) je zatvoreno.
+const FOTO = new Set(['/dashboard/galerija', '/api/admin/album', '/api/admin/foto', '/api/admin/logout', '/api/admin/pretraga']);
 export const canOpen = (role: Role, route: string) => role === 'admin' || (role === 'foto' && FOTO.has(route));
 
 /** Najmanja dužina nove lozinke. Postojeće kraće lozinke rade dok se ne promene. */
