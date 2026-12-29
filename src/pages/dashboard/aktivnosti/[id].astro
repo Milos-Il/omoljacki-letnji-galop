@@ -1,0 +1,9 @@
+---
+// Samo sadržaj panela sa detaljima, za učitavanje bez osvežavanja strane. Otvorena direktno vodi na celu stranu.
+import ActivityDetail from '../../../components/admin/ActivityDetail.astro';
+export const partial = true;
+const id = Number(Astro.params.id);
+if (!Number.isInteger(id) || id < 1) return new Response('Nije pronađeno', { status: 404 });
+if (Astro.request.headers.get('X-Deo') !== '1') return Astro.redirect(`/dashboard/aktivnosti?a=${id}`);
+---
+<ActivityDetail id={id} close="/dashboard/aktivnosti" />

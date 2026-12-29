@@ -1,3 +1,5 @@
+import { TYPES, type ActType } from './activity';
+import { latest } from './activityview';
 import { shirtSizes } from './content';
 import { raceColor } from './palette';
 import { toLocal } from './util';
@@ -98,14 +100,7 @@ export async function getOverview(db: any) {
   const unpaid = by('due');
   const waived = by('waived'); // ne ulaze ni u uplaćeno ni u očekivano
   const sum = (a: any[]) => a.reduce((s, r) => s + (fee.get(r.distance_id) ?? 0), 0);
-  const name = (r: any) => `${r.first_name} ${r.last_name}`;
-  const activity = [
-    ...regs.map((r) => ({ kind: 'reg' as const, at: r.created_at as string, text: `${name(r)} (${r.distance_name})` })),
-    ...paid.map((r) => ({ kind: 'pay' as const, at: r.paid_at as string, text: name(r) })),
-  ]
-    .sort((a, b) => (a.at < b.at ? 1 : -1))
-    .slice(0, 5)
-    .map((a) => ({ ...a, ago: ago(a.at) }));
+  const activity = (await latest(db)).map((a) => ({ id: a.id, icon: TYPES[a.type as ActType]?.[2] ?? 'point', title: a.title, text: [a.person, a.text].filter(Boolean).join(' · '), ago: ago(a.at.slice(0, 19)) }));
 
   return {
     total: regs.length,

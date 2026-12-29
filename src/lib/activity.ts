@@ -79,6 +79,7 @@ export const TYPES = {
   'auth.blocked': ['sistem', 'Blokirani pokušaji prijave na panel', 'shield-lock', 1],
   'sys.backup': ['sistem', 'Preuzeta rezervna kopija baze', 'database-export'],
   'sys.export': ['sistem', 'Izvezena lista prijava', 'download'],
+  'sys.history': ['sistem', 'Izvezena istorija aktivnosti', 'download'],
   'sys.bibs': ['sistem', 'Automatski dodeljeni startni brojevi', 'hash'],
   'sys.init': ['sistem', 'Napravljen početni nalog', 'user-shield'],
 } as const satisfies Record<string, readonly [Cat, string, string, 1?]>;

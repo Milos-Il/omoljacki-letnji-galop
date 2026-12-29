@@ -20,7 +20,7 @@ const json = JSON.stringify(notices).replace(/</g, '\u003c');
         <div class="nt-h"><h2 id="nt-h">Obaveštenja</h2><button type="button" class="nt-x" aria-label="Zatvori obaveštenja"><i class="ti ti-x" aria-hidden="true"></i></button></div>
         <p class="nt-note" id="nt-note" role="status" hidden>Nema veze sa serverom. Obaveštenja nisu označena kao pročitana.</p>
         <ul id="nt-list" tabindex="-1"></ul>
-        <a href="/dashboard" class="ub-all">Pregled prijava<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+        <a href="/dashboard/aktivnosti" class="ub-all">Prikaži sve aktivnosti<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
       </div>
       <script is:inline type="application/json" id="nt-data" set:html={json} />
     </div>

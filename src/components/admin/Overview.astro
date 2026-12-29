@@ -60,11 +60,10 @@ const female = o.total - o.male;
 
   <div class="ov-row half">
     <ChartCard title="Poslednje aktivnosti" icon="bolt">
+      <a slot="actions" class="ov-link" href="/dashboard/aktivnosti">Prikaži sve aktivnosti</a>
       {o.activity.length ? (
         <ul class="ov-act">
-          {o.activity.map((a) => (
-            <li><i class={`ti ti-${a.kind === 'pay' ? 'cash' : 'user-plus'}`} aria-hidden="true"></i><span><b>{a.kind === 'pay' ? 'Evidentirana uplata' : 'Nova prijava'}</b> – {a.text}</span><time>{a.ago}</time></li>
-          ))}
+          {o.activity.map((a) => <li><a href={`/dashboard/aktivnosti?a=${a.id}`}><i class={`ti ti-${a.icon}`} aria-hidden="true"></i><span><b>{a.title}</b>{a.text && ` – ${a.text}`}</span><time>{a.ago}</time></a></li>)}
         </ul>
       ) : <EmptyState icon="bolt" title="Još nema aktivnosti" />}
     </ChartCard>

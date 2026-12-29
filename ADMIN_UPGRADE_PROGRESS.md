@@ -7,8 +7,8 @@ Tok: faza se završi i testira lokalno, korisnik dobije izveštaj, a na `main` i
 |---|---|
 | 1. Analiza | Završena, odobrena |
 | 2. Sistem aktivnosti | Objavljena 2026-12-28 (`a3d3eb0`) |
-| 3. Obaveštenja (zvonce) | Završena lokalno, čeka odobrenje za objavu |
-| 4a. Strana Aktivnosti: lista, filteri, detalji | Nije odobrena |
+| 3. Obaveštenja (zvonce) | Objavljena (1a61fe1) |
+| 4a. Strana Aktivnosti: lista, filteri, detalji | Završena i testirana lokalno, čeka odobrenje za objavu |
 | 4b. Grafikon i kartice | Nije odobrena |
 | 5. Globalna pretraga | Nije odobrena |
 | 6. Završno testiranje | Nije odobrena |
@@ -36,7 +36,14 @@ Tok: faza se završi i testira lokalno, korisnik dobije izveštaj, a na `main` i
 - Tabela `notif_read`: poslednji pročitan broj obaveštenja po korisniku. `src/lib/notify.ts` čita događaje sa `notify = 1` koje je izazvao neko drugi.
 - `/api/admin/obavestenja`: `GET ?v=` vraća 204 dok nema promene, `POST { upto }` označava do prikazanog broja. Nalog je uvek iz sesije; broj ne ide unazad ni preko postojećih.
 - `public/js/adminobavestenja.js`: na otvaranje prvo dovuče najnovije, pa označi tačno prikazano. Tačkica nestaje tek kad server potvrdi; neuspelo označavanje se ponavlja. Provera na 60 s dok je strana vidljiva, uz sve ređe pokušaje posle greške.
-- Veza na dnu vodi na Pregled prijava dok ne postoji strana Aktivnosti (faza 4a).
+- Veza na dnu vodi na stranu Aktivnosti (od faze 4a).
+
+## Faza 4a: kako radi
+- `/dashboard/aktivnosti` (samo administrator). Filteri, strana (25 po strani) i otvorena aktivnost (`a`) su u adresi, a pretraga, filteri i strane rade na serveru: `src/lib/activityview.ts`.
+- `public/js/adminaktivnosti.js` menja listu i detalje bez osvežavanja. Od 1240 px detalji su desno pored tabele, ispod toga preko celog ekrana. `/dashboard/aktivnosti/ID` vraća samo detalje (zaglavlje `X-Deo`), inače preusmerava na stranu.
+- Prijave takmičara prikazuju podatke iz trenutka prijave; „Sada:“ i „Prijava sada“ dolaze iz tabele prijava.
+- `/api/admin/aktivnosti-izvoz`: CSV sa istim filterima, najviše 10000 redova; izvoz se beleži.
+- Veza „Otvori sadržaj“ nosi `?polje=KLJUČ`; strana se već otvara, a skok na samo polje dolazi u fazi 5.
 
 ## Usput ispravljeno
 - Status prijave se šalje kao željena vrednost (`to`), pa ponovljen zahtev ne vraća staro stanje.

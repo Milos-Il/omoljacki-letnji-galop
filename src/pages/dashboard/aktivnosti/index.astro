@@ -1,0 +1,134 @@
+---
+import ActivityDetail from '../../../components/admin/ActivityDetail.astro';
+import EmptyState from '../../../components/admin/EmptyState.astro';
+import PageHeader from '../../../components/admin/PageHeader.astro';
+import Admin from '../../../layouts/Admin.astro';
+import { CATS, SOURCES, TYPES, type ActType, type Source } from '../../../lib/activity';
+import { actorOf, dataOf, filterOptions, listActivity, PERIODS, range, readFilters, sinceThen, SOURCE_ICON, TABS, TAG, today, type RegRow, type Tab } from '../../../lib/activityview';
+import { fmtBib, formatLocal, srPlural } from '../../../lib/util';
+
+const db = (Astro.locals as any).runtime?.env?.DB;
+const qs = Astro.url.searchParams;
+const f = readFilters(qs);
+const opt = db ? await filterOptions(db) : { users: [], races: [], cats: [] };
+const { rows, total, page, pages } = db ? await listActivity(db, f, Number(qs.get('strana')) || 1) : { rows: [], total: 0, page: 1, pages: 1 };
+const sel = Number(qs.get('a')) || 0;
+
+/** Adresa sa trenutnim filterima i izmenama; prazno izbacuje parametar. */
+const link = (o: Record<string, string | number>) => {
+  const p = new URLSearchParams();
+  for (const [k, v] of Object.entries({ ...f, tab: f.tab === 'sve' ? '' : f.tab, red: f.red === 'staro' ? 'staro' : '', strana: page > 1 ? page : '', ...o })) if (v !== '') p.set(k, String(v));
+  return `/dashboard/aktivnosti${[...p].length ? `?${p}` : ''}`;
+};
+const dm = (d: string) => { const [y, m, x] = d.split('-').map(Number); return `${x}.${m}.${y}.`; };
+const [from, to] = range(f);
+const reg = f.tab === 'prijave';
+const icons: Record<Tab, string> = { sve: 'history', prijave: 'user-plus', uplate: 'cash', sadrzaj: 'pencil' };
+
+// Aktivni filteri kao oznake koje se jednim klikom sklanjaju
+const chips: [string, Record<string, string>][] = [
+  ...(f.q ? [[`„${f.q}“`, { q: '' }] as any] : []),
+  ...(f.p && (f.p !== 'raz' || from || to) ? [[f.p !== 'raz' ? PERIODS[f.p] : from && to ? (from === to ? dm(from) : `${dm(from)} – ${dm(to)}`) : from ? `od ${dm(from)}` : `do ${dm(to)}`, { p: '', od: '', do: '' }] as any] : []),
+  ...(f.tip ? [[CATS[f.tip as keyof typeof CATS], { tip: '' }] as any] : []),
+  ...(f.ko ? [[opt.users.find((u) => String(u.id) === f.ko)?.username ?? 'Nepoznat korisnik', { ko: '' }] as any] : []),
+  ...(f.izvor ? [[SOURCES[f.izvor as Source], { izvor: '' }] as any] : []),
+  ...(f.trka ? [[opt.races.find((r) => String(r.id) === f.trka)?.name ?? 'Obrisana trka', { trka: '' }] as any] : []),
+  ...(f.kat ? [[`Kategorija: ${f.kat}`, { kat: '' }] as any] : []),
+];
+const none = { q: '', p: '', od: '', do: '', tip: '', ko: '', izvor: '', trka: '', kat: '', strana: '' };
+const more = f.trka || f.kat || f.red === 'staro';
+const nums = Array.from({ length: pages }, (_, i) => i + 1).filter((p) => p === 1 || p === pages || Math.abs(p - page) <= 1);
+const exp = link({ strana: '' }).replace('/dashboard/aktivnosti', '/api/admin/aktivnosti-izvoz');
+const first = total ? (page - 1) * 25 + 1 : 0;
+---
+
+<Admin title="Aktivnosti" active="aktivnosti">
+  <PageHeader title="Aktivnosti" subtitle="Istorija promena i događaja" icon="history" />
+  {!db && <div class="msg err">Baza nije povezana.</div>}
+
+  <div class={`ak${sel ? ' open' : ''}`} id="ak">
+    <div class="ak-main" id="ak-main">
+      <nav class="ak-tabs" id="ak-tabs" aria-label="Brzi prikaz">
+        {(Object.keys(TABS) as Tab[]).map((t) => <a href={link({ tab: t === 'sve' ? '' : t, tip: '', strana: '' })} class={t === f.tab ? 'on' : ''} aria-current={t === f.tab ? 'page' : undefined}><i class={`ti ti-${icons[t]}`} aria-hidden="true"></i>{TABS[t]}</a>)}
+      </nav>
+
+      <form method="get" class={`filters ak-f${more ? ' more' : ''}`} id="ak-f" data-tab={f.tab} autocomplete="off" role="search" aria-label="Pretraga i filteri aktivnosti">
+        <input type="hidden" name="tab" value={f.tab === 'sve' ? '' : f.tab} />
+        <input type="search" name="q" value={f.q} maxlength="60" placeholder={reg ? 'Ime ili startni broj' : 'Pretraži aktivnosti…'} aria-label="Pretraga" />
+        <select name="p" aria-label="Period"><option value="">Ceo period</option>{Object.entries(PERIODS).map(([k, v]) => <option value={k} selected={f.p === k}>{v}</option>)}</select>
+        <span class="ak-dates" hidden={f.p !== 'raz'}>
+          <label>od<input type="date" name="od" value={f.od} max={today()} /></label><label>do<input type="date" name="do" value={f.do} max={today()} /></label>
+        </span>
+        <span class="only-all"><select name="tip" aria-label="Tip aktivnosti"><option value="">Sve vrste</option>{Object.entries(CATS).map(([k, v]) => <option value={k} selected={f.tip === k}>{v}</option>)}</select></span>
+        <span class="xm"><select name="ko" aria-label="Korisnik"><option value="">Svi korisnici</option>{opt.users.map((u) => <option value={u.id} selected={f.ko === String(u.id)}>{u.username}</option>)}</select></span>
+        <span class="xm"><select name="izvor" aria-label="Izvor"><option value="">Svi izvori</option>{Object.entries(SOURCES).map(([k, v]) => <option value={k} selected={f.izvor === k}>{v}</option>)}</select></span>
+        <span class="xx"><select name="trka" aria-label="Trka"><option value="">Sve trke</option>{opt.races.map((r) => <option value={r.id} selected={f.trka === String(r.id)}>{r.name}</option>)}</select></span>
+        <span class="xx"><select name="kat" aria-label="Kategorija takmičara"><option value="">Sve kategorije</option>{opt.cats.map((c) => <option value={c} selected={f.kat === c}>{c}</option>)}</select></span>
+        <span class="xx"><select name="red" aria-label="Redosled"><option value="">Najnovije prvo</option><option value="staro" selected={f.red === 'staro'}>Najstarije prvo</option></select></span>
+        <button type="button" class="btn ak-more" aria-expanded={more ? 'true' : 'false'}><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i>Još filtera</button>
+        <noscript><button type="submit" class="btn dark">Prikaži</button></noscript>
+      </form>
+
+      <div id="ak-list" class="ak-list">
+        <div class="ak-top">
+          <p role="status">{total ? `Prikazano ${first}–${first + rows.length - 1} od ${total}` : 'Nema aktivnosti'}</p>
+          {chips.length > 0 && <div class="ak-chips">{chips.map(([t, o]) => <a href={link({ ...o, strana: '' })} aria-label={`Skloni filter: ${t}`}>{t}<i class="ti ti-x" aria-hidden="true"></i></a>)}<a class="all" href={link(none)}>Poništi filtere</a></div>}
+          {total > 0 && <a class="btn sm ak-csv" href={exp} download><i class="ti ti-download" aria-hidden="true"></i>Izvezi CSV</a>}
+        </div>
+        {reg && total > 0 && <p class="hint ak-note">Podaci su iz trenutka prijave. Ako se nešto kasnije promenilo, novo stanje piše ispod imena.</p>}
+
+        {total === 0 ? (
+          <section class="card"><EmptyState icon="history" title={chips.length || f.tab !== 'sve' ? 'Nema aktivnosti za izabrane filtere' : 'Još nema aktivnosti'} text={chips.length ? 'Promeni ili poništi filtere.' : 'Istorija počinje od uvođenja evidencije. Raniji događaji nisu zabeleženi.'} /></section>
+        ) : (
+          <div class="tbl-wrap">
+            <table class={`akt${reg ? ' reg' : ''}`}>
+              <thead><tr>
+                <th aria-sort={f.red === 'staro' ? 'ascending' : 'descending'}><a href={link({ red: f.red === 'staro' ? '' : 'staro', strana: '' })} title="Promeni redosled">Datum i vreme<i class={`ti ti-arrow-${f.red === 'staro' ? 'up' : 'down'}`} aria-hidden="true"></i></a></th>
+                {reg ? <><th>Takmičar</th><th>Broj</th><th>Trka</th><th>Kategorija</th><th>Izvor</th><th>Prijava</th></> : <><th>Aktivnost</th><th>Korisnik</th><th>Izvor</th><th>Detalji</th></>}
+              </tr></thead>
+              <tbody>
+                {rows.map((r) => {
+                  const src = <span class={`ak-src s-${r.source}`}><i class={`ti ti-${SOURCE_ICON[r.source]}`} aria-hidden="true"></i><span>{SOURCES[r.source]}</span></span>;
+                  const open = { href: link({ a: r.id }), 'data-a': r.id, 'aria-current': (r.id === sel ? 'true' : undefined) as any };
+                  const ico = <span class={`ak-ico k-${r.cat}`}><i class={`ti ti-${TYPES[r.type as ActType]?.[2] ?? 'point'}`} aria-hidden="true"></i></span>;
+                  if (reg) {
+                    const x = r as RegRow, bib = dataOf(x).bib ?? null, then = sinceThen(x, bib, fmtBib);
+                    return (
+                      <tr class={r.id === sel ? 'on' : ''}>
+                        <td class="k-t"><time>{formatLocal(r.at)}</time></td>
+                        <td class="k-a"><div>{ico}<span><a class="ak-o" {...open}>{r.person}</a>{then.length > 0 && <small>Sada: {then.join(', ')}</small>}</span></div></td>
+                        <td class="k-b">{bib ? `#${bib}` : '—'}</td><td class="k-r">{r.race}</td><td class="k-k">{r.category ?? '—'}</td>
+                        <td class="k-s">{src}</td>
+                        <td class="k-d">{x.now_id != null ? <a class="btn sm" href={`/dashboard/prijava/${x.now_id}`} aria-label={`Otvori prijavu: ${r.person}`}>Otvori</a> : <span class="ui-badge st-neplaceno">Obrisana</span>}</td>
+                      </tr>
+                    );
+                  }
+                  return (
+                    <tr class={r.id === sel ? 'on' : ''}>
+                      <td class="k-t"><time>{formatLocal(r.at)}</time></td>
+                      <td class="k-a"><div>{ico}<span><a class="ak-o" {...open}>{r.title}</a><small>{[r.person, r.text, r.n > 1 && r.cat === 'galerija' && `${r.n} ${srPlural(r.n, 'fotografija', 'fotografije', 'fotografija')}`].filter(Boolean).join(' · ')}</small></span></div></td>
+                      <td class="k-w"><i class="ti ti-user" aria-hidden="true"></i>{actorOf(r)}</td>
+                      <td class="k-s">{src}</td>
+                      <td class="k-d"><span class={`ui-badge ak-tag g-${r.cat}`}>{TAG[r.cat]}</span><i class="ti ti-chevron-right" aria-hidden="true"></i></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {pages > 1 && (
+          <nav class="ak-pg" aria-label="Strane">
+            {page > 1 && <a href={link({ strana: page > 2 ? page - 1 : '' })} aria-label="Prethodna strana"><i class="ti ti-chevron-left" aria-hidden="true"></i></a>}
+            {nums.map((p, i) => <>{i > 0 && p - nums[i - 1] > 1 && <span>…</span>}<a href={link({ strana: p > 1 ? p : '' })} class={p === page ? 'on' : ''} aria-label={`Strana ${p}`} aria-current={p === page ? 'page' : undefined}>{p}</a></>)}
+            {page < pages && <a href={link({ strana: page + 1 })} aria-label="Sledeća strana"><i class="ti ti-chevron-right" aria-hidden="true"></i></a>}
+          </nav>
+        )}
+      </div>
+    </div>
+    <section class="ak-d card" id="ak-d" aria-labelledby="ak-dt" hidden={!sel}>{sel > 0 && <ActivityDetail id={sel} close={link({})} />}</section>
+  </div>
+</Admin>
+
+<script is:inline src="/js/adminaktivnosti.js?v=1" defer data-keep></script>

@@ -1,0 +1,62 @@
+---
+/** Detalji jedne aktivnosti: desni panel na širokom ekranu, preko celog ekrana na užem (/js/adminaktivnosti.js). */
+import { CATS, SOURCES, TYPES, type ActType } from '../../lib/activity';
+import { actorOf, dataOf, exact, getActivityRow, linkOf, sinceThen, SOURCE_ICON } from '../../lib/activityview';
+import { fmtBib, statusLabel } from '../../lib/util';
+interface Props { id: number; close: string }
+const { id, close } = Astro.props;
+const db = (Astro.locals as any).runtime?.env?.DB;
+const r = db ? await getActivityRow(db, id) : null;
+const d = r ? dataOf(r) : {};
+const link = r ? await linkOf(db, r.obj_type, r.obj_id) : null;
+const reg = r?.type === 'reg.new';
+const then = r && reg ? sinceThen(r, d.bib ?? null, fmtBib) : [];
+const show = (v?: string) => v || 'Prazno';
+const who = r?.cat === 'poruke' ? 'Pošiljalac' : 'Takmičar';
+const people = d.people ?? [];
+---
+
+<div class="ak-dh">
+  <a class="ak-x" href={close} data-close aria-label="Zatvori detalje"><i class="ti ti-arrow-left m" aria-hidden="true"></i><i class="ti ti-x d" aria-hidden="true"></i></a>
+  <h2 id="ak-dt" tabindex="-1">{r && <i class={`ti ti-${TYPES[r.type as ActType]?.[2] ?? 'point'}`} aria-hidden="true"></i>}{r ? r.title : 'Aktivnost nije pronađena'}</h2>
+</div>
+{r && (
+  <div class="ak-db">
+    {(r.person || r.text) && <p class="ak-sum">{r.person && <strong>{r.person}</strong>}{r.text}</p>}
+    <dl>
+      <div><dt><i class="ti ti-calendar-event" aria-hidden="true"></i>Vreme</dt><dd>{exact(r.at)}</dd></div>
+      <div><dt><i class="ti ti-user" aria-hidden="true"></i>Izvršilac</dt><dd>{actorOf(r)}</dd></div>
+      <div><dt><i class={`ti ti-${SOURCE_ICON[r.source]}`} aria-hidden="true"></i>Izvor</dt><dd>{SOURCES[r.source]}</dd></div>
+      <div><dt><i class="ti ti-tag" aria-hidden="true"></i>Vrsta</dt><dd>{CATS[r.cat]}</dd></div>
+      {r.place && <div><dt><i class="ti ti-map-pin" aria-hidden="true"></i>Lokacija</dt><dd>{r.place}</dd></div>}
+      {r.person && r.source !== 'sajt' && <div><dt><i class="ti ti-user-circle" aria-hidden="true"></i>{who}</dt><dd>{r.person}</dd></div>}
+      {r.race && <div><dt><i class="ti ti-run" aria-hidden="true"></i>Trka</dt><dd>{r.race}</dd></div>}
+      {r.category && <div><dt><i class="ti ti-category" aria-hidden="true"></i>Kategorija</dt><dd>{r.category}</dd></div>}
+      {reg && <div><dt><i class="ti ti-hash" aria-hidden="true"></i>Startni broj</dt><dd>{d.bib ?? 'Nije dodeljen'}</dd></div>}
+      {r.n > 1 && <div><dt><i class="ti ti-stack-2" aria-hidden="true"></i>Obuhvaćeno</dt><dd>{r.n}</dd></div>}
+      {d.info?.map(([k, v]) => <div><dt><i class="ti ti-point" aria-hidden="true"></i>{k}</dt><dd>{v}</dd></div>)}
+    </dl>
+
+    {(d.changes ?? []).map((c) => (
+      <section class="ak-c">
+        <h3>{c.sub && <small>{c.sub}</small>}{c.f}</h3>
+        {c.hid ? <p class="hint">Podatak je promenjen. Vrednosti se ne čuvaju u istoriji zbog privatnosti.</p> : (
+          <>
+            <div class="ak-old"><b>Pre izmene</b><p class={c.from ? '' : 'nil'}>{show(c.from)}</p></div>
+            <div class="ak-new"><b>Posle izmene</b><p class={c.to ? '' : 'nil'}>{show(c.to)}</p></div>
+          </>
+        )}
+      </section>
+    ))}
+    {d.note && <p class="hint">{d.note}</p>}
+    {people.length > 0 && (
+      <details class="ak-p" open={people.length <= 10}><summary>Obuhvaćeni takmičari ({r.n})</summary><ul>{people.map((p) => <li>{p}</li>)}</ul>{r.n > people.length && <p class="hint">Prikazano prvih {people.length}.</p>}</details>
+    )}
+    {reg && r.now_id != null && (
+      <section class="ak-now"><h3>Prijava sada</h3><p>{statusLabel(r.now_status)}, {r.now_paid ? 'uplaćeno' : 'nije uplaćeno'}.{then.length > 0 ? ` Promenjeno posle prijave: ${then.join(', ')}.` : ' Podaci su isti kao pri prijavi.'}</p></section>
+    )}
+
+    {link === 'gone' ? <p class="ak-gone"><i class="ti ti-info-circle" aria-hidden="true"></i>{r.obj_type === 'prijava' ? 'Ova prijava više ne postoji.' : r.obj_type === 'poruka' ? 'Ova poruka više ne postoji.' : 'Povezana stavka više ne postoji.'} Zapis ostaje u istoriji.</p>
+      : link && <a class="btn gold ak-go" href={link.href}><i class="ti ti-external-link" aria-hidden="true"></i>{link.label}</a>}
+  </div>
+)}

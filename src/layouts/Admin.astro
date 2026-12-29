@@ -7,7 +7,7 @@ import { homeOf, MIN_PASSWORD } from '../lib/roles';
 
 interface Props {
   title: string;
-  active?: 'prijave' | 'trka' | 'sadrzaj' | 'sponzori' | 'galerija' | 'rezultati' | 'poruke' | 'korisnici' | '';
+  active?: 'prijave' | 'trka' | 'sadrzaj' | 'sponzori' | 'galerija' | 'rezultati' | 'poruke' | 'aktivnosti' | 'korisnici' | '';
   bare?: boolean;
 }
 const { title, active = '', bare = false } = Astro.props;
@@ -127,6 +127,7 @@ const err = Astro.url.searchParams.get('err');
                 <>
               <a href="/dashboard/rezultati" class={active === 'rezultati' ? 'on' : ''} aria-current={cur('rezultati')}><i class="ti ti-trophy"></i><span>Rezultati</span></a>
               <a href="/dashboard/poruke" class={active === 'poruke' ? 'on' : ''} aria-current={cur('poruke')}><i class="ti ti-message"></i><span>Poruke</span><b class="nbadge js-unread" hidden={unread === 0}>{unread}</b></a>
+              <a href="/dashboard/aktivnosti" class={active === 'aktivnosti' ? 'on' : ''} aria-current={cur('aktivnosti')}><i class="ti ti-history"></i><span>Aktivnosti</span></a>
               <a href="/dashboard/korisnici" class={active === 'korisnici' ? 'on' : ''} aria-current={cur('korisnici')}><i class="ti ti-user-cog"></i><span>Korisnici</span></a>
                 </>
               )}
