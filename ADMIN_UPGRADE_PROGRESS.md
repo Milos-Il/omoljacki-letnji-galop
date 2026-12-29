@@ -65,6 +65,10 @@ Tok: faza se završi i testira lokalno, korisnik dobije izveštaj, a na `main` i
 - Nije primenljivo: ručno dodavanje prijave ne postoji u panelu.
 - Nije testirano: Firefox, pravi telefoni, pravi štampač, živi panel sa stvarnim podacima.
 
+## Zaključane verzije
+- `package-lock.json` čuva tačne verzije biblioteka, pa build uvek koristi testirane. Namerna nadogradnja: `npm update`, svi testovi, pa commit novog fajla.
+- `npm audit` (2026-12-29) prijavljuje propuste u Astro 5 i alatima za build; ispravke postoje samo u novijim glavnim verzijama. Pregledane su putanje u ovom projektu: `/_image` odbija tuđe adrese i ne obrađuje slike, a pogođene mogućnosti Astra se ne koriste sa podacima posetilaca. Prelazak na noviju glavnu verziju je zaseban posao.
+
 ## Usput ispravljeno
 - Status prijave se šalje kao željena vrednost (`to`), pa ponovljen zahtev ne vraća staro stanje.
 - Prijava sa sajta, broj i zapis upisuju se zajedno; ista prijava poslata dvaput u istom trenutku upisuje se jednom.
