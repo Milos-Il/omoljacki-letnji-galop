@@ -10,8 +10,8 @@ Tok: faza se završi i testira lokalno, korisnik dobije izveštaj, a na `main` i
 | 3. Obaveštenja (zvonce) | Objavljena (1a61fe1) |
 | 4a. Strana Aktivnosti: lista, filteri, detalji | Objavljena 2026-12-29 (`69a3de5`) |
 | 4b. Grafikon i kartice | Objavljena 2026-12-29 (`62f0563`) |
-| 5. Globalna pretraga | Završena i testirana lokalno, čeka odobrenje za objavu |
-| 6. Završno testiranje | Nije odobrena |
+| 5. Globalna pretraga | Objavljena 2026-12-29 (`3032f64`) |
+| 6. Završno testiranje | Završena 2026-12-29, bez izmena koda |
 
 ## Odluke korisnika
 1. Sponzori su zasebna stavka glavnog menija ispod Sadržaja (adresa `/dashboard/sadrzaj/sponzori` ostaje).
@@ -57,6 +57,13 @@ Tok: faza se završi i testira lokalno, korisnik dobije izveštaj, a na `main` i
 - `/api/admin/pretraga` ne prima pojam; upoređivanje radi `public/js/adminpretraga.js` u pregledaču, pa se pretrage nigde ne beleže. Spisak se dovlači pri svakom otvaranju prozora.
 - Fotograf ima dozvolu za tu rutu, ali dobija samo Galeriju i albume.
 - Direktne veze: `?polje=KLJUČ` (Sadržaj), uz `&celina=1` za ceo odeljak ili `&stavka=N` za stavku liste; na ostalim stranama `?polje=ID_ELEMENTA`. `reveal()` otvara celine i prozore, skroluje i ističe. Polje na istoj strani otvara se bez učitavanja, da nesačuvane izmene ostanu.
+
+## Faza 6: rezultat
+- Prošli: svi spiskovi iz zahteva (obaveštenja, aktivnosti, grafikoni, pretraga), svi raniji testovi, stara baza i WebKit. Čist build iz `main` je uspešan.
+- Javni sajt: HTML 20 adresa je isti pre (`0d03285`) i posle nadogradnje, na istoj bazi. Od javnog koda promenjeni su samo `api/prijava.ts` i `api/kontakt.ts` (upis u istoriju).
+- Sa 20.000 zapisa u istoriji sve strane i izvoz odgovaraju lokalno za najviše oko 0,1 s.
+- Nije primenljivo: ručno dodavanje prijave ne postoji u panelu.
+- Nije testirano: Firefox, pravi telefoni, pravi štampač, živi panel sa stvarnim podacima.
 
 ## Usput ispravljeno
 - Status prijave se šalje kao željena vrednost (`to`), pa ponovljen zahtev ne vraća staro stanje.
