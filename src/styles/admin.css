@@ -231,8 +231,8 @@ dialog:is(#edit-dialog, .modal).closing::backdrop { animation: bd-out .16s ease 
   @container (max-height: 215px) { .side-art > div { display: none; } }
   /* Talasi na dnu kratkih strana: zauzimaju samo prostor koji strana ne koristi, pa ne utiču na visinu. */
   body.has-side { display: flex; flex-direction: column; min-height: 100vh; } body.has-side > .wrap { width: 100%; }
-  .page-art { flex: 1 1 0; min-height: 0; container-type: size; pointer-events: none; }
-  .page-art > div { display: none; height: 100%; background: url('/img/admin/admin-bottom-waves.webp') bottom / 100% auto no-repeat; }
+  .page-art { position: relative; flex: 1 1 0; min-height: 0; container-type: size; pointer-events: none; }
+  .page-art > div { display: none; position: absolute; inset: 0; /* height: 100% je u Safariju 0 */ background: url('/img/admin/admin-bottom-waves.webp') bottom / 100% auto no-repeat; }
   @container (max-aspect-ratio: 11/1) { .page-art > div { display: block; } }
   .menu-btn, .nav-head, .side-backdrop, .bottom-nav { display: none; }
 }
