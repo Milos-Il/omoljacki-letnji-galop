@@ -47,7 +47,7 @@ const unread = messages.filter((m) => !m.is_read).length;
     </section>
 
     <section class="card mx-view" aria-label="Izabrana poruka" tabindex="-1">
-      <div class="mx-empty"><EmptyState icon="mail-opened" title="Izaberi poruku" text="Kad je otvoriš, označava se kao pročitana." /></div>
+      <div class="mx-empty"><EmptyState compact icon="mail-opened" title="Izaberi poruku" text="Kad je otvoriš, označava se kao pročitana." /></div>
       {messages.map((m) => (
         <article id={`msg-${m.id}`} hidden data-s={`${m.name} ${m.email} ${m.body}`.toLowerCase()}>
           <button type="button" class="btn sm mx-back"><i class="ti ti-arrow-left" aria-hidden="true"></i>Sve poruke</button>

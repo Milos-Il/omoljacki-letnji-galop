@@ -22,7 +22,7 @@ const female = o.total - o.male;
 
   <div class="ov-row two">
     <ChartCard title="Raspodela po trkama">
-      {o.total ? <Donut items={o.races.map((r) => ({ name: r.name, n: r.total, color: r.color }))} unit="takmičara" /> : <EmptyState icon="chart-donut" title="Još nema prijava" text="Raspodela se prikazuje od prve prijave." />}
+      {o.total ? <Donut items={o.races.map((r) => ({ name: r.name, n: r.total, color: r.color }))} unit="takmičara" /> : <EmptyState compact icon="chart-donut" title="Još nema prijava" text="Raspodela se prikazuje od prve prijave." />}
     </ChartCard>
     <ChartCard title="Dinamika prijava" subtitle="Ukupan broj prijava po danu">
       <select slot="actions" id="dyn-period" aria-label="Period" autocomplete="off">
@@ -30,7 +30,7 @@ const female = o.total - o.male;
         <option value="30">Poslednjih 30 dana</option>
         <option value="0">Sve prijave</option>
       </select>
-      {o.total ? <div class="ui-line" id="dyn" data-days={JSON.stringify(o.days)} data-today={o.today}></div> : <EmptyState icon="chart-line" title="Još nema prijava" text="Grafikon počinje od prve prijave." />}
+      {o.total ? <div class="ui-line" id="dyn" data-days={JSON.stringify(o.days)} data-today={o.today}></div> : <EmptyState compact icon="chart-line" title="Još nema prijava" text="Grafikon počinje od prve prijave." />}
     </ChartCard>
   </div>
 
@@ -38,7 +38,7 @@ const female = o.total - o.male;
     <ChartCard title="Spremnost po trkama">
       <div class="ov-bars">
         {o.races.map((r) => <ProgressBar label={r.name} value={r.ready} max={r.total} color={r.color} text={`${r.ready} / ${r.total} · ${pct1(r.ready, r.total)}`} />)}
-        {o.races.length === 0 && <EmptyState icon="run" title="Nema unetih trka" />}
+        {o.races.length === 0 && <EmptyState compact icon="run" title="Nema unetih trka" />}
       </div>
     </ChartCard>
     <ChartCard title="Polna struktura">
@@ -53,7 +53,7 @@ const female = o.total - o.male;
     </ChartCard>
     <ChartCard title="Veličine majica" icon="shirt">
       <a slot="actions" class="ov-link" href="/dashboard/sadrzaj/prijava">Uredi veličine</a>
-      {o.shirts.length ? <div class="ov-shirts">{o.shirts.map((s) => <div><span>{s.size}</span><b>{s.n}</b></div>)}</div> : <EmptyState icon="shirt" title="Nema unetih veličina" />}
+      {o.shirts.length ? <div class="ov-shirts">{o.shirts.map((s) => <div><span>{s.size}</span><b>{s.n}</b></div>)}</div> : <EmptyState compact icon="shirt" title="Nema unetih veličina" />}
       {o.noShirt > 0 && <p class="ov-note">Bez unete veličine: {o.noShirt}</p>}
     </ChartCard>
   </div>
@@ -65,7 +65,7 @@ const female = o.total - o.male;
         <ul class="ov-act">
           {o.activity.map((a) => <li><a href={`/dashboard/aktivnosti?a=${a.id}`}><i class={`ti ti-${a.icon}`} aria-hidden="true"></i><span><b>{a.title}</b>{a.text && ` – ${a.text}`}</span><time>{a.ago}</time></a></li>)}
         </ul>
-      ) : <EmptyState icon="bolt" title="Još nema aktivnosti" />}
+      ) : <EmptyState compact icon="bolt" title="Još nema aktivnosti" />}
     </ChartCard>
     <ChartCard title="Finansijski pregled" icon="coins">
       <div class="ov-money">

@@ -69,6 +69,12 @@ Tok: faza se završi i testira lokalno, korisnik dobije izveštaj, a na `main` i
 - `package-lock.json` čuva tačne verzije biblioteka, pa build uvek koristi testirane. Namerna nadogradnja: `npm update`, svi testovi, pa commit novog fajla.
 - `npm audit` (2026-12-29) prijavljuje propuste u Astro 5 i alatima za build; ispravke postoje samo u novijim glavnim verzijama. Pregledane su putanje u ovom projektu: `/_image` odbija tuđe adrese i ne obrađuje slike, a pogođene mogućnosti Astra se ne koriste sa podacima posetilaca. Prelazak na noviju glavnu verziju je zaseban posao.
 
+## Dekorativne grafike (2026-12-30)
+- Korisnikove grafike, isečene do sadržaja i prebačene u WebP, u `public/img/admin/`. Sve su ukras: bez klikova, nevidljive čitačima ekrana i bez štampe.
+- Trkači (`.side-art`) i talasi (`.page-art`) zauzimaju samo slobodan prostor (container queries), pa ne menjaju visinu strane i sklanjaju se kad mesta nema. Na telefonu (do 820 px) se ne prikazuju.
+- `EmptyState`: zajednička ilustracija; `compact` ostavlja samo ikonicu (male kartice na Pregledu, „Izaberi poruku“).
+- Stari `panel-trkaci.svg` je uklonjen jer se više ne koristi.
+
 ## Usput ispravljeno
 - Status prijave se šalje kao željena vrednost (`to`), pa ponovljen zahtev ne vraća staro stanje.
 - Prijava sa sajta, broj i zapis upisuju se zajedno; ista prijava poslata dvaput u istom trenutku upisuje se jednom.

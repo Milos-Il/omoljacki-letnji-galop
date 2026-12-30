@@ -1,10 +1,11 @@
 ---
-interface Props { icon?: string; title: string; text?: string }
-const { icon = 'inbox', title, text } = Astro.props;
+/** Prazno stanje. Zajednička ilustracija; `compact` = samo ikonica, za male kartice i mesta gde podaci postoje. */
+interface Props { icon?: string; title: string; text?: string; compact?: boolean }
+const { icon = 'inbox', title, text, compact = false } = Astro.props;
 ---
 
 <div class="ui-empty">
-  <i class={`ti ti-${icon}`} aria-hidden="true"></i>
+  {compact ? <i class={`ti ti-${icon}`} aria-hidden="true"></i> : <img src="/img/admin/admin-empty-state.webp" alt="" width="480" height="434" loading="lazy" decoding="async" />}
   <strong>{title}</strong>
   {text && <p>{text}</p>}
   <slot />
